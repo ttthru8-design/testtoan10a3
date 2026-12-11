@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STEM Vocabulary Universe · EduStudio 10</title>
+  <meta name="description" content="Thuật ngữ Toán, Lí, Hoá, Sinh lớp 10 bằng tiếng Anh: tra cứu, thẻ ghi nhớ lặp lại ngắt quãng, sổ từ cá nhân.">
+  <link rel="icon" type="image/png" href="images/brand/favicon-64.png">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/universe.css?v=5">
+  <style>
+    .vc-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 16px; }
+    .vc-tools input[type=search] { background: transparent; color: var(--u-ivory); border: 1px solid var(--u-line2); border-radius: var(--u-r); padding: 8px 12px; font: 500 14px var(--u-sans); min-width: 0; flex: 1 1 220px; }
+    .vc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .vc-card { border: 1px solid var(--u-line); border-left: 3px solid var(--c, var(--u-orange)); border-radius: var(--u-r); padding: 14px 16px; background: rgba(11,16,48,.55); min-width: 0; }
+    .vc-card h3 { margin: 0; font: 600 19px/1.2 var(--u-serif); }
+    .vc-card .vi { color: var(--u-cyan); font-weight: 600; margin: 2px 0 8px; }
+    .vc-card p { margin: 6px 0; font-size: 14px; line-height: 1.55; }
+    .vc-card .ex { color: var(--u-mute); font-style: italic; }
+    .vc-card:target, .vc-card.hl { outline: 2px solid var(--u-orange); }
+    .vc-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .vc-fc { max-width: 560px; margin: 0 auto; text-align: center; }
+    .vc-face { border: 1px solid var(--u-line2); border-radius: 14px; padding: 36px 20px; min-height: 180px; display: grid; place-items: center; background: rgba(11,16,48,.6); cursor: pointer; }
+    .vc-face b { font: 600 30px/1.2 var(--u-serif); }
+    .vc-rate { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .vc-boxes { display: flex; gap: 6px; justify-content: center; margin: 12px 0; font: 600 12px var(--u-mono); color: var(--u-mute); flex-wrap: wrap; }
+    .vc-boxes span { border: 1px solid var(--u-line2); border-radius: 8px; padding: 4px 8px; }
+  </style>
+</head>
+<body class="u-page">
+  <header class="u-top"><div class="u-wrap">
+    <a class="u-brand" href="index.html"><img src="images/brand/favicon-64.png" alt="">EduStudio <b>10</b></a>
+    <nav class="u-nav" aria-label="EduStudio">
+      <a href="index.html" data-i="home">Trang chủ</a><a href="mo-phong.html" data-i="sims">Mô phỏng</a><a href="toan-song-ngu.html" data-i="bimath">Toán song ngữ</a><a href="tu-vung.html" aria-current="page" data-i="vocab">Từ vựng STEM</a>
+    </nav>
+    <div class="u-lang" role="group" aria-label="Ngôn ngữ / Language"><button data-l="vi">VI</button><button data-l="en">EN</button><button data-l="bi">VI+EN</button></div>
+  </div></header>
+  <main>
+    <section class="u-hero"><div class="u-wrap">
+      <p class="u-kicker">STEM Vocabulary Universe</p>
+      <h1 data-i="h1">Từ vựng STEM</h1>
+      <p class="lead" data-i="lead"></p>
+    </div></section>
+    <div class="u-wrap">
+      <div class="sk-modes sat-tabs" id="vcTabs" role="tablist"></div>
+      <div id="vcPanel" aria-live="polite"></div>
+    </div>
+  </main>
+  <footer class="u-foot"><div class="u-wrap" data-i="foot"></div></footer>
+  <script src="js/i18n.js?v=1"></script>
+  <script src="js/vocab/terms.js?v=1"></script>
+  <script src="js/vocab/app.js?v=1"></script>
+</body>
+</html>

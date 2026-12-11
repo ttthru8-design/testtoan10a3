@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260">
+<rect x="0" y="0" width="480" height="260" fill="#ffffff"/>
+<polygon points="130.0,200.0 86.2,79.7 319.1,233.3" fill="#dcedc8" fill-opacity="1" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M153.6,204.2 A24,24 0 0 0 121.8,177.4" fill="none" stroke="#222" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="158.3" y="166.3" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="#222">120°</text>
+<text x="122.0" y="218.0" font-family="Arial, Helvetica, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">A</text>
+<text x="74.2" y="73.7" font-family="Arial, Helvetica, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">B</text>
+<text x="333.1" y="233.3" font-family="Arial, Helvetica, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">C</text>
+<text x="86.1" y="139.9" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="#222">40 m</text>
+<text x="228.5" y="238.7" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="#222">60 m</text>
+<line x1="130.0" y1="200.0" x2="202.7" y2="156.5" stroke="#e07b00" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="6,4"/>
+<circle cx="202.7" cy="156.5" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="206.7" y="144.5" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">M</text>
+</svg>

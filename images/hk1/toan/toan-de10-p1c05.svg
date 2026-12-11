@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" width="420" height="280">
+<rect x="0" y="0" width="420" height="280" fill="#ffffff"/>
+<polygon points="160.0,53.4 260.0,53.4 310.0,140.0 260.0,226.6 160.0,226.6 110.0,140.0" fill="none" fill-opacity="1" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+<line x1="210.0" y1="140.0" x2="160.0" y2="53.4" stroke="#888" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="5,4"/>
+<line x1="210.0" y1="140.0" x2="260.0" y2="53.4" stroke="#888" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="5,4"/>
+<line x1="210.0" y1="140.0" x2="310.0" y2="140.0" stroke="#888" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="5,4"/>
+<line x1="210.0" y1="140.0" x2="260.0" y2="226.6" stroke="#888" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="5,4"/>
+<line x1="210.0" y1="140.0" x2="160.0" y2="226.6" stroke="#888" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="5,4"/>
+<line x1="210.0" y1="140.0" x2="110.0" y2="140.0" stroke="#888" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="5,4"/>
+<circle cx="210.0" cy="140.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="222.0" y="154.0" font-family="Arial, Helvetica, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">O</text>
+<text x="152.0" y="39.5" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">A</text>
+<circle cx="160.0" cy="53.4" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="268.0" y="39.5" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">B</text>
+<circle cx="260.0" cy="53.4" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="326.0" y="140.0" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">C</text>
+<circle cx="310.0" cy="140.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="268.0" y="240.5" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">D</text>
+<circle cx="260.0" cy="226.6" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="152.0" y="240.5" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">E</text>
+<circle cx="160.0" cy="226.6" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="94.0" y="140.0" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">F</text>
+<circle cx="110.0" cy="140.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+</svg>

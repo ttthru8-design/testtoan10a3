@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 320" width="490" height="320">
+<rect x="0" y="0" width="490" height="320" fill="#ffffff"/>
+<line x1="97.3" y1="278.0" x2="97.3" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="132.5" y1="278.0" x2="132.5" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="167.8" y1="278.0" x2="167.8" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="203.1" y1="278.0" x2="203.1" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="238.4" y1="278.0" x2="238.4" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="273.6" y1="278.0" x2="273.6" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="308.9" y1="278.0" x2="308.9" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="344.2" y1="278.0" x2="344.2" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="379.5" y1="278.0" x2="379.5" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="414.7" y1="278.0" x2="414.7" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="450.0" y1="278.0" x2="450.0" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="278.0" x2="450.0" y2="278.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="252.8" x2="450.0" y2="252.8" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="227.6" x2="450.0" y2="227.6" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="202.4" x2="450.0" y2="202.4" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="177.2" x2="450.0" y2="177.2" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="152.0" x2="450.0" y2="152.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="126.8" x2="450.0" y2="126.8" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="101.6" x2="450.0" y2="101.6" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="76.4" x2="450.0" y2="76.4" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="51.2" x2="450.0" y2="51.2" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="26.0" x2="450.0" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="62.0" y1="278.0" x2="465.6" y2="278.0" stroke="#222" stroke-width="1.6" stroke-linecap="butt"/>
+<polygon points="472.0,278.0 464.7,281.4 464.7,274.6" fill="#222" fill-opacity="1" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+<line x1="62.0" y1="278.0" x2="62.0" y2="14.4" stroke="#222" stroke-width="1.6" stroke-linecap="butt"/>
+<polygon points="62.0,8.0 65.4,15.3 58.6,15.3" fill="#222" fill-opacity="1" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+<text x="480.0" y="265.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="end" dominant-baseline="middle" fill="#222" font-style="italic">t (phút)</text>
+<text x="70.0" y="10.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start" dominant-baseline="middle" fill="#222" font-style="italic">d (m)</text>
+<line x1="97.3" y1="275.0" x2="97.3" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="97.3" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">2</text>
+<line x1="132.5" y1="275.0" x2="132.5" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="132.5" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">4</text>
+<line x1="167.8" y1="275.0" x2="167.8" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="167.8" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">6</text>
+<line x1="203.1" y1="275.0" x2="203.1" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="203.1" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">8</text>
+<line x1="238.4" y1="275.0" x2="238.4" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="238.4" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">10</text>
+<line x1="273.6" y1="275.0" x2="273.6" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="273.6" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">12</text>
+<line x1="308.9" y1="275.0" x2="308.9" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="308.9" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">14</text>
+<line x1="344.2" y1="275.0" x2="344.2" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="344.2" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">16</text>
+<line x1="379.5" y1="275.0" x2="379.5" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="379.5" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">18</text>
+<line x1="414.7" y1="275.0" x2="414.7" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="414.7" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">20</text>
+<line x1="450.0" y1="275.0" x2="450.0" y2="281.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="450.0" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">22</text>
+<line x1="59.0" y1="252.8" x2="65.0" y2="252.8" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="55.0" y="252.8" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">200</text>
+<line x1="59.0" y1="227.6" x2="65.0" y2="227.6" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="55.0" y="227.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">400</text>
+<line x1="59.0" y1="202.4" x2="65.0" y2="202.4" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="55.0" y="202.4" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">600</text>
+<line x1="59.0" y1="177.2" x2="65.0" y2="177.2" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="55.0" y="177.2" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">800</text>
+<line x1="59.0" y1="152.0" x2="65.0" y2="152.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="55.0" y="152.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">1000</text>
+<line x1="59.0" y1="126.8" x2="65.0" y2="126.8" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="55.0" y="126.8" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">1200</text>
+<line x1="59.0" y1="101.6" x2="65.0" y2="101.6" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="55.0" y="101.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">1400</text>
+<line x1="59.0" y1="76.4" x2="65.0" y2="76.4" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="55.0" y="76.4" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">1600</text>
+<line x1="59.0" y1="51.2" x2="65.0" y2="51.2" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="55.0" y="51.2" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">1800</text>
+<line x1="59.0" y1="26.0" x2="65.0" y2="26.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="55.0" y="26.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">2000</text>
+<text x="54.0" y="291.0" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" fill="#222" font-style="italic">O</text>
+<line x1="150.2" y1="202.4" x2="150.2" y2="278.0" stroke="#888" stroke-width="1" stroke-linecap="round" stroke-dasharray="4,3"/>
+<line x1="150.2" y1="202.4" x2="62.0" y2="202.4" stroke="#888" stroke-width="1" stroke-linecap="round" stroke-dasharray="4,3"/>
+<line x1="238.4" y1="202.4" x2="238.4" y2="278.0" stroke="#888" stroke-width="1" stroke-linecap="round" stroke-dasharray="4,3"/>
+<line x1="238.4" y1="202.4" x2="62.0" y2="202.4" stroke="#888" stroke-width="1" stroke-linecap="round" stroke-dasharray="4,3"/>
+<line x1="414.7" y1="51.2" x2="414.7" y2="278.0" stroke="#888" stroke-width="1" stroke-linecap="round" stroke-dasharray="4,3"/>
+<line x1="414.7" y1="51.2" x2="62.0" y2="51.2" stroke="#888" stroke-width="1" stroke-linecap="round" stroke-dasharray="4,3"/>
+<polyline points="62.0,278.0 150.2,202.4 238.4,202.4 414.7,51.2" fill="none" stroke="#1f5fbf" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="150.2" cy="202.4" r="3.2" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="0"/>
+<circle cx="238.4" cy="202.4" r="3.2" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="0"/>
+<circle cx="414.7" cy="51.2" r="3.2" fill="#1f5fbf" stroke="#1f5fbf" stroke-width="0"/>
+</svg>

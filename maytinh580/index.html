@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Casio fx-580VN X &amp; fx-880BTG</title>
+<link rel="icon" type="image/png" href="../images/brand/favicon-64.png">
+<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/casio-real.css?v=4">
+<script>if (window.parent === window) document.documentElement.classList.add('cw-standalone');</script>
+</head>
+<body>
+<div class="cw-dock">
+  <div class="model-sw" id="modelSwitch" role="group" aria-label="Chọn đời máy">
+    <button type="button" class="msw-btn on" data-model="580">580VN X</button>
+    <button type="button" class="msw-btn" data-model="880">880BTG</button>
+  </div>
+  <div class="brand-tools">
+    <a class="brand-geo" href="hinh-hoc.html" target="_blank" rel="noopener" title="Mở trang vẽ hình 2D/3D">📐 Vẽ hình</a>
+    <a class="brand-geo brand-note" href="mathnote.html" target="_blank" rel="noopener" title="Mở sổ ghi chép Toán MathNote">📓 Nháp</a>
+  </div>
+</div>
+<div class="calc model-580" id="calc">
+  <div class="brand">
+    <div class="brand-id">
+      <div class="brand-marks">
+        <span class="casio-word">CASIO</span>
+        <span class="model-name" id="modelName">fx-580VN X</span>
+      </div>
+    </div>
+    <div class="brand-right">
+      <div class="solar-cell" aria-hidden="true" title="Pin mặt trời">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cw-banner cw-top" aria-hidden="true">C L A S S W I Z</div>
+
+  <div class="lcd-bezel">
+    <div class="lcd-wrap">
+      <div class="lcd" id="lcd">
+        <div class="status" id="status"></div>
+        <div class="screen" id="screen">
+          <div class="input" id="input"></div>
+          <div class="result" id="result"></div>
+        </div>
+        <div class="panel" id="panel" hidden></div>
+        <div class="overlay" id="overlay" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cw-banner cw-bot" aria-hidden="true">C L A S S W I Z</div>
+
+  <div class="keys" id="keys"></div>
+</div>
+
+<script src="js/math-core.js?v=5"></script>
+<script src="js/modes.js?v=5"></script>
+<script src="js/app.js?v=6"></script>
+<script src="js/learn.js?v=1"></script>
+<script>
+  // Rung nhẹ khi bấm phím trên điện thoại (cảm giác phím thật)
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' && e.target.closest && e.target.closest('.key,.dp-btn,.dp-ok,.pg-btn') && navigator.vibrate) { try { navigator.vibrate(6); } catch (x) {} }
+  }, { passive: true });
+</script>
+</body>
+</html>

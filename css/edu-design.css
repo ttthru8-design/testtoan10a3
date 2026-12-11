@@ -1,0 +1,161 @@
+/* =====================================================================
+   EduStudio 10 — Design System "Modern Academic Studio" (v9)
+   Lớp phủ nhẹ lên Tailwind: token màu, chữ, trạng thái focus/validation,
+   skeleton, empty state, thẻ đơn GV & khu duyệt đơn Admin.
+   Gỡ file này (và thẻ <link>) là quay về giao diện cũ.
+   ===================================================================== */
+:root {
+  --ed-ink: #0f172a;
+  --ed-ink-2: #334155;
+  --ed-mute: #64748b;
+  --ed-line: #e2e8f0;
+  --ed-line-2: #cbd5e1;
+  --ed-paper: #ffffff;
+  --ed-paper-2: #f8fafc;
+  --ed-accent: #3341a8;       /* chàm học thuật, trầm hơn indigo-600 */
+  --ed-accent-2: #2a3590;
+  --ed-accent-soft: #eef0fb;
+  --ed-ok: #0f7a4f;
+  --ed-ok-soft: #e9f7f0;
+  --ed-warn: #9a5b00;
+  --ed-warn-soft: #fff6e5;
+  --ed-bad: #b42318;
+  --ed-bad-soft: #fdeceb;
+  --ed-radius: 10px;
+  --ed-radius-sm: 7px;
+  --ed-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 2px 8px -4px rgba(15, 23, 42, .10);
+  --ed-focus: 0 0 0 3px rgba(51, 65, 168, .28);
+  --ed-font-ui: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ed-font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --ed-font-num: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ed-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ---------- Chữ ---------- */
+.font-mono, code, kbd, samp, .ed-num { font-family: var(--ed-font-num) !important; }
+.font-mono, .ed-num, #examTimerDisplay, #resScore, [id$="Score"], [id$="Timer"] { font-variant-numeric: tabular-nums; }
+.ed-serif, .font-academic { font-family: var(--ed-font-serif); letter-spacing: -.005em; }
+#lobbyBannerTitle { font-family: var(--ed-font-serif); font-weight: 600 !important; letter-spacing: -.01em !important; }
+::selection { background: rgba(51, 65, 168, .18); }
+
+/* ---------- Focus bàn phím (không hiện khi bấm chuột) ---------- */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+:where(input, select, textarea):focus-visible { outline-offset: 0; box-shadow: var(--ed-focus); }
+
+/* ---------- Validation (chỉ sau khi người dùng đã tương tác) ---------- */
+:where(input, textarea, select):user-invalid { border-color: var(--ed-bad) !important; background-color: #fffafa; }
+:where(input, textarea, select):user-invalid:focus-visible { box-shadow: 0 0 0 3px rgba(180, 35, 24, .18); }
+
+/* ---------- Nút đang bận / bị khóa ---------- */
+button[disabled], button[aria-busy="true"] { cursor: not-allowed !important; opacity: .62; }
+button[aria-busy="true"]::after {
+  content: ""; display: inline-block; width: .8em; height: .8em; margin-left: .45em; vertical-align: -1px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: ed-spin .7s linear infinite;
+}
+@keyframes ed-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Skeleton & empty state ---------- */
+.ta-skel, .adm-skel { display: grid; gap: 8px; padding: 4px 0; }
+.ta-skel span, .adm-skel span {
+  display: block; height: 12px; border-radius: 6px;
+  background: linear-gradient(90deg, #eef2f7 0%, #f8fafc 50%, #eef2f7 100%); background-size: 200% 100%;
+  animation: ed-skel 1.2s ease-in-out infinite;
+}
+.ta-skel span:nth-child(2), .adm-skel span:nth-child(2) { width: 72%; }
+.adm-skel span:nth-child(3) { width: 48%; }
+@keyframes ed-skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.adm-empty {
+  padding: 18px 12px; text-align: center; color: var(--ed-mute); font-weight: 600;
+  border: 1px dashed var(--ed-line-2); border-radius: var(--ed-radius); background: var(--ed-paper-2);
+}
+
+/* ---------- Thẻ "Đăng ký trở thành giáo viên" (học sinh) ---------- */
+.ta-card {
+  padding: 14px; border: 1px solid var(--ed-line); border-left: 3px solid var(--ed-accent);
+  border-radius: var(--ed-radius); background: var(--ed-paper); display: grid; gap: 8px;
+}
+.ta-title { font: 700 11px/1.2 var(--ed-font-ui); letter-spacing: .08em; color: var(--ed-accent-2); margin: 0; }
+.ta-lead { margin: 0; color: var(--ed-ink-2); line-height: 1.55; }
+.ta-meta { color: var(--ed-mute); font-size: 11px; }
+.ta-quote {
+  margin: 0; padding: 8px 10px; border-radius: var(--ed-radius-sm); background: var(--ed-paper-2);
+  color: var(--ed-ink-2); white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.5;
+}
+.ta-input {
+  width: 100%; padding: 8px 10px; border-radius: var(--ed-radius-sm); border: 1px solid var(--ed-line-2);
+  font: 500 12px/1.5 var(--ed-font-ui); resize: vertical; background: #fff; color: var(--ed-ink);
+}
+.ta-status { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 12px; }
+.ta-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.ta-status--pending { color: var(--ed-warn); }
+.ta-status--pending .ta-dot { animation: ed-breathe 1.8s ease-in-out infinite; }
+.ta-status--ok { color: var(--ed-ok); }
+.ta-status--bad { color: var(--ed-bad); }
+@keyframes ed-breathe { 50% { opacity: .35; } }
+.ta-msg { padding: 8px 10px; border-radius: var(--ed-radius-sm); font-weight: 600; font-size: 12px; }
+.ta-msg--error { background: var(--ed-bad-soft); color: var(--ed-bad); border: 1px solid #f5c2bd; }
+.ta-btn, .adm-btn, .adm-tab {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 12px; border-radius: var(--ed-radius-sm); font: 700 12px/1 var(--ed-font-ui);
+  border: 1px solid transparent; cursor: pointer; transition: background-color .15s, border-color .15s, transform .15s var(--ed-ease);
+}
+.ta-btn:active:not([disabled]), .adm-btn:active:not([disabled]) { transform: translateY(1px); }
+.ta-btn--primary { background: var(--ed-accent); color: #fff; }
+.ta-btn--primary:hover:not([disabled]) { background: var(--ed-accent-2); }
+.ta-btn--ghost { background: #fff; color: var(--ed-ink-2); border-color: var(--ed-line-2); justify-self: start; }
+.ta-btn--ghost:hover:not([disabled]) { background: var(--ed-paper-2); }
+
+/* ---------- Khu duyệt đơn (Admin) ---------- */
+.adm-apps { padding: 14px; border: 1px solid var(--ed-line); border-radius: var(--ed-radius); background: var(--ed-paper); display: grid; gap: 10px; }
+.adm-apps__title { margin: 0; font: 700 11px/1.2 var(--ed-font-ui); letter-spacing: .08em; color: var(--ed-accent-2); }
+.adm-tab { background: var(--ed-paper-2); color: var(--ed-ink-2); border-color: var(--ed-line); padding: 6px 10px; }
+.adm-tab.is-on { background: var(--ed-accent-soft); color: var(--ed-accent-2); border-color: #c9cef2; }
+.adm-app-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 42vh; overflow-y: auto; }
+.adm-app { padding: 10px 12px; border: 1px solid var(--ed-line); border-radius: var(--ed-radius-sm); background: #fff; display: grid; gap: 6px; }
+.adm-quote { margin: 0; padding: 7px 9px; border-radius: 6px; background: var(--ed-paper-2); color: var(--ed-ink-2); white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+.adm-chip { display: inline-block; padding: 2px 7px; border-radius: 999px; font: 700 10px/1.4 var(--ed-font-ui); background: #f1f5f9; color: var(--ed-ink-2); vertical-align: 1px; }
+.adm-chip--ok { background: var(--ed-ok-soft); color: var(--ed-ok); }
+.adm-chip--bad { background: var(--ed-bad-soft); color: var(--ed-bad); }
+.adm-chip--wait { background: var(--ed-warn-soft); color: var(--ed-warn); }
+.adm-btn--ok { background: var(--ed-ok); color: #fff; }
+.adm-btn--ok:hover:not([disabled]) { background: #0b6440; }
+.adm-btn--bad { background: #fff; color: var(--ed-bad); border-color: #f0b4ae; }
+.adm-btn--bad:hover:not([disabled]) { background: var(--ed-bad-soft); }
+
+/* ---------- Dark mode ---------- */
+html[data-theme="dark"] .ta-card, html[data-theme="dark"] .adm-apps, html[data-theme="dark"] .adm-app { background: #0f172a; border-color: #334155; }
+html[data-theme="dark"] .ta-quote, html[data-theme="dark"] .adm-quote, html[data-theme="dark"] .adm-empty { background: #1e293b; color: #cbd5e1; border-color: #334155; }
+html[data-theme="dark"] .ta-lead { color: #cbd5e1; }
+html[data-theme="dark"] .ta-input { background: #0b1220; color: #e2e8f0; border-color: #475569; }
+html[data-theme="dark"] .ta-title, html[data-theme="dark"] .adm-apps__title { color: #a5b0f5; }
+
+/* ---------- Giảm chuyển động ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Lối vào khu duyệt đơn GV (v9.1) ---------- */
+.adm-badge {
+  position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px; background: #dc2626; color: #fff; font: 800 10px/18px var(--ed-font-num);
+  text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none;
+}
+.adm-tabbadge {
+  display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 3px; border-radius: 999px;
+  background: #dc2626; color: #fff; font: 800 10px/16px var(--ed-font-num); vertical-align: 1px;
+}
+.adm-shortcut {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-radius: var(--ed-radius); border: 1px solid #c9cef2;
+  background: var(--ed-accent-soft); color: var(--ed-accent-2); font-weight: 700; cursor: pointer; text-align: left;
+}
+.adm-shortcut:hover { background: #e3e6f8; }
+html[data-theme="dark"] .adm-shortcut { background: #1e1b4b; color: #c7d2fe; border-color: #3730a3; }

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 310" width="480" height="310">
+<rect x="0" y="0" width="480" height="310" fill="#ffffff"/>
+<line x1="105.8" y1="268.0" x2="105.8" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="153.5" y1="268.0" x2="153.5" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="201.2" y1="268.0" x2="201.2" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="249.0" y1="268.0" x2="249.0" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="296.8" y1="268.0" x2="296.8" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="344.5" y1="268.0" x2="344.5" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="392.2" y1="268.0" x2="392.2" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="440.0" y1="268.0" x2="440.0" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="58.0" y1="268.0" x2="440.0" y2="268.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="58.0" y1="219.6" x2="440.0" y2="219.6" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="58.0" y1="171.2" x2="440.0" y2="171.2" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="58.0" y1="122.8" x2="440.0" y2="122.8" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="58.0" y1="74.4" x2="440.0" y2="74.4" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="58.0" y1="26.0" x2="440.0" y2="26.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<line x1="58.0" y1="268.0" x2="455.6" y2="268.0" stroke="#222" stroke-width="1.6" stroke-linecap="butt"/>
+<polygon points="462.0,268.0 454.7,271.4 454.7,264.6" fill="#222" fill-opacity="1" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+<line x1="58.0" y1="268.0" x2="58.0" y2="14.4" stroke="#222" stroke-width="1.6" stroke-linecap="butt"/>
+<polygon points="58.0,8.0 61.4,15.3 54.6,15.3" fill="#222" fill-opacity="1" stroke="#222" stroke-width="1" stroke-linejoin="round"/>
+<text x="470.0" y="255.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="end" dominant-baseline="middle" fill="#222" font-style="italic">1/m (kg⁻¹)</text>
+<text x="66.0" y="10.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start" dominant-baseline="middle" fill="#222" font-style="italic">a (m/s²)</text>
+<line x1="105.8" y1="265.0" x2="105.8" y2="271.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="105.8" y="282.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">0,5</text>
+<line x1="153.5" y1="265.0" x2="153.5" y2="271.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="153.5" y="282.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">1</text>
+<line x1="201.2" y1="265.0" x2="201.2" y2="271.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="201.2" y="282.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">1,5</text>
+<line x1="249.0" y1="265.0" x2="249.0" y2="271.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="249.0" y="282.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">2</text>
+<line x1="296.8" y1="265.0" x2="296.8" y2="271.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="296.8" y="282.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">2,5</text>
+<line x1="344.5" y1="265.0" x2="344.5" y2="271.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="344.5" y="282.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">3</text>
+<line x1="392.2" y1="265.0" x2="392.2" y2="271.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="392.2" y="282.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">3,5</text>
+<line x1="440.0" y1="265.0" x2="440.0" y2="271.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="440.0" y="282.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="#222">4</text>
+<line x1="55.0" y1="219.6" x2="61.0" y2="219.6" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="51.0" y="219.6" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">0,5</text>
+<line x1="55.0" y1="171.2" x2="61.0" y2="171.2" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="51.0" y="171.2" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">1</text>
+<line x1="55.0" y1="122.8" x2="61.0" y2="122.8" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="51.0" y="122.8" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">1,5</text>
+<line x1="55.0" y1="74.4" x2="61.0" y2="74.4" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="51.0" y="74.4" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">2</text>
+<line x1="55.0" y1="26.0" x2="61.0" y2="26.0" stroke="#222" stroke-width="1.2" stroke-linecap="round"/>
+<text x="51.0" y="26.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" fill="#222">2,5</text>
+<text x="50.0" y="281.0" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" fill="#222" font-style="italic">O</text>
+<polyline points="58.0,268.0 420.9,47.3" fill="none" stroke="#888" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,4"/>
+<polyline points="376.3,76.3" fill="none" stroke="#c62828" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="376.3" cy="76.3" r="3.2" fill="#c62828" stroke="#c62828" stroke-width="0"/>
+<circle cx="296.8" cy="120.9" r="3.2" fill="#c62828" stroke="#c62828" stroke-width="0"/>
+<circle cx="217.2" cy="172.2" r="3.2" fill="#c62828" stroke="#c62828" stroke-width="0"/>
+<circle cx="137.6" cy="218.6" r="3.2" fill="#c62828" stroke="#c62828" stroke-width="0"/>
+</svg>

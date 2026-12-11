@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" width="340" height="300">
+<rect x="0" y="0" width="340" height="300" fill="#ffffff"/>
+<line x1="110.0" y1="20.0" x2="230.0" y2="20.0" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+<line x1="114.0" y1="20.0" x2="120.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="124.0" y1="20.0" x2="130.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="134.0" y1="20.0" x2="140.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="144.0" y1="20.0" x2="150.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="154.0" y1="20.0" x2="160.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="164.0" y1="20.0" x2="170.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="174.0" y1="20.0" x2="180.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="184.0" y1="20.0" x2="190.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="194.0" y1="20.0" x2="200.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="204.0" y1="20.0" x2="210.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="214.0" y1="20.0" x2="220.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="224.0" y1="20.0" x2="230.4" y2="12.0" stroke="#222" stroke-width="1" stroke-linecap="round"/>
+<line x1="170.0" y1="20.0" x2="170.0" y2="70.0" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+<circle cx="170.0" cy="70.0" r="30" fill="#eeeeee" stroke="#424242" stroke-width="2.4"/>
+<circle cx="170.0" cy="70.0" r="3" fill="#222" stroke="#222" stroke-width="0"/>
+<line x1="140.0" y1="70.0" x2="140.0" y2="200.0" stroke="#222" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="200.0" y1="70.0" x2="200.0" y2="150.0" stroke="#222" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="114.0" y="200.0" width="52.0" height="46.0" rx="0" fill="#90caf9" stroke="#1565c0" stroke-width="1.6"/>
+<text x="140.0" y="223.0" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-weight="bold">1</text>
+<rect x="178.0" y="150.0" width="44.0" height="38.0" rx="0" fill="#ffcc80" stroke="#e65100" stroke-width="1.6"/>
+<text x="200.0" y="169.0" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-weight="bold">2</text>
+<text x="106.0" y="270.0" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="start" dominant-baseline="middle" fill="#222">m₁ = 3 kg</text>
+<text x="230.0" y="160.0" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="start" dominant-baseline="middle" fill="#222">m₂ = 2 kg</text>
+</svg>

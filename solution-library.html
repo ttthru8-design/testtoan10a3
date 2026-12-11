@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="css/i18n-site.css?v=1">
+  <script src="js/i18n.js?v=1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="images/brand/favicon-64.png">
+  <link rel="apple-touch-icon" href="images/brand/edustudio-icon-192.png">
+  <title>Thư Viện Lời Giải EduStudio 10 • Tra cứu theo ID 6 chữ số</title>
+  <script>
+    (function () {
+      try { if (localStorage.getItem('omr_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,400&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="css/solution-library.css?v=5">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=space-grotesk@500,600,700&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=plus-jakarta-sans@400,500,600,700,800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/studio-night.css?v=6">
+</head>
+<body>
+  <header class="sol-topbar">
+    <div class="sol-topbar-inner">
+      <a href="solution-library.html" class="sol-brand">
+        <div class="sol-brand-mark"><img src="images/brand/edustudio-logo.png" alt="EduStudio 10 Logo"></div>
+        <div>
+          <div class="sol-brand-title">EduStudio Solution Library</div>
+          <div class="sol-brand-sub">Thư viện Câu hỏi &amp; Lời giải Chuyên sâu • Định danh 6 chữ số</div>
+        </div>
+      </a>
+      <div class="sol-top-actions">
+        <a href="index.html" class="sol-btn">← Phòng thi</a>
+        <a href="hoc-tap.html" class="sol-btn">⚛️ Cổng Vật lí 10</a>
+        <div id="solAdminHeaderControls" hidden style="display:inline-flex;gap:6px">
+          <button type="button" id="solOpenCreateBtn" class="sol-btn sol-btn--emerald">＋ Tạo câu hỏi &amp; Cấp ID</button>
+        </div>
+        <button type="button" id="solThemeBtn" class="sol-btn" title="Sáng / Tối">🌓 Giao diện</button>
+        <div id="headerAuthArea"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="sol-shell">
+    <section class="sol-hero">
+      <span class="sol-tag" style="background:rgba(255,255,255,.15);color:#e0e7ff">TOÁN • VẬT LÍ • TIẾNG ANH • NGỮ VĂN 10</span>
+      <h1>Tra cứu Mã Câu hỏi &amp; Lời giải Chi tiết</h1>
+      <p>Mỗi câu hỏi trong hệ thống được cấp một mã định danh bất biến gồm đúng 6 chữ số (100000–999999). Nhập mã hoặc tìm theo nội dung, chuyên đề.</p>
+
+      <form id="solIdLookupForm" class="sol-search-bar" novalidate>
+        <input id="solIdLookupInput" type="text" inputmode="numeric" maxlength="6" placeholder="Mã 6 số (VD: 381625)" class="sol-input sol-input--id" aria-label="Tìm theo mã câu hỏi 6 chữ số">
+        <input id="solSearchQueryInput" type="search" placeholder="Tìm theo từ khóa đề bài, định luật, từ vựng, tác phẩm..." class="sol-input" aria-label="Tìm kiếm nội dung câu hỏi">
+        <button type="submit" class="sol-btn sol-btn--primary" style="padding:10px 18px">🔎 Tra mã ID</button>
+      </form>
+    </section>
+
+    <section id="solFiltersBar" class="sol-filters" aria-label="Bộ lọc môn học">
+      <div class="sol-subj-pills">
+        <button type="button" class="sol-pill is-active" data-subj="all">Tất cả môn</button>
+        <button type="button" class="sol-pill" data-subj="math">📐 Toán 10</button>
+        <button type="button" class="sol-pill" data-subj="physics">⚡ Vật lí 10</button>
+        <button type="button" class="sol-pill" data-subj="english">🇬🇧 Tiếng Anh 10</button>
+        <button type="button" class="sol-pill" data-subj="literature">✒️ Ngữ văn 10</button>
+      </div>
+      <div class="sol-select-group" style="display:flex;gap:8px;flex:1;min-width:240px;justify-content:flex-end;flex-wrap:wrap">
+        <select id="solTopicSelect" class="sol-select" style="max-width:230px" aria-label="Lọc theo chuyên đề">
+          <option value="">Tất cả chuyên đề</option>
+        </select>
+        <select id="solDiffSelect" class="sol-select" style="max-width:170px" aria-label="Lọc theo mức độ">
+          <option value="all">Mọi mức độ</option>
+          <option value="Nhận biết">Nhận biết</option>
+          <option value="Thông hiểu">Thông hiểu</option>
+          <option value="Vận dụng">Vận dụng</option>
+          <option value="Vận dụng cao">Vận dụng cao</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="sol-grid">
+      <section id="solMainArea" aria-live="polite"></section>
+
+      <aside>
+        <div class="sol-aside-card">
+          <div style="font-weight:800;font-size:13px;margin-bottom:8px">★ Câu hỏi đã lưu</div>
+          <div id="solBookmarksList"></div>
+        </div>
+        <div class="sol-aside-card">
+          <div style="font-weight:800;font-size:13px;margin-bottom:8px">🕘 Tra cứu gần đây</div>
+          <div id="solHistoryList"></div>
+        </div>
+        <div class="sol-aside-card" style="font-size:12px;color:var(--sol-muted);line-height:1.55">
+          <b style="color:var(--sol-ink)">🔐 Quy chế truy cập lời giải</b><br>
+          • Câu hỏi tự luyện đã xuất bản xem được ngay.<br>
+          • Đề thi kín yêu cầu đăng nhập và nộp bài xác thực trên máy chủ.<br>
+          • Bản nháp / chờ duyệt bị khóa hoàn toàn với học sinh.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Feedback Modal -->
+  <div id="solFeedbackModal" class="sol-modal-backdrop" hidden>
+    <div class="sol-modal-box" style="max-width:480px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-weight:800;font-size:15px">⚑ Báo lỗi lời giải <span id="solFbPublicId" class="sol-id-chip"></span></div>
+        <button type="button" id="solFbCloseBtn" class="sol-btn">✕</button>
+      </div>
+      <form id="solFeedbackForm" style="display:grid;gap:10px">
+        <select id="solFbCategory" class="sol-select">
+          <option value="missing_step">Thiếu bước biến đổi / giải thích</option>
+          <option value="wrong_answer">Sai đáp án hoặc tính toán</option>
+          <option value="formula">Lỗi hiển thị công thức / hình vẽ</option>
+          <option value="typo">Lỗi chính tả / đề bài</option>
+          <option value="other">Góp ý khác</option>
+        </select>
+        <textarea id="solFbMessage" rows="4" required minlength="5" maxlength="1000" placeholder="Mô tả chi tiết vị trí cần chỉnh sửa..." class="sol-textarea"></textarea>
+        <button type="submit" class="sol-btn sol-btn--primary">Gửi phản hồi tới Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin New Question & ID Allocation Modal -->
+  <div id="solCreateModal" class="sol-modal-backdrop" hidden>
+    <div class="sol-modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-weight:800;font-size:15px">＋ Thêm câu hỏi mới &amp; Cấp ID 6 chữ số tập trung</div>
+        <button type="button" id="solCreateCloseBtn" class="sol-btn">✕ Đóng</button>
+      </div>
+      <form id="solCreateForm" style="display:grid;gap:10px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px">
+          <select id="solNewSubj" class="sol-select">
+            <option value="math">Toán 10</option>
+            <option value="physics">Vật lí 10</option>
+            <option value="english">Tiếng Anh 10</option>
+            <option value="literature">Ngữ văn 10</option>
+          </select>
+          <input id="solNewExamCode" type="text" placeholder="Mã đề (VD: 1014)" class="sol-input">
+          <input id="solNewTopic" type="text" required placeholder="Chuyên đề" class="sol-input">
+          <select id="solNewDiff" class="sol-select">
+            <option value="Nhận biết">Nhận biết</option>
+            <option value="Thông hiểu" selected>Thông hiểu</option>
+            <option value="Vận dụng">Vận dụng</option>
+            <option value="Vận dụng cao">Vận dụng cao</option>
+          </select>
+        </div>
+        <textarea id="solNewQuestion" rows="3" required placeholder="Nội dung đề bài..." class="sol-textarea"></textarea>
+        <input id="solNewAnswer" type="text" placeholder="Đáp án chuẩn" class="sol-input">
+        <textarea id="solNewSolution" rows="4" placeholder="Lời giải chi tiết (Draft)..." class="sol-textarea"></textarea>
+        <label style="font-size:12.5px;display:flex;align-items:center;gap:8px">
+          <input id="solNewPrivate" type="checkbox"> Thuộc đề thi kín (yêu cầu đã nộp bài mới được xem lời giải)
+        </label>
+        <button type="submit" class="sol-btn sol-btn--emerald">Cấp ID 6 chữ số &amp; Lưu bản nháp</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Editor Modal -->
+  <div id="solAdminModal" class="sol-modal-backdrop" hidden>
+    <div id="solAdminModalBody" class="sol-modal-box"></div>
+  </div>
+
+  <!-- Interactive Casio 580/880 Modal -->
+  <div id="solCasioModal" class="sol-modal-backdrop" hidden>
+    <div class="sol-modal-box" style="max-width:520px;padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-weight:800;font-size:14px">🧮 Máy tính Casio fx-580VN X &amp; fx-880BTG</div>
+        <button type="button" id="solCasioCloseBtn" class="sol-btn">✕ Đóng</button>
+      </div>
+      <div id="solCasioModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal Container reused safely for CloudAuth login prompts -->
+  <div id="authModal" class="hidden" style="position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.65);display:none;align-items:center;justify-content:center;padding:16px">
+    <div style="background:var(--sol-card);color:var(--sol-ink);border-radius:18px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:18px;border:1px solid var(--sol-line)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b>Tài khoản EduStudio 10</b>
+        <button type="button" onclick="window.CloudAuth && window.CloudAuth.closeModal()" class="sol-btn">✕</button>
+      </div>
+      <div id="authModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/cloud-config.js?v=4"></script>
+  <script src="js/cloud-auth.js?v=11"></script>
+  <script src="js/solution-id-allocator.js?v=1"></script>
+  <script src="data/solution-manifest.js?v=2"></script>
+  <script src="js/solution-permissions.js?v=1"></script>
+  <script src="js/solution-search.js?v=1"></script>
+  <script src="js/solution-diagrams.js?v=3"></script>
+  <script src="js/solution-pedagogy.js?v=5"></script>
+  <script src="js/solution-renderer.js?v=5"></script>
+  <script src="js/solution-admin.js?v=1"></script>
+  <script src="js/solution-library.js?v=7"></script>
+  <script src="js/edu-icons.js?v=11"></script>
+  <script src="js/studio-night.js?v=4"></script>
+  <script src="js/chill-music.js?v=1"></script>
+  <script src="js/i18n-site-dict.js?v=9"></script>
+  <script src="js/i18n-site.js?v=7"></script>
+</body>
+</html>

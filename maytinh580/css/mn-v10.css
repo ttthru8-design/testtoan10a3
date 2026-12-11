@@ -1,0 +1,113 @@
+/* =====================================================================
+   MathNote — giao diện "Studio đêm" (v11)
+   Khung (thanh trên, công cụ, bảng thuộc tính, bàn) tối kiểu studio;
+   TRANG GIẤY giữ nền sáng để viết & in như vở thật.
+   Phông: Space Grotesk + Plus Jakarta Sans (Fontshare, đủ dấu tiếng Việt),
+   chữ trên trang: Lora / Be Vietnam Pro (Google, đủ dấu tiếng Việt).
+   ===================================================================== */
+:root { --wine: #6d8bff; --wine2: #8aa2ff; --sn-acc: #6d8bff; --sn-line: rgba(255,255,255,.09); --sn-text: #eef0ff; --sn-muted: #a2a7cf; }
+/* biến tối chỉ áp cho phần khung, không áp cho trang giấy */
+.top, .tools, .props, .modal .mbox, .toast, .hint, #mnSym {
+  --ink: #eef0ff; --muted: #a2a7cf; --line: rgba(255,255,255,.09); --panel: rgba(12,14,40,.78);
+}
+html, body { background: #06071a !important; color-scheme: dark; }
+body { font-family: "Plus Jakarta Sans", "Be Vietnam Pro", system-ui, sans-serif; color: #eef0ff; }
+.top { background: rgba(8,9,30,.82) !important; border-bottom: 1px solid rgba(255,255,255,.08) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: #eef0ff; }
+.logo { background: linear-gradient(180deg, #7d9bff, #4a6cf0) !important; border-radius: 11px; box-shadow: 0 6px 18px -6px rgba(91,140,255,.8); }
+.bname, .mtitle, .psec h3, .psec > b { font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif !important; letter-spacing: -.01em; color: #fff !important; }
+.bname em { font-style: normal; color: #8ab4ff !important; }
+.title { font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif !important; color: #fff; }
+.title:hover, .title:focus { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.12) !important; }
+.tgrp { border-left-color: rgba(255,255,255,.08) !important; }
+.ib, .tb2 { color: #d9dcf5; border-radius: 11px; transition: transform .25s cubic-bezier(.34,1.56,.64,1), background .15s; }
+.ib:hover, .tb2:hover { background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.1) !important; }
+.ib:active, .tb2:active { transform: scale(.95); }
+.tb2.primary { background: linear-gradient(180deg, #7d9bff, #4a6cf0) !important; color: #fff !important; box-shadow: 0 8px 20px -10px rgba(91,140,255,.9); }
+.tb2 .edi-wrap { display: inline-block; width: 17px; height: 17px; vertical-align: -3px; margin-right: 3px; line-height: 0; }
+.tb2 .edi-wrap svg, .tb2 svg.edi-svg { width: 17px !important; height: 17px !important; display: block; }
+#pageSel, .props select, .props input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), .props textarea, .mbox input, .mbox select, .mbox textarea {
+  background: rgba(255,255,255,.05) !important; color: #eef0ff !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 10px;
+}
+.props select option, #pageSel option { background: #121433; }
+.status, .zv { color: #8f95bf !important; }
+[data-tip]:hover::after { background: #1b1e48; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; font-family: "Plus Jakarta Sans", sans-serif; }
+
+/* thanh công cụ trái */
+.tools { background: rgba(8,9,30,.82) !important; border-right: 1px solid rgba(255,255,255,.08) !important; }
+.tool { color: #b9bde0 !important; border-radius: 11px; }
+.tool:hover { background: rgba(255,255,255,.07) !important; color: #fff !important; }
+.tool.on { background: rgba(109,139,255,.2) !important; border-color: rgba(109,139,255,.55) !important; color: #fff !important; box-shadow: 0 0 18px -6px rgba(109,139,255,.8); }
+.tgroup { background: rgba(255,255,255,.08) !important; }
+.sw { border-color: #0b0d2a !important; box-shadow: 0 0 0 1px rgba(255,255,255,.2) !important; }
+.sw.on { box-shadow: 0 0 0 2px #fff !important; }
+
+/* bàn làm việc: tối, có lưới mờ — trang giấy nổi lên */
+.desk { background: radial-gradient(900px 500px at 20% 0%, rgba(91,140,255,.12), transparent 60%), radial-gradient(800px 500px at 100% 100%, rgba(167,123,255,.1), transparent 60%), #070820 !important; }
+.page { box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 70px -30px rgba(0,0,0,.9) !important; border-radius: 6px !important; }
+.page.cur { box-shadow: 0 0 0 2px rgba(109,139,255,.7), 0 30px 70px -30px rgba(0,0,0,.9) !important; }
+.pname { color: #8f95bf !important; font-family: "Plus Jakarta Sans", sans-serif !important; }
+.x-text { font-family: "Lora", "Be Vietnam Pro", Georgia, serif; }
+.otext, .results .res { font-family: "Cambria Math", "Lora", serif; }
+
+/* bảng thuộc tính phải */
+.props { background: rgba(10,11,34,.92) !important; border-left: 1px solid rgba(255,255,255,.08) !important; color: #eef0ff; backdrop-filter: blur(16px); }
+.props .psec { border-color: rgba(255,255,255,.08) !important; }
+.props .pb, .props .tb, .mbox .pb { background: rgba(255,255,255,.05) !important; color: #e4e6fa !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 10px; }
+.props .pb:hover, .props .tb:hover, .mbox .pb:hover { background: rgba(255,255,255,.1) !important; }
+.props .pb.primary, .mbox .pb.primary { background: linear-gradient(180deg, #7d9bff, #4a6cf0) !important; color: #fff !important; border-color: transparent !important; }
+.props .muted, .muted { color: #8f95bf !important; }
+.props code, code { background: rgba(255,255,255,.08) !important; color: #c9d4ff !important; }
+.props .tb .katex, .tpl .katex { color: #eef0ff; }
+.hint { background: rgba(12,14,40,.92) !important; color: #e4e6fa !important; border: 1px solid rgba(255,255,255,.1) !important; backdrop-filter: blur(10px); }
+.toast { background: #1b1e48 !important; color: #fff !important; border: 1px solid rgba(255,255,255,.14); }
+.modal { background: rgba(3,4,16,.7) !important; }
+.modal .mbox { background: rgba(14,16,44,.96) !important; color: #eef0ff !important; border: 1px solid rgba(255,255,255,.12) !important; }
+#btnSymbols.on { background: rgba(109,139,255,.2) !important; border-color: rgba(109,139,255,.5) !important; }
+.mns-ico { font: 700 13px "Cambria Math", serif; color: #8ab4ff; }
+
+/* ---------- Bàn phím kí hiệu nổi ---------- */
+#mnSym { position: fixed; right: 18px; bottom: 18px; z-index: 900; width: min(420px, calc(100vw - 16px)); max-height: min(560px, calc(100vh - 80px)); overflow: auto;
+  background: rgba(14, 16, 44, .97); border: 1px solid rgba(255,255,255,.12); color: #eef0ff; border-radius: 18px; box-shadow: 0 24px 60px -20px rgba(60, 30, 140, .45), 0 2px 0 #fff inset;
+  font-family: "Plus Jakarta Sans", "Be Vietnam Pro", sans-serif; animation: mnsIn .32s cubic-bezier(.34, 1.56, .64, 1); }
+#mnSym[hidden] { display: none; }
+@keyframes mnsIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.mns-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; cursor: grab; position: sticky; top: 0; z-index: 2;
+  background: linear-gradient(180deg, #2a3170, #1a1f52); color: #fff; border-radius: 17px 17px 0 0; border-bottom: 1px solid rgba(255,255,255,.1); font-family: "Space Grotesk", sans-serif; touch-action: none; }
+.mns-head:active { cursor: grabbing; }
+.mns-x { cursor: pointer; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+.mns-x:hover { background: rgba(255, 255, 255, .38); }
+.mns-mode { font-size: 12px; color: #8f95bf; padding: 7px 14px 0; }
+.mns-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 12px; }
+.mns-tabs button { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; color: #c9cdf0; }
+.mns-tabs button.on { background: #5b7cff; color: #fff; border-color: #5b7cff; box-shadow: 0 6px 16px -8px #5b7cff; }
+.mns-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 5px; padding: 2px 12px 8px; }
+.mns-k { height: 40px; border: 1px solid rgba(255,255,255,.09); border-bottom-width: 3px; border-bottom-color: rgba(0,0,0,.5); background: rgba(255,255,255,.05); border-radius: 10px; cursor: pointer;
+  font: 17px/1 "Cambria Math", "Lora", serif; color: #eef0ff; padding: 0 2px; transition: transform .14s cubic-bezier(.34, 1.56, .64, 1), background .12s; }
+.mns-k small { font-size: 11.5px; font-family: "Plus Jakarta Sans", sans-serif; }
+.mns-k:hover { background: rgba(109,139,255,.18); transform: translateY(-2px); border-color: rgba(109,139,255,.6); }
+.mns-k:active { transform: translateY(1px); border-bottom-width: 1px; }
+.mns-sub { font-size: 11.5px; font-weight: 700; color: #6c7199; padding: 4px 14px 0; text-transform: uppercase; letter-spacing: .06em; }
+.mns-empty { grid-column: 1 / -1; font-size: 12px; color: #a39cbd; padding: 6px 0; }
+.mns-quick { display: flex; align-items: center; gap: 6px; padding: 4px 14px; font-size: 13px; cursor: pointer; }
+.mns-help { font-size: 12px; color: #a2a7cf; padding: 4px 14px 14px; line-height: 1.9; }
+.mns-help code { background: rgba(255,255,255,.08); color: #c9d4ff; }
+
+/* ---------- Gõ nhanh trong bảng Công thức ---------- */
+.mnx-quick { margin: 10px 0; padding: 10px; border-radius: 14px; background: linear-gradient(160deg, rgba(91,140,255,.12), rgba(167,123,255,.08)); border: 1px solid rgba(255,255,255,.1); }
+.mnx-h { font: 700 13px "Space Grotesk", sans-serif; color: #c9d4ff; margin-bottom: 6px; }
+.mnx-row { display: flex; gap: 6px; }
+.mnx-row input { flex: 1; min-width: 0; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 7px 9px; background: rgba(0,0,0,.25); color: #eef0ff; font-family: Consolas, monospace; font-size: 13px; }
+.mnx-row input:focus { outline: 2px solid #b7a3ff; outline-offset: 0; }
+.mnx-prev { margin-top: 8px; min-height: 40px; padding: 8px; background: rgba(0,0,0,.25); color: #eef0ff; border-radius: 10px; border: 1px dashed rgba(255,255,255,.16); overflow-x: auto; font-size: 17px; }
+.mnx-code { font: 11px Consolas, monospace; color: #8f95bf; margin-top: 4px; word-break: break-all; }
+.mnx-help { margin-top: 6px; font-size: 12px; color: #a2a7cf; line-height: 1.8; }
+.mnx-help summary { cursor: pointer; font-weight: 600; color: #8ab4ff; }
+.mnx-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.mnx-phys { margin-top: 8px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.mnx-phys .tb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; font-size: 13px; overflow: hidden; }
+.mnx-phys .tb span { font-size: 10.5px; color: #8f95bf; font-family: "Plus Jakarta Sans", sans-serif; }
+@media (prefers-reduced-motion: reduce) { #mnSym { animation: none; } .ib, .tb2, .mns-k { transition: none; } }
+/* Nút nhạc nền: không đè thanh công cụ của MathNote */
+body #eduMusic { left: 64px; bottom: 14px; }
+.hint { left: 150px !important; }
+@media (max-width: 900px) { body #eduMusic { left: 10px; bottom: 84px; } }

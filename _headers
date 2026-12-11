@@ -1,0 +1,32 @@
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/index
+  Cache-Control: no-cache, no-store, must-revalidate
+/hoc-tap.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/hoc-tap
+  Cache-Control: no-cache, no-store, must-revalidate
+/maytinh580/mathnote.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/maytinh580/mathnote
+  Cache-Control: no-cache, no-store, must-revalidate
+/maytinh580/hinh-hoc.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/maytinh580/hinh-hoc
+  Cache-Control: no-cache, no-store, must-revalidate
+/solution-library.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/solution-library
+  Cache-Control: no-cache, no-store, must-revalidate
+/js/*
+  Cache-Control: no-cache, must-revalidate
+/css/*
+  Cache-Control: no-cache, must-revalidate
+/data/*
+  Cache-Control: no-cache, must-revalidate
+/maytinh580/*
+  Cache-Control: no-cache, must-revalidate
+/learn/*
+  Cache-Control: no-cache, must-revalidate

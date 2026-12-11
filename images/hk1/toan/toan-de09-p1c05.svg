@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 270" width="420" height="270">
+<rect x="0" y="0" width="420" height="270" fill="#ffffff"/>
+<polygon points="60.0,220.0 360.0,220.0 280.0,80.0 130.0,80.0" fill="none" fill-opacity="1" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="45.5" y="226.9" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">A</text>
+<circle cx="60.0" cy="220.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="374.5" y="226.7" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">B</text>
+<circle cx="360.0" cy="220.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="291.5" y="68.9" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">C</text>
+<circle cx="280.0" cy="80.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="118.1" y="69.3" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">D</text>
+<circle cx="130.0" cy="80.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+</svg>

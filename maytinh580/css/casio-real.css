@@ -1,0 +1,248 @@
+/* =====================================================================
+   casio-real.css — Lớp "máy thật" cho fx-580VN X (v10)
+   Đối chiếu ảnh sản phẩm trên trang Casio Việt Nam:
+   - Thân đen nhám vân tổ ong, viền bạc ôm quanh, chữ CASIO trắng,
+     "CLASSWIZ" hồng dàn chữ; fx-580VN X KHÔNG có pin mặt trời.
+   - SHIFT / ALPHA / MENU / ON: nút tròn bạc kim loại, nhãn in phía trên.
+   - D-pad đen bóng hình thoi bo tròn, mũi tên trắng.
+   - Phím chức năng đen bo góc; phím số trắng bóng; DEL / AC xanh dương.
+   - Màn LCD xám xanh có lưới điểm ảnh rất mờ + ánh phản chiếu kính.
+   Chỉ thêm lớp phủ; gỡ file này là về giao diện cũ.
+   ===================================================================== */
+
+/* Trang mở riêng (không nằm trong iframe): đặt máy lên "mặt bàn" */
+html.cw-standalone, html.cw-standalone body {
+  background:
+    radial-gradient(900px 600px at 15% 0%, rgba(91, 140, 255, .22), transparent 60%),
+    radial-gradient(800px 600px at 100% 100%, rgba(167, 123, 255, .18), transparent 60%),
+    #06071a;
+}
+/* Studio đêm: thanh tiện ích trên nền tối */
+html.cw-standalone .cw-dock .model-sw { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .14); }
+html.cw-standalone .cw-dock .msw-btn:not(.on) { color: #cdd0ee !important; }
+html.cw-standalone .cw-dock .brand-tools a, html.cw-standalone .cw-dock .brand-tools button { background: rgba(255, 255, 255, .07) !important; color: #eef0ff !important; border-color: rgba(255, 255, 255, .14) !important; }
+html.cw-standalone body { padding: 18px 8px 40px; }
+
+/* Thanh tiện ích phía trên máy (đổi đời máy, Vẽ hình, Nháp) */
+.cw-dock { width: 376px; max-width: 100%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cw-dock .model-sw { background: rgba(255, 255, 255, .7); border: 1px solid rgba(124, 92, 255, .2); box-shadow: 0 6px 16px -10px rgba(60, 40, 120, .5); }
+.cw-dock .msw-btn { color: #4d4468 !important; background: transparent; }
+.cw-dock .msw-btn.on { background: linear-gradient(135deg, #7c5cff, #ff7aa2) !important; color: #fff !important; }
+.cw-dock .brand-tools { gap: 6px; }
+.cw-dock .brand-geo { font-size: 11px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .8); color: #3d3556; border: 1px solid rgba(124, 92, 255, .2); box-shadow: 0 6px 16px -10px rgba(60, 40, 120, .5); }
+.cw-dock .brand-geo:hover { background: #fff; filter: none; transform: translateY(-1px); }
+
+/* ---------------- Thân máy ---------------- */
+.calc.model-580.th-modern {
+  --cw-body: #151518;
+  background-color: var(--cw-body);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, .06) .8px, transparent 1.3px),
+    radial-gradient(rgba(255, 255, 255, .06) .8px, transparent 1.3px),
+    radial-gradient(120% 60% at 50% -10%, rgba(255, 255, 255, .10), transparent 60%),
+    linear-gradient(180deg, #1c1c20 0%, #121215 55%, #0d0d10 100%);
+  background-size: 4.6px 4px, 4.6px 4px, 100% 100%, 100% 100%;
+  background-position: 0 0, 2.3px 2px, 0 0, 0 0;
+  border: 3px solid #c9ced6;
+  border-radius: 26px 26px 34px 34px;
+  box-shadow:
+    inset 0 0 0 1.5px #3a3b41,
+    inset 0 2px 0 3px rgba(255, 255, 255, .06),
+    0 0 0 1px #8e949d,
+    0 2px 0 1px #f4f6f8,
+    0 28px 50px -18px rgba(10, 6, 30, .65),
+    0 10px 18px -8px rgba(10, 6, 30, .45);
+  padding: 12px 14px 16px;
+}
+.calc.model-580 .solar-cell { display: none !important; }
+.calc.model-580.th-modern .casio-word { font: 900 17px/1 'Arial Black', 'Arial', sans-serif; letter-spacing: 2.2px; color: #f4f5f7; text-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
+.calc.model-580.th-modern .model-name { font: 600 10px/1 'Arial', sans-serif; color: #e8eaee; letter-spacing: .2px; opacity: .9; }
+.calc.model-580 .brand { align-items: center; }
+.calc.model-580 .brand-id .brand-marks { width: 100%; justify-content: space-between; }
+.calc.model-580 .brand-id { flex: 1; }
+.calc.model-580 .cw-top { font: 600 10px/1 'Arial', sans-serif !important; letter-spacing: 5px !important; color: #e25c8c !important; font-style: normal !important; margin: 4px 0 6px !important; text-shadow: 0 0 6px rgba(226, 92, 140, .25); }
+
+/* ---------------- LCD ---------------- */
+.calc.model-580.th-modern { --lcd-grad: linear-gradient(180deg, #e3e9dc 0%, #d3dbcb 100%); --lcd-border: #8f9a88; --bezel: #050507; --bezel-ring: #2b2c31; }
+.calc.model-580 .lcd-bezel { border-radius: 12px; padding: 6px; background: linear-gradient(180deg, #0a0a0c, #18181c); border: 1px solid #000; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px #2a2b30, 0 1px 0 rgba(255, 255, 255, .08); }
+.calc .lcd-wrap { position: relative; overflow: hidden; }
+.calc .lcd-wrap::before { /* lưới điểm ảnh */
+  content: ''; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit;
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, .018) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .015) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+.calc .lcd-wrap::after { /* ánh phản chiếu kính */
+  content: ''; position: absolute; inset: 0; z-index: 10; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, .08) 32%, transparent 33%, transparent 100%);
+}
+.calc.th-dark .lcd-wrap::before { mix-blend-mode: normal; background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 3px); }
+.calc.th-dark .lcd-wrap::after { opacity: .3; }
+.calc.model-580.th-modern .lcd { color: #1b2316; }
+
+/* ---------------- Cụm SHIFT / ALPHA / D-pad / MENU / ON ---------------- */
+.calc.model-580 .top-580 { grid-template-columns: 1fr 104px 1fr; margin: 4px 0 6px; }
+.calc.model-580 .wing-2 { gap: 2px 10px; }
+.calc.model-580 .wing-2 .key {
+  width: 27px; height: 27px; border-radius: 50%; font-size: 0 !important; color: transparent !important;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e6e9ee 22%, #b4bac3 55%, #7d848e 100%) !important;
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, .35), inset 0 1px 1px rgba(255, 255, 255, .9), 0 0 0 1.5px #0a0a0c, 0 2px 0 1.5px #000, 0 4px 6px rgba(0, 0, 0, .55) !important;
+}
+.calc.model-580 .wing-2 .key .lb, .calc.model-580 .wing-2 .key .lx { display: none; }
+.calc.model-580 .wing-2 .kl { justify-content: center; font-size: 7.6px; letter-spacing: .2px; height: 12px; }
+.calc.model-580 .wing-2 .k-shift .kl .ls { color: #f2c230; }
+.calc.model-580 .wing-2 .k-alpha .kl .la { color: #f0508a; margin: 0; }
+.calc.model-580 .top-580 > .wing-2:last-child .kw:nth-child(1) .kl::before { content: 'MENU'; color: #f4f5f7; margin-right: 3px; }
+.calc.model-580 .top-580 > .wing-2:last-child .kw:nth-child(2) .kl::before { content: 'ON'; color: #f4f5f7; margin-right: 3px; }
+.calc.model-580 .top-580 > .wing-2:last-child .kw:nth-child(2) .kl .ls { display: none; }
+.calc.model-580 .top-580 .kl .ls { color: #f2c230; }
+.calc.model-580.shift-on .k-shift .key { box-shadow: 0 0 0 2.5px #f2c230, 0 0 12px rgba(242, 194, 48, .6), inset 0 -2px 3px rgba(0, 0, 0, .35) !important; }
+.calc.model-580.alpha-on .k-alpha .key { box-shadow: 0 0 0 2.5px #f0508a, 0 0 12px rgba(240, 80, 138, .6), inset 0 -2px 3px rgba(0, 0, 0, .35) !important; }
+
+/* D-pad đen bóng hình thoi */
+.calc.model-580 .dpad { width: 100px; height: 74px; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0; }
+.calc.model-580 .dpad::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; border-radius: 16px;
+  transform: translate(-50%, -50%) rotate(45deg) scaleY(.92);
+  background: radial-gradient(circle at 30% 25%, #4a4b52 0%, #1d1d22 45%, #08080a 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .25), 0 0 0 1.5px #000, 0 3px 0 1px #000, 0 6px 10px rgba(0, 0, 0, .6);
+}
+.calc.model-580 .dpad::after { /* rãnh chữ thập */
+  content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%) rotate(45deg); pointer-events: none;
+  background: linear-gradient(90deg, transparent 49%, rgba(255, 255, 255, .07) 49% 51%, transparent 51%), linear-gradient(0deg, transparent 49%, rgba(255, 255, 255, .07) 49% 51%, transparent 51%);
+}
+.calc.model-580 .dp-btn { z-index: 2; color: #e9ebef !important; text-shadow: none !important; font-size: 9px; }
+.calc.model-580 .dp-btn:active, .calc.model-580 .dp-btn.down { color: #7cb0ff !important; transform: scale(.85); }
+.calc.model-580 .dp-up { top: 4px; left: 32px; }
+.calc.model-580 .dp-down { bottom: 4px; left: 32px; }
+.calc.model-580 .dp-left { left: 10px; top: 21px; }
+.calc.model-580 .dp-right { right: 10px; top: 21px; }
+.calc.model-580 .dp-ok { z-index: 3; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #2e2f35, #0b0b0d) !important; border: 1px solid #000 !important; color: #c9ccd2 !important; font-size: 9px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 0 0 1px rgba(255, 255, 255, .06); }
+
+/* ---------------- Phím chức năng (đen) ---------------- */
+.calc.model-580.th-modern .row-fn .key {
+  height: 25px; border-radius: 8px 8px 9px 9px;
+  background: linear-gradient(180deg, #2c2d33 0%, #1c1d21 55%, #141417 100%);
+  color: #f5f6f8; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 -2px 0 rgba(0, 0, 0, .55), 0 0 0 1px #050506, 0 2px 0 1px #000, 0 3px 5px rgba(0, 0, 0, .55);
+}
+.calc.model-580 .row-fn { gap: 4px 6px; }
+.calc.model-580 .kl { font-family: 'Arial', sans-serif; font-weight: 700; }
+.calc.model-580 .kl .ls { color: #f2c230; }
+.calc.model-580 .kl .la { color: #f0508a; }
+
+/* ---------------- Phím số (trắng bóng) + DEL/AC xanh ---------------- */
+.calc.model-580.th-modern .row-num .key {
+  height: 33px; border-radius: 9px 9px 11px 11px; color: #111216; font: 800 15px/1 'Arial', 'Segoe UI', sans-serif;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 45%, #dfe2e7 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(120, 128, 140, .35), 0 0 0 1px #6b717b, 0 2px 0 1px #474c55, 0 4px 6px rgba(0, 0, 0, .5);
+}
+.calc.model-580.th-modern .row-num .k-del .key {
+  color: #fff; font-size: 13px;
+  background: linear-gradient(180deg, #4f7fe8 0%, #2c5fd6 50%, #1f48b4 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -2px 0 rgba(0, 20, 80, .4), 0 0 0 1px #13306f, 0 2px 0 1px #0c2256, 0 4px 6px rgba(0, 0, 0, .5);
+}
+.calc.model-580 .row-num { gap: 5px 8px; }
+
+/* Bấm phím: lún xuống thật */
+.calc .key { transition: transform .06s ease-out, box-shadow .06s ease-out, filter .1s; }
+.calc.model-580 .row-fn .key.down, .calc.model-580 .row-fn .key:active,
+.calc.model-580 .row-num .key.down, .calc.model-580 .row-num .key:active { transform: translateY(2px); filter: brightness(.96); }
+.calc.model-580.th-modern .row-fn .key.down, .calc.model-580.th-modern .row-fn .key:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px #050506, 0 0 0 1px #000, 0 1px 2px rgba(0, 0, 0, .5); }
+.calc.model-580.th-modern .row-num .key.down, .calc.model-580.th-modern .row-num .key:active { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #6b717b, 0 0 0 1px #474c55, 0 1px 2px rgba(0, 0, 0, .45); }
+.calc.model-580 .wing-2 .key:active, .calc.model-580 .wing-2 .key.down { transform: translateY(1.5px) scale(.96); }
+
+/* ---------------- Màu thân Hồng / Xanh (Casio có bán 2 màu này) ---------------- */
+.calc.model-580.th-cw-pink {
+  background-color: #efc3d2;
+  background-image: radial-gradient(rgba(255, 255, 255, .22) .8px, transparent 1.3px), radial-gradient(rgba(255, 255, 255, .22) .8px, transparent 1.3px), linear-gradient(180deg, #f5cfdc, #e7afc3);
+  background-size: 4.6px 4px, 4.6px 4px, 100% 100%; background-position: 0 0, 2.3px 2px, 0 0;
+  border: 3px solid #f7e4ec; box-shadow: 0 0 0 1px #c991a6, 0 28px 50px -18px rgba(120, 40, 80, .45);
+}
+.calc.model-580.th-cw-blue {
+  background-color: #b9cbe6;
+  background-image: radial-gradient(rgba(255, 255, 255, .22) .8px, transparent 1.3px), radial-gradient(rgba(255, 255, 255, .22) .8px, transparent 1.3px), linear-gradient(180deg, #c9d8ee, #a8bede);
+  background-size: 4.6px 4px, 4.6px 4px, 100% 100%; background-position: 0 0, 2.3px 2px, 0 0;
+  border: 3px solid #e7eef8; box-shadow: 0 0 0 1px #8aa2c4, 0 28px 50px -18px rgba(30, 60, 120, .45);
+}
+.calc.model-580.th-cw-pink .casio-word, .calc.model-580.th-cw-pink .model-name { color: #4a2638; }
+.calc.model-580.th-cw-blue .casio-word, .calc.model-580.th-cw-blue .model-name { color: #1f3352; }
+
+@media (max-width: 400px) {
+  .cw-dock { flex-wrap: wrap; justify-content: center; }
+  .calc.model-580 .top-580 { grid-template-columns: 1fr 92px 1fr; }
+  .calc.model-580 .dpad { width: 90px; height: 68px; }
+  .calc.model-580 .dp-up, .calc.model-580 .dp-down { left: 27px; }
+  .calc.model-580 .dp-left { left: 6px; } .calc.model-580 .dp-right { right: 6px; }
+}
+
+/* Thân trang: xếp thanh tiện ích phía trên máy */
+body { flex-direction: column; align-items: center; }
+
+/* Khi nhúng trong trang thi (nền tối, đã có nút Nháp/Hình ở thanh cửa sổ) */
+html:not(.cw-standalone) .cw-dock { justify-content: center; }
+html:not(.cw-standalone) .cw-dock .brand-tools { display: none; }
+html:not(.cw-standalone) .cw-dock .model-sw { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .18); }
+html:not(.cw-standalone) .cw-dock .msw-btn:not(.on) { color: #e4ddff !important; }
+
+/* =====================================================================
+   v13 — LCD khoa học (màn hình là điểm nhấn) · chỉ báo trạng thái kiểu LCD
+   ===================================================================== */
+.calc.model-580.th-modern { --lcd-grad: linear-gradient(176deg, #d9e2cf 0%, #c9d4bd 55%, #bfcbb1 100%); --lcd-border: #7d8a72; --ink: #18230f; --ink2: #3e4d34; }
+.calc .lcd-bezel { padding: 8px 8px 7px !important; border-radius: 14px !important;
+  background: linear-gradient(180deg, #121317, #07080a) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px #24262c, inset 0 6px 14px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .06) !important; }
+.calc .lcd-wrap { border-radius: 5px !important; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .28), inset 0 0 0 1px rgba(0, 0, 0, .12) !important; }
+.calc .lcd { height: 132px; }
+/* điểm ảnh LCD tinh tế (không CRT) */
+.calc.th-modern .lcd-wrap::before, .calc.th-cw-blue .lcd-wrap::before, .calc.th-cw-pink .lcd-wrap::before, .calc.th-classic .lcd-wrap::before {
+  background-image: linear-gradient(rgba(0, 0, 0, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, .035) 1px, transparent 1px) !important;
+  background-size: 3px 3px !important; mix-blend-mode: multiply; opacity: 1 !important; }
+/* vùng chỉ báo: ký hiệu đậm kiểu segment, chỉ hiện khi đang bật */
+.calc .status { min-height: 16px; padding: 1px 6px 2px; border-bottom: 0; font: 800 9px/1 "Cascadia Mono", ui-monospace, Consolas, monospace; letter-spacing: .04em; }
+.calc .st-pill { background: transparent; color: var(--ink); padding: 0 2px; font-size: 9px; line-height: 12px; }
+.calc .st-s, .calc .st-a, .calc .st-sto { background: var(--ink); color: #d9e2cf; border-radius: 2px; padding: 0 3px; }
+.th-dark .st-s, .th-dark .st-a, .th-dark .st-sto { color: #0b1120; }
+.calc .st-r { color: var(--ink2); font-size: 8.5px; }
+.calc .input { font-size: 18px; padding-top: 6px; }
+.calc .result { font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif; font-weight: 600; }
+/* nút mở chế độ học */
+.brand-geo.brand-learn { background: #0e7490; border: 0; cursor: pointer; font-family: inherit; }
+
+/* ---------------- Learning Mode ---------------- */
+.lm { position: fixed; left: 50%; bottom: 10px; translate: -50% 0; z-index: 60; width: min(430px, calc(100vw - 16px)); max-height: min(78vh, 620px); display: flex; flex-direction: column;
+  background: #f8faf6; color: #10180c; border-radius: 16px; border: 1px solid #c9d4bd; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .6); font: 13px/1.5 system-ui, "Segoe UI", sans-serif; overflow: hidden; }
+.lm[hidden] { display: none; }
+.lm-head { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px 6px; }
+.lm-sub { color: #5b6b51; font-size: 11px; flex: 1; }
+.lm-x { border: 0; background: #e5ebdf; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; }
+.lm-expr { margin: 0 12px; padding: 8px 10px; border-radius: 8px; background: linear-gradient(176deg, #d9e2cf, #c9d4bd); font: 17px/1.5 'Cambria Math', 'Times New Roman', serif; overflow-x: auto; white-space: nowrap; color: #18230f; }
+.lm-tabs { display: flex; gap: 4px; padding: 8px 12px 0; overflow-x: auto; scrollbar-width: none; }
+.lm-tabs button { flex: none; border: 1px solid #c9d4bd; background: #fff; border-radius: 999px; padding: 5px 10px; font: 600 12px/1 inherit; cursor: pointer; color: #2b3a22; }
+.lm-tabs button[aria-selected="true"] { background: #18230f; color: #fff; border-color: #18230f; }
+.lm-body { padding: 10px 12px 12px; overflow: auto; }
+.lm-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lm-steps li { background: #fff; border: 1px solid #dfe6d7; border-radius: 10px; padding: 8px 10px; }
+.lm-step-h { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.lm-n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #0e7490; color: #fff; font-size: 11px; }
+.lm-rule { color: #5b6b51; font-size: 12px; margin: 2px 0 4px 26px; }
+.lm-calc { margin-left: 26px; font: 15px/1.6 'Cambria Math', 'Times New Roman', serif; }
+.lm-v, .lm-calc b, .lm-val, .lm-final { font-family: 'Cambria Math', 'Times New Roman', serif; }
+.lm-final { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: #18230f; color: #e9f5dc; font-size: 16px; }
+.lm-final .lm-sm { color: #b9c9a6; }
+.lm-ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.lm-sm { color: #5b6b51; font-size: 12px; margin: 6px 0 0; }
+.lm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lm-two > div { background: #fff; border: 1px solid #dfe6d7; border-radius: 10px; padding: 10px; }
+.lm-cap { font-size: 11px; font-weight: 700; color: #5b6b51; text-transform: uppercase; letter-spacing: .05em; }
+.lm-val { font-size: 20px; margin-top: 4px; overflow-x: auto; }
+.lm-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.lm-row button { border: 1px solid #c9d4bd; background: #fff; border-radius: 8px; padding: 5px 9px; font: 600 12px/1 inherit; cursor: pointer; }
+.lm-row button:hover { background: #eef3e9; }
+.lm-err { background: #fdecec; border: 1px solid #f3b9b9; color: #7f1d1d; border-radius: 10px; padding: 8px 10px; }
+.lm-errpos { margin-top: 8px; font: 16px/1.6 'Cambria Math', serif; }
+.lm-errpos .bad { background: #fecaca; color: #991b1b; border-radius: 3px; outline: 1px solid #ef4444; }
+.lm-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lm-hist li { background: #fff; border: 1px solid #dfe6d7; border-radius: 10px; padding: 8px 10px; }
+.lm-hrow { display: flex; justify-content: space-between; gap: 8px; font: 15px/1.5 'Cambria Math', serif; overflow-x: auto; white-space: nowrap; }
+.lm-note { margin-top: 6px; width: 100%; box-sizing: border-box; border: 1px solid #c9d4bd; border-radius: 8px; padding: 5px 8px; font: 12px/1.3 inherit; }
+.lm button:focus-visible, .lm input:focus-visible { outline: 2px solid #0e7490; outline-offset: 1px; }

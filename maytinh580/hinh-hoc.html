@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Vẽ hình Toán học — Hình phẳng, Tọa độ, Hình không gian</title>
+<link rel="icon" type="image/png" href="../images/brand/favicon-64.png">
+<link rel="stylesheet" href="css/geo.css?v=2">
+</head>
+<body>
+<header class="gtop">
+  <div class="logo"><span class="lg-ic">📐</span><b>Vẽ hình Toán</b></div>
+  <nav class="gtabs">
+    <button type="button" data-tab="2d" class="on">Hình phẳng · Tọa độ · Đồ thị</button>
+    <button type="button" data-tab="3d">Hình không gian 3D</button>
+  </nav>
+  <div class="gact">
+    <button type="button" id="btnUndo" title="Hoàn tác (Ctrl+Z)">↶</button>
+    <button type="button" id="btnRedo" title="Làm lại (Ctrl+Y)">↷</button>
+    <button type="button" id="btnPng" title="Lưu hình thành ảnh PNG">⤓ <span class="m-hide">Ảnh</span></button>
+    <button type="button" id="btnClear" title="Xoá toàn bộ hình">🗑</button>
+    <button type="button" id="btnHelp" title="Hướng dẫn">?</button>
+    <button type="button" class="m-jumpbtn" onclick="var s=document.querySelector('.gview:not([hidden]) .side');if(s)s.scrollIntoView({behavior:'smooth'});" title="Chuyển xuống nhập toạ độ & lệnh">📍 <span class="m-show">Lệnh</span></button>
+    <a href="mathnote.html" class="calcbtn" style="text-decoration:none;color:#fff;border:1px solid #8b1d2c;background:#8b1d2c;padding:6px 10px;border-radius:8px;white-space:nowrap" title="Mở sổ ghi chép Toán">📓 <span class="m-hide">MathNote</span><span class="m-show">Nháp</span></a>
+    <button type="button" class="calcbtn" id="btnCalc" style="white-space:nowrap" title="Mở máy tính khoa học">🧮 <span class="m-hide">Máy tính</span><span class="m-show">Casio</span></button>
+  </div>
+</header>
+
+<main class="gmain">
+  <!-- ======================= 2D ======================= -->
+  <section class="gview" id="v2d">
+    <aside class="tools" id="tools2d"></aside>
+    <div class="stage" id="stage2d">
+      <canvas id="c2d"></canvas>
+      <div class="hint" id="hint2d"></div>
+      <div class="coords" id="coord2d"></div>
+      <div class="zoom"><button type="button" data-z="in">+</button><button type="button" data-z="out">−</button><button type="button" data-z="home" title="Về gốc toạ độ">⌂</button></div>
+      <div class="stylebar" id="style2d" hidden></div>
+    </div>
+    <aside class="side" id="side2d">
+      <div class="ptcoordbox" style="padding:10px 10px 8px;border-bottom:1px solid #e2e8f0;background:#f8fafc;">
+        <div class="ptitle" style="margin-bottom:5px;">Nhập toạ độ điểm (Oxy)</div>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <input id="pt2dName" type="text" placeholder="Tên (A)" maxlength="6" autocomplete="off" style="width:62px;border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 7px;font-weight:700;">
+          <input id="pt2dX" type="text" inputmode="decimal" placeholder="x" autocomplete="off" style="flex:1;min-width:0;border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 7px;">
+          <input id="pt2dY" type="text" inputmode="decimal" placeholder="y" autocomplete="off" style="flex:1;min-width:0;border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 7px;">
+          <button type="button" id="pt2dAdd" class="gbtn primary" style="width:auto;padding:6px 10px;border-radius:8px;font-size:13px;white-space:nowrap;">＋ Điểm</button>
+        </div>
+      </div>
+      <div class="cmdbox">
+        <input id="cmd2d" type="text" autocomplete="off" spellcheck="false" placeholder="Nhập lệnh, ví dụ: A=(1;2) · y=x^2−2x · (x−1)^2+y^2=4">
+        <button type="button" id="cmd2dGo">↵</button>
+      </div>
+      <div class="cmderr" id="cmd2dErr"></div>
+      <details class="cmdhelp">
+        <summary>Các lệnh nhập được</summary>
+        <ul>
+          <li><code>A=(2;3)</code> điểm (dấu <b>;</b> ngăn toạ độ, dấu <b>,</b> thập phân)</li>
+          <li><code>y=2x+1</code>, <code>f(x)=x^3−3x</code>, <code>g(x)=sin(x)</code> đồ thị hàm số</li>
+          <li><code>x=3</code>, <code>2x−y=4</code> đường thẳng</li>
+          <li><code>(x−1)^2+(y+2)^2=9</code>, <code>x^2/9+y^2/4=1</code> đường cong bất kỳ</li>
+          <li><code>Doan(A;B)</code> <code>DuongThang(A;B)</code> <code>Tia(A;B)</code> <code>Vecto(A;B)</code></li>
+          <li><code>M=TrungDiem(A;B)</code> <code>DuongTron(O;3)</code> <code>DuongTron(O;A)</code></li>
+          <li><code>DaGiac(A;B;C;D)</code> <code>Goc(A;B;C)</code> <code>DoDai(A;B)</code></li>
+          <li>Tiếng Anh cũng được: Segment, Line, Ray, Vector, Midpoint, Circle, Polygon, Angle</li>
+        </ul>
+      </details>
+      <div class="objlist" id="list2d"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="o2grid" checked> Lưới</label>
+        <label><input type="checkbox" id="o2axes" checked> Trục toạ độ</label>
+        <label><input type="checkbox" id="o2snap" checked> Bắt điểm lưới</label>
+        <label><input type="checkbox" id="o2lab" checked> Tên điểm</label>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ======================= 3D ======================= -->
+  <section class="gview" id="v3d" hidden>
+    <aside class="tools" id="tools3d"></aside>
+    <div class="stage" id="stage3d">
+      <canvas id="c3d"></canvas>
+      <div class="hint" id="hint3d"></div>
+      <div class="zoom">
+        <button type="button" data-z3="in">+</button><button type="button" data-z3="out">−</button>
+        <button type="button" data-z3="sgk" title="Góc nhìn kiểu sách giáo khoa">SGK</button>
+        <button type="button" data-z3="top" title="Nhìn từ trên xuống">Trên</button>
+        <button type="button" data-z3="front" title="Nhìn chính diện">Trước</button>
+        <button type="button" data-z3="spin" title="Tự xoay">⟳</button>
+      </div>
+      <div class="measure" id="measure3d" hidden></div>
+    </div>
+    <aside class="side" id="side3d">
+      <div class="presetbox">
+        <div class="ptitle">Khối hình mẫu</div>
+        <select id="preset3d"></select>
+        <div class="pparams" id="pparams3d"></div>
+        <button type="button" class="gbtn primary" id="presetGo">＋ Vẽ khối này</button>
+      </div>
+      <div class="cmdbox">
+        <input id="cmd3d" type="text" autocomplete="off" spellcheck="false" placeholder="Ví dụ: M=TrungDiem(S;C) · Doan(A;M) · H=HinhChieu(S;A;B;C)">
+        <button type="button" id="cmd3dGo">↵</button>
+      </div>
+      <div class="cmderr" id="cmd3dErr"></div>
+      <details class="cmdhelp">
+        <summary>Lệnh dựng hình &amp; tính toán</summary>
+        <ul>
+          <li><code>M=(1;2;3)</code> điểm theo toạ độ</li>
+          <li><code>M=TrungDiem(S;C)</code> · <code>G=TrongTam(A;B;C)</code></li>
+          <li><code>N=ChiaDoan(A;B;1/3)</code> điểm N trên AB với AN = ⅓·AB</li>
+          <li><code>H=HinhChieu(S;A;B;C)</code> hình chiếu của S lên (ABC)</li>
+          <li><code>K=HinhChieu(A;S;C)</code> hình chiếu của A lên đường SC</li>
+          <li><code>I=GiaoDiem(A;C;B;D)</code> giao điểm AC và BD</li>
+          <li><code>Doan(S;H)</code> · <code>MatPhang(S;A;C)</code> (tô mặt)</li>
+          <li><code>DoDai(S;C)</code> · <code>Goc(A;S;C)</code> (góc ASC)</li>
+          <li><code>GocDT(S;C;A;C)</code> góc giữa SC và AC</li>
+          <li><code>GocDTMP(S;C;A;B;C)</code> góc giữa SC và (ABC)</li>
+          <li><code>GocMP(S;B;C;A;B;C)</code> góc giữa (SBC) và (ABC)</li>
+          <li><code>KC(S;A;B;C)</code> khoảng cách từ S đến (ABC)</li>
+          <li><code>KCDT(A;S;C)</code> từ A đến SC · <code>KC2DT(A;B;S;C)</code> giữa AB và SC</li>
+          <li><code>TheTich(S;A;B;C;D)</code> thể tích khối chóp S.ABCD</li>
+          <li><code>Xoa(M)</code> xoá điểm M</li>
+        </ul>
+      </details>
+      <div class="objlist" id="list3d"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="o3axes"> Trục Oxyz</label>
+        <label><input type="checkbox" id="o3grid"> Lưới đáy</label>
+        <label><input type="checkbox" id="o3persp"> Phối cảnh</label>
+        <label><input type="checkbox" id="o3fill" checked> Tô mặt</label>
+        <label><input type="checkbox" id="o3hidden" checked> Nét khuất đứt</label>
+        <label><input type="checkbox" id="o3coord"> Hiện toạ độ</label>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox">
+    <div class="mtitle" id="mTitle"></div>
+    <div class="mbody" id="mBody"></div>
+    <div class="mbtns"><button type="button" class="gbtn" id="mCancel">Huỷ</button><button type="button" class="gbtn primary" id="mOk">OK</button></div>
+  </div>
+</div>
+
+<script src="js/math-core.js"></script>
+<script src="js/geo-common.js"></script>
+<script src="js/geo2d.js"></script>
+<script src="js/geo3d.js"></script>
+<script src="js/geo-app.js"></script>
+<script src="embed.js" data-label="Máy tính" data-button="false"></script>
+<script>document.getElementById('btnCalc').onclick = function () { window.MayTinh580 && window.MayTinh580.toggle(); };</script>
+</body>
+</html>

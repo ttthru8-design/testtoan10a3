@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 270" width="420" height="270">
+<rect x="0" y="0" width="420" height="270" fill="#ffffff"/>
+<polygon points="70.0,220.0 350.0,220.0 210.0,80.0 70.0,80.0" fill="none" fill-opacity="1" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="79.0,220.0 79.0,211.0 70.0,211.0" fill="none" stroke="#222" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="79.0,80.0 79.0,89.0 70.0,89.0" fill="none" stroke="#222" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="210.0" y="238.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">2a</text>
+<text x="140.0" y="66.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">a</text>
+<text x="54.0" y="150.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">a</text>
+<text x="56.7" y="228.9" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">A</text>
+<circle cx="70.0" cy="220.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="364.9" y="225.9" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">B</text>
+<circle cx="350.0" cy="220.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="217.2" y="65.7" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">C</text>
+<circle cx="210.0" cy="80.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="56.7" y="71.1" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">D</text>
+<circle cx="70.0" cy="80.0" r="2.6" fill="#222" stroke="#222" stroke-width="0"/>
+</svg>

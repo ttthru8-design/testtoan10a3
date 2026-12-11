@@ -1,0 +1,585 @@
+/* =====================================================================
+ *  style.css — Casio fx-580VN X & fx-880BTG ClassWiz Photo-Accurate UI
+ * ===================================================================== */
+:root {
+  --shell-top: #1c2026;
+  --shell-bot: #111318;
+  --shell-border: #3a4254;
+  --rim-outer: rgba(226, 232, 240, .85);
+  --bezel: #0b0d12;
+  --bezel-ring: #384152;
+  --lcd: #eff5ed;
+  --lcd-grad: linear-gradient(180deg, #e9f0e7 0%, #dce6d9 100%);
+  --lcd-border: #a7b6a4;
+  --ink: #0f172a;
+  --ink2: #475569;
+  --acc: #1d4ed8;
+  --shift: #f59e0b;
+  --alpha: #ec4899;
+  --fn-top: #2f3542;
+  --fn-bot: #1a1e26;
+  --fn-ink: #f8fafc;
+  --fn-edge: #080a0e;
+  --num-top: #ffffff;
+  --num-bot: #e9eff7;
+  --num-ink: #0f172a;
+  --num-edge: #94a3b8;
+  --del-top: #2563eb;
+  --del-bot: #1d4ed8;
+  --del-edge: #1e3a8a;
+  --dpad-bg: linear-gradient(145deg, #2b313d, #161a21);
+  --dpad-rim: #4b5563;
+  --badge-bg: #cfdcd0;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: transparent; color: var(--ink); user-select: none;
+}
+body { display: flex; justify-content: center; align-items: flex-start; padding: 4px; min-height: 100vh; }
+
+/* ---------------- Vỏ máy ---------------- */
+.calc {
+  width: 376px; max-width: 100%;
+  background: linear-gradient(178deg, var(--shell-top) 0%, var(--shell-bot) 100%);
+  border: 2px solid var(--shell-border);
+  border-radius: 20px 20px 26px 26px;
+  padding: 9px 12px 12px;
+  position: relative;
+  transition: background .2s, border-color .2s;
+}
+/* 580VN X: viền trắng bạc bên ngoài giống máy thật */
+.calc.model-580 {
+  border: 2px solid #cbd5e1;
+  box-shadow:
+    0 0 0 2px #f1f5f9,
+    0 0 0 3.5px #94a3b8,
+    inset 0 1px 0 rgba(255, 255, 255, .15),
+    0 18px 40px rgba(2, 6, 23, .42);
+}
+/* 880BTG: thân nhám bo tròn đặc trưng CW */
+.calc.model-880 {
+  border-radius: 26px 26px 32px 32px;
+  border: 1.5px solid #353942;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .1),
+    inset 0 -4px 10px rgba(0, 0, 0, .5),
+    0 18px 40px rgba(2, 6, 23, .45);
+}
+
+/* Themes (hỗ trợ cả CW-Blue, CW-Pink, OLED Tối, LCD Cổ điển) */
+.calc.th-modern { /* Mặc định chuẩn phần cứng từng máy */ }
+.calc.th-cw-blue {
+  --shell-top: #dce8f6; --shell-bot: #bfd3ea; --shell-border: #9cb8d9;
+  --bezel: #182334; --bezel-ring: #9fb7d3;
+  --fn-top: #374a67; --fn-bot: #223047; --fn-edge: #151f2e;
+  --num-top: #ffffff; --num-bot: #eef4fb; --num-edge: #9eb3cc;
+  --dpad-bg: linear-gradient(145deg, #4b5f7d, #273549); --dpad-rim: #7d96b8;
+}
+.calc.th-cw-pink {
+  --shell-top: #f8e6ee; --shell-bot: #ecd0dd; --shell-border: #d9afc3;
+  --bezel: #2c1c28; --bezel-ring: #cfa7ba;
+  --fn-top: #5e4456; --fn-bot: #402b3a; --fn-edge: #271723;
+  --num-top: #fffbfd; --num-bot: #f8ecf2; --num-edge: #cba7b9;
+  --dpad-bg: linear-gradient(145deg, #6e5266, #432d3d); --dpad-rim: #9b7a91;
+}
+.calc.th-dark {
+  --shell-top: #14171f; --shell-bot: #0a0c11; --shell-border: #2b3242;
+  --bezel: #05070b; --bezel-ring: #30384b;
+  --lcd: #0f172a; --lcd-grad: linear-gradient(180deg, #11192d 0%, #0b1120 100%);
+  --lcd-border: #26344d; --ink: #e2e8f0; --ink2: #94a3b8;
+  --acc: #60a5fa; --badge-bg: #1e293b;
+}
+.calc.th-classic {
+  --shell-top: #262c37; --shell-bot: #171b23; --shell-border: #434d60;
+  --lcd: #c4d3b0; --lcd-grad: linear-gradient(180deg, #cad9b6 0%, #b8c8a2 100%);
+  --lcd-border: #879874; --ink: #132110; --ink2: #394d34;
+  --acc: #133b18; --badge-bg: #b0c19a;
+}
+
+/* ---------------- Header thương hiệu + CLASSWIZ ---------------- */
+.brand {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  padding: 0 2px 3px; color: #f8fafc;
+}
+.th-cw-blue .brand, .th-cw-pink .brand { color: #1e293b; }
+.brand-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.brand-marks { display: flex; align-items: baseline; gap: 6px; }
+.casio-word { font-size: 13px; font-weight: 900; letter-spacing: 1.5px; font-family: 'Arial Black', system-ui, sans-serif; }
+.model-name { font-size: 10.5px; font-weight: 800; letter-spacing: .2px; opacity: .92; }
+.model-subrow { display: flex; align-items: center; gap: 5px; }
+
+.model-sw {
+  display: inline-flex; background: rgba(15, 23, 42, .5); border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 999px; padding: 1.5px; gap: 1px;
+}
+.th-cw-blue .model-sw, .th-cw-pink .model-sw { background: rgba(255, 255, 255, .7); border-color: rgba(15, 23, 42, .16); }
+.msw-btn {
+  border: 0; background: transparent; color: rgba(248, 250, 252, .78); font: 800 8.5px/1 inherit;
+  padding: 2.5px 7px; border-radius: 999px; cursor: pointer; letter-spacing: .2px; transition: all .15s; white-space: nowrap;
+}
+.th-cw-blue .msw-btn, .th-cw-pink .msw-btn { color: #475569; }
+.msw-btn.on { background: #3b82f6; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.th-cw-pink .msw-btn.on { background: #db2777; color: #fff; }
+
+.brand-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.solar-cell {
+  width: 72px; height: 14px; border-radius: 3px;
+  background: linear-gradient(135deg, #2d201c 0%, #4a372d 50%, #241916 100%);
+  border: 1px solid rgba(255, 255, 255, .24);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .65);
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; padding: 1px;
+}
+.solar-cell span { background: rgba(255, 215, 175, .07); border-right: 1px solid rgba(0, 0, 0, .45); }
+.solar-cell span:last-child { border-right: 0; }
+.brand-tools { display: flex; align-items: center; gap: 3px; }
+.brand-geo {
+  display: inline-flex; align-items: center; gap: 2px; white-space: nowrap;
+  font-size: 9px; font-weight: 700; color: #fff; background: #0f766e;
+  padding: 2px 6px; border-radius: 999px; text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, .2);
+}
+.brand-geo.brand-note { background: #9f1239; }
+.brand-geo:hover { filter: brightness(1.12); }
+
+/* Dòng chữ CLASSWIZ đúng vị trí như máy thật */
+.cw-banner {
+  text-align: center; font-size: 9px; font-weight: 800; letter-spacing: 3.5px;
+  line-height: 1; display: none;
+}
+.model-580 .cw-top { display: block; color: #ec4899; margin: 1px 0 4px; font-style: italic; }
+.model-880 .cw-bot { display: block; color: rgba(248, 250, 252, .85); margin: 4px 0 3px; }
+.th-cw-blue.model-880 .cw-bot, .th-cw-pink.model-880 .cw-bot { color: #334155; }
+
+/* ---------------- Viền & Màn hình LCD ---------------- */
+.lcd-bezel {
+  background: var(--bezel);
+  border: 1.5px solid var(--bezel-ring);
+  border-radius: 10px; padding: 4px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .75);
+}
+.model-580 .lcd-bezel { margin-bottom: 6px; }
+.lcd-wrap {
+  background: var(--lcd-grad); border: 1px solid var(--lcd-border);
+  border-radius: 6px; padding: 2px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, .14);
+}
+.lcd {
+  background: transparent; border-radius: 4px;
+  height: 118px; display: flex; flex-direction: column; overflow: hidden;
+  position: relative; color: var(--ink);
+}
+
+.status {
+  display: flex; justify-content: space-between; align-items: center; gap: 4px;
+  font-size: 8.5px; font-weight: 800; padding: 2px 6px; min-height: 17px;
+  border-bottom: 1px solid rgba(15, 23, 42, .12); color: var(--ink2);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+.th-dark .status { border-bottom-color: rgba(255, 255, 255, .1); }
+.st-l { display: flex; align-items: center; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
+.st-pill {
+  display: inline-flex; align-items: center; padding: 0 3.5px; border-radius: 2px;
+  line-height: 13px; background: var(--badge-bg); color: var(--ink); font-size: 8px;
+}
+.st-s { background: var(--shift); color: #fff; }
+.st-a { background: var(--alpha); color: #fff; }
+.st-sto { background: var(--acc); color: #fff; }
+.st-r { font-size: 8.5px; font-weight: 800; color: var(--acc); text-transform: uppercase; white-space: nowrap; }
+
+.screen { flex: 1; display: flex; flex-direction: column; padding: 3px 7px 4px; overflow: hidden; }
+.input {
+  flex: 1 1 auto; overflow-x: auto; overflow-y: auto;
+  font-size: 16.5px; line-height: 1.42; white-space: nowrap;
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif;
+  padding: 5px 1px 2px; display: flex; align-items: center; flex-wrap: nowrap;
+}
+.input:has(.plabel) { flex-wrap: wrap; align-content: center; }
+.expr { display: inline-block; white-space: nowrap; line-height: 1.42; vertical-align: middle; }
+.res-flow { display: inline-block; max-width: 100%; line-height: 1.25; }
+.expr sup, .res-flow sup, .panel sup { font-size: .66em; vertical-align: .48em; line-height: 1; }
+.expr sub, .res-flow sub, .panel sub { font-size: .66em; vertical-align: -.24em; line-height: 1; }
+.rad .ridx { font-size: .6em; vertical-align: top; line-height: 1; align-self: flex-start; margin-right: -1px; margin-top: -1px; }
+.input::-webkit-scrollbar { height: 2px; width: 2px; }
+.input::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, .35); border-radius: 2px; }
+
+.result {
+  text-align: right; font-size: 19px; font-weight: 700; min-height: 28px;
+  display: flex; align-items: flex-end; justify-content: flex-end;
+  font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif;
+  padding-top: 1px; overflow: hidden; white-space: nowrap; gap: 4px;
+}
+.result.small { font-size: 14px; color: var(--ink2); }
+.result.mres { overflow: auto; white-space: normal; font-size: 13.5px; align-items: center; max-height: 54px; }
+
+.cur {
+  display: inline-block; width: 1.6px; height: 1.12em; background: var(--ink);
+  vertical-align: middle; margin: 0 .5px; animation: blink 1s steps(1) infinite;
+}
+.cur.ow { width: 7px; background: rgba(29, 78, 216, .28); border-bottom: 2px solid var(--acc); }
+@keyframes blink { 50% { opacity: 0; } }
+.ph {
+  display: inline-block; width: .66em; height: .86em;
+  border: 1.25px dashed var(--ink2); border-radius: 2px;
+  vertical-align: middle; margin: 0 1px; background: rgba(255, 255, 255, .26);
+}
+.phc {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: .72em; height: .92em; border: 1.25px solid var(--acc); border-radius: 2px;
+  vertical-align: middle; background: rgba(37, 99, 235, .1); padding: 0 1px;
+}
+.ghost { opacity: .28; }
+.pname { font-weight: 700; color: var(--acc); margin-right: 5px; font-family: system-ui, sans-serif; font-size: 14px; }
+.plabel { font-size: 10px; color: var(--acc); font-family: system-ui, sans-serif; width: 100%; font-weight: 700; margin-bottom: 1px; }
+.note {
+  margin-left: auto; font-size: 9.5px; font-weight: 700; color: var(--acc);
+  background: var(--badge-bg); padding: 1px 5px; border-radius: 3px; font-family: system-ui, sans-serif;
+}
+.errbox { font-family: system-ui, sans-serif; font-size: 11px; font-weight: 600; text-align: left; width: 100%; line-height: 1.4; }
+.errbox b { display: block; font-size: 13px; color: #dc2626; }
+.rec { border-top: 1.4px solid currentColor; padding: 0 1px; display: inline-block; line-height: 1.02; }
+
+/* ---------------- Ký hiệu toán SGK VPAM ---------------- */
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 1.5px; line-height: 1.04; font-size: .84em; }
+.fr.sm { font-size: .72em; margin-right: 2px; }
+.fr .fn { border-bottom: 1.25px solid currentColor; padding: 0 3px 1px; min-width: 11px; text-align: center; }
+.fr .fd { padding: 1.5px 3px 0; min-width: 11px; text-align: center; }
+.fr .fn > *, .fr .fd > * { vertical-align: middle; }
+.rad { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 1px; }
+.rad .rs { font-size: 1.12em; line-height: .95; transform: scaleY(1.08); display: inline-flex; align-items: center; }
+.rad .ri { border-top: 1.25px solid currentColor; padding: 1px 2px 0; display: inline-flex; align-items: center; min-width: 10px; }
+.rad .ridx { font-size: .6em; align-self: flex-start; margin-right: -1px; margin-top: -1px; }
+.sq { display: inline-flex; align-items: baseline; }
+.sq .sqr { border-top: 1.2px solid currentColor; padding: 0 2px; }
+.absv { display: inline-flex; align-items: center; padding: 0 2px; border-left: 1.3px solid currentColor; border-right: 1.3px solid currentColor; margin: 0 1.5px; }
+.bigop { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: .92; margin: 0 2px; }
+.bigop .bo-sup, .bigop .bo-sub { font-size: .58em; font-weight: 600; }
+.bigop .bo-sym { font-size: 1.25em; }
+.bigop .bo-sym.int { font-style: italic; font-size: 1.35em; line-height: .88; }
+.dx { font-size: .84em; font-style: italic; margin-left: 2px; }
+.evalbar { font-size: .88em; margin-left: 1px; }
+.evalbar sub { font-size: .66em; vertical-align: -.24em; }
+.x10 { font-size: .82em; font-family: system-ui, sans-serif; }
+.var { font-style: italic; }
+.fname { font-family: 'Segoe UI', system-ui, sans-serif; font-size: .82em; font-weight: 600; }
+.op { margin: 0 1.5px; }
+.sep { margin: 0 2px; opacity: .75; }
+
+.mtx { border-collapse: collapse; border-left: 2px solid currentColor; border-right: 2px solid currentColor; margin-left: auto; }
+.mtx td { padding: 1px 6px; text-align: right; font-size: 13px; }
+.vec { font-size: 15px; }
+.pair { display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; line-height: 1.25; }
+.solve-res { text-align: right; width: 100%; font-size: 15px; }
+.solve-res .lr { font-size: 10.5px; color: var(--ink2); font-family: system-ui, sans-serif; }
+.bres { font-family: ui-monospace, Consolas, monospace; font-size: 17px; letter-spacing: .8px; }
+.ball { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; font-size: 8.5px; color: var(--ink2); font-family: ui-monospace, Consolas, monospace; margin-top: 1px; }
+
+/* ---------------- Panels & Overlays ---------------- */
+.panel, .overlay { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--lcd-grad); }
+.overlay { position: absolute; inset: 0; z-index: 6; }
+.lcd:has(.overlay:not([hidden])), .lcd:has(.panel:not([hidden])) { height: 246px; transition: height .16s ease; }
+[hidden] { display: none !important; }
+
+.ov-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 8px; background: rgba(15, 23, 42, .12); border-bottom: 1px solid rgba(15, 23, 42, .12);
+  font-size: 11px; font-weight: 800; color: var(--ink);
+}
+.ov-x { border: 0; background: transparent; color: var(--ink2); cursor: pointer; font-size: 13px; padding: 0 5px; font-weight: 800; }
+.ov-body, .pbox { flex: 1; overflow: auto; padding: 6px 8px; font-size: 11.5px; }
+.ov-list { margin: 0; padding: 0; list-style: none; }
+.ov-item {
+  padding: 5px 6px; border-radius: 5px; cursor: pointer;
+  display: flex; gap: 6px; align-items: baseline; justify-content: space-between;
+}
+.ov-item:hover, .ov-item.cur-item { background: rgba(37, 99, 235, .15); }
+.ov-item .num { font-weight: 800; color: var(--acc); min-width: 16px; }
+.ov-item .cs { font-weight: 700; min-width: 30px; color: var(--acc); font-family: 'Cambria Math', serif; }
+.ov-item small { margin-left: auto; color: var(--ink2); font-size: 10px; }
+.ov-sec {
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
+  color: var(--acc); padding: 6px 4px 2px; border-bottom: 1px solid rgba(15, 23, 42, .12);
+}
+
+.cat-tabs, .tabs { display: flex; gap: 3px; flex-wrap: wrap; margin-bottom: 6px; }
+.cat-tab, .tab {
+  font-size: 10px; font-weight: 700; border: 1px solid rgba(15, 23, 42, .18);
+  background: rgba(255, 255, 255, .65); color: #0f172a; border-radius: 6px;
+  padding: 3px 7px; cursor: pointer;
+}
+.cat-tab.on, .tab.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+
+.menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.mtile {
+  border: 1px solid rgba(15, 23, 42, .16); background: rgba(255, 255, 255, .72); color: #0f172a;
+  border-radius: 6px; padding: 6px 4px; text-align: center; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+/* Icon đơn sắc đặc trưng trên màn hình HOME fx-880BTG như ảnh 2 */
+.model-880 .mtile { background: rgba(255, 255, 255, .45); border-color: rgba(15, 23, 42, .22); color: #111827; }
+.model-880 .mtile .mi { color: #111827; }
+.model-880 .mtile.on, .model-880 .mtile.cur-item { background: #1e293b; color: #f8fafc; border-color: #0f172a; }
+.model-880 .mtile.on .mi, .model-880 .mtile.on .me, .model-880 .mtile.cur-item .mi, .model-880 .mtile.cur-item .me { color: #f8fafc; }
+.th-dark .mtile { background: rgba(30, 41, 59, .75); border-color: rgba(255, 255, 255, .14); color: #e2e8f0; }
+.mtile.on, .mtile:hover { border-color: var(--acc); background: rgba(37, 99, 235, .14); box-shadow: inset 0 0 0 1px var(--acc); }
+.mtile .mi { font-size: 13px; font-weight: 800; color: var(--acc); line-height: 1.25; }
+.mtile .mn { font-size: 10px; font-weight: 700; }
+.mtile .me { font-size: 8.2px; color: var(--ink2); }
+
+/* QR Code, Periodic Table, Variables */
+.qr-box { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.qr-svg { background: #fff; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; width: 144px; height: 144px; }
+.qr-meta { font: 600 10px/1.35 ui-monospace, monospace; color: var(--ink2); word-break: break-all; max-height: 36px; overflow: hidden; }
+.pt-search { width: 100%; padding: 4px 7px; border: 1px solid rgba(15, 23, 42, .25); border-radius: 5px; font: 600 11.5px system-ui; margin-bottom: 5px; }
+.pt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pt-cell {
+  border: 1px solid rgba(15, 23, 42, .16); background: rgba(255, 255, 255, .75); color: #0f172a;
+  border-radius: 5px; padding: 3px 4px; text-align: left; cursor: pointer; display: flex; flex-direction: column;
+}
+.pt-cell:hover { border-color: var(--acc); background: rgba(37, 99, 235, .12); }
+.pt-cell small { font-size: 8px; color: #64748b; }
+.pt-cell b { font-size: 12px; color: var(--acc); line-height: 1.1; }
+.pt-cell span { font-size: 8.5px; color: #334155; }
+.var-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px; border-bottom: 1px solid rgba(15, 23, 42, .06); }
+.var-row .vname { font-weight: 800; color: var(--acc); width: 42px; }
+.var-row .vval { flex: 1; font-family: 'Cambria Math', serif; font-size: 13px; text-align: right; overflow: hidden; text-overflow: ellipsis; }
+.var-acts { display: flex; gap: 3px; }
+.vbtn { border: 1px solid rgba(15, 23, 42, .2); background: #fff; color: #0f172a; font: 700 9.5px/1 system-ui; padding: 4px 6px; border-radius: 4px; cursor: pointer; }
+.vbtn.pri { background: var(--acc); color: #fff; border-color: var(--acc); }
+
+.setup .sg { padding: 4px 0; border-bottom: 1px solid rgba(15, 23, 42, .08); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.setup .sl { width: 100%; font-size: 10px; font-weight: 800; color: var(--ink2); }
+.sopt, .ssel {
+  font-size: 10.5px; border: 1px solid rgba(15, 23, 42, .2); background: rgba(255, 255, 255, .75); color: #0f172a;
+  border-radius: 5px; padding: 3px 7px; cursor: pointer;
+}
+.sopt.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+.ssel select { border: 0; background: transparent; font: inherit; color: inherit; }
+
+/* Panels */
+.pbox h3 { margin: 0 0 5px; font-size: 12px; color: var(--acc); }
+.seg { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 5px; }
+.seg button {
+  font-size: 10px; border: 1px solid rgba(15, 23, 42, .2); background: rgba(255, 255, 255, .72); color: #0f172a;
+  border-radius: 5px; padding: 3px 6px; cursor: pointer; font-weight: 700;
+}
+.seg button.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+.pform .frow { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; flex-wrap: wrap; }
+.pform .frow label { min-width: 58px; font-weight: 700; font-size: 11px; }
+.grid { border-collapse: collapse; width: 100%; margin-bottom: 5px; }
+.grid th { font-size: 10px; color: var(--ink2); font-weight: 700; padding: 2px; text-align: center; }
+.grid td { padding: 2px; }
+.grid td.rn { font-size: 10px; color: var(--ink2); text-align: center; width: 20px; font-weight: 700; }
+.kp {
+  width: 100%; font: 600 12px/1.2 'Cambria Math', serif; padding: 4px 5px;
+  border: 1px solid rgba(15, 23, 42, .25); border-radius: 4px; background: #fff; color: #0f172a;
+  text-align: right; min-width: 0;
+}
+.kp[data-wide] { flex: 1; text-align: left; }
+.kp:focus { outline: 2px solid rgba(37, 99, 235, .35); border-color: var(--acc); }
+.kp.err { border-color: #dc2626; background: #fef2f2; }
+.btns { display: flex; gap: 5px; flex-wrap: wrap; margin: 5px 0; }
+.pbtn {
+  font: 700 11px/1 system-ui; padding: 5px 10px; border-radius: 6px;
+  border: 1px solid rgba(15, 23, 42, .22); background: #fff; color: #0f172a; cursor: pointer;
+}
+.pbtn.primary { background: var(--acc); color: #fff; border-color: var(--acc); }
+.pres { margin-top: 5px; }
+.perr { color: #dc2626; font-weight: 700; padding: 3px 0; }
+.big { font-size: 14px; font-weight: 800; color: var(--acc); padding: 5px 0; }
+.row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 5px; border-bottom: 1px dashed rgba(15, 23, 42, .12); gap: 8px; }
+.row.sub { color: var(--ink2); font-size: 11px; }
+.row.ineq b { font-size: 13px; color: var(--acc); }
+.row b { font-family: 'Cambria Math', serif; font-size: 14px; }
+.sec { font-weight: 800; font-size: 10px; color: var(--acc); text-transform: uppercase; margin: 6px 0 2px; border-bottom: 1px solid rgba(15, 23, 42, .12); }
+.hint { font-size: 10px; color: var(--ink2); margin: 3px 0; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+.tbl th, .tbl td { border: 1px solid rgba(15, 23, 42, .14); padding: 3px 5px; text-align: right; }
+.tbl th { background: rgba(15, 23, 42, .06); text-align: center; font-weight: 700; }
+.cerr { color: #dc2626; font-size: 10px; font-weight: 700; }
+.paste { width: 100%; height: 38px; font: 11px ui-monospace, monospace; border: 1px solid rgba(15, 23, 42, .2); border-radius: 4px; padding: 4px; resize: vertical; }
+.dims { display: flex; gap: 8px; align-items: center; margin-bottom: 5px; font-size: 11px; }
+.cellbar { display: flex; justify-content: space-between; font: 700 11px ui-monospace, monospace; background: rgba(15, 23, 42, .06); padding: 3px 6px; border-radius: 4px; margin-bottom: 4px; }
+.sheetwrap { max-height: 112px; overflow: auto; border: 1px solid rgba(15, 23, 42, .15); border-radius: 4px; }
+.sheet { border-collapse: collapse; width: 100%; }
+.sheet th { background: rgba(15, 23, 42, .08); font-size: 10px; padding: 2px 4px; position: sticky; top: 0; }
+.sheet td { padding: 1px; min-width: 56px; }
+.sheet .kp { border-radius: 2px; padding: 2px 3px; font-size: 11px; border-color: rgba(15, 23, 42, .12); }
+
+.mb-last { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-weight: 700; font-size: 11.5px; flex-wrap: wrap; }
+.mb-die { display: inline-flex; align-items: center; gap: 2px; background: #fff; border: 1px solid rgba(15, 23, 42, .2); border-radius: 6px; padding: 2px 6px; font-size: 15px; color: #0f172a; }
+.mb-die b { font-size: 11px; font-family: system-ui; color: var(--acc); }
+.mb-coin { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; font: 800 11px/1 system-ui; border: 1.5px solid #b45309; background: linear-gradient(145deg, #fef08a, #f59e0b); color: #451a03; }
+.mb-coin.t { background: linear-gradient(145deg, #e2e8f0, #94a3b8); border-color: #475569; color: #0f172a; }
+.uc-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.uc-vals { flex: 1; min-width: 0; font-size: 10.5px; }
+
+/* ---------------- CỤM D-PAD & PHÍM BẤM ---------------- */
+.keys { display: flex; flex-direction: column; gap: 3px; }
+.top-580 {
+  display: grid; grid-template-columns: 1fr 94px 1fr; align-items: center; gap: 8px;
+  margin-bottom: 3px; padding: 2px 2px;
+}
+.wing-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 8px; align-items: end; }
+
+/* Nút tròn bạc kim loại trên fx-580VN X giống ảnh 1 */
+.model-580 .wing-2 .key {
+  width: 34px; height: 26px; margin: 0 auto; border-radius: 999px;
+  background: linear-gradient(145deg, #f8fafc, #94a3b8 65%, #cbd5e1);
+  color: #0f172a; font-size: 8.2px; font-weight: 800;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #475569;
+}
+.model-580 .wing-2 .kl { justify-content: center; gap: 4px; }
+
+/* D-Pad 580VN X kiểu 4 cánh kim loại giống ảnh 1 */
+.dpad {
+  position: relative; width: 88px; height: 64px; border-radius: 44px / 32px;
+  background: var(--dpad-bg); border: 1.5px solid var(--dpad-rim);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .2), 0 3px 0 rgba(0, 0, 0, .45);
+  margin: 0 auto;
+}
+.model-580 .dpad {
+  background: radial-gradient(circle at center, #0b0e14 26%, #94a3b8 32%, #e2e8f0 68%, #64748b 100%);
+  border: 2px solid #334155;
+}
+.model-580 .dp-btn { color: #0f172a; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+.dp-btn {
+  position: absolute; border: 0; background: transparent; color: #e2e8f0;
+  font-size: 10px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.dp-btn:active, .dp-btn.down { transform: scale(.88); color: #3b82f6; }
+.dp-up { top: 2px; left: 26px; width: 36px; height: 18px; }
+.dp-down { bottom: 2px; left: 26px; width: 36px; height: 18px; }
+.dp-left { left: 2px; top: 16px; width: 24px; height: 32px; }
+.dp-right { right: 2px; top: 16px; width: 24px; height: 32px; }
+.dp-ok {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 28px; height: 24px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .3);
+  background: linear-gradient(180deg, #334155, #1e293b); color: #f8fafc;
+  font: 800 8.5px/1 system-ui; cursor: pointer;
+}
+.model-580 .dp-ok { background: #111827; border-color: #64748b; font-size: 9px; }
+
+/* Bố cục phần trên fx-880BTG giống ảnh 2 (2x2 trái | D-Pad chữ thập + OK | Page rocker dọc) */
+.top-880 {
+  display: grid; grid-template-columns: 1.35fr 1fr 0.65fr; align-items: stretch; gap: 6px;
+  margin-bottom: 3px;
+}
+.wing-880-l { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px 5px; }
+.model-880 .wing-880-l .key { border-radius: 999px; height: 24px; font-size: 8.5px; }
+.page-rocker {
+  display: flex; flex-direction: column; border-radius: 999px; overflow: hidden;
+  background: linear-gradient(180deg, var(--fn-top), var(--fn-bot));
+  border: 1px solid #3f4654; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 2px 0 var(--fn-edge);
+  margin: 10px 6px 2px;
+}
+.pg-btn {
+  flex: 1; border: 0; background: transparent; color: #e2e8f0; cursor: pointer;
+  font: 800 11px/1 system-ui; display: flex; align-items: center; justify-content: center;
+}
+.pg-btn:first-child { border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.pg-btn:active { background: rgba(255, 255, 255, .14); }
+.model-880 .dpad { width: 88px; height: 72px; border-radius: 36px; align-self: center; }
+.model-880 .dp-ok {
+  width: 30px; height: 28px; background: linear-gradient(180deg, #3b4252, #1f242d);
+  color: #fff; border: 1.5px solid #64748b; font-size: 9.5px;
+}
+.th-cw-blue.model-880 .dp-ok { background: #fff; color: #1e3a8a; border-color: #93c5fd; }
+
+/* Hàng 5 nút vàng SHIFT / VARIABLE / f(x) / CATALOG / TOOLS của 880BTG */
+.bar-880 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 6px; margin-bottom: 2px; }
+.model-880 .bar-880 .key { height: 24px; font-size: 8.8px; border-radius: 999px; }
+
+.row-fn { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px 5px; margin-bottom: 3px; }
+.row-num { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px 6px; }
+
+.kw { display: flex; flex-direction: column; align-items: stretch; }
+.kl {
+  height: 11px; display: flex; justify-content: space-between; align-items: flex-end;
+  padding: 0 2px; font-size: 8px; font-weight: 800; line-height: 1; white-space: nowrap; letter-spacing: -.15px;
+}
+.kl .ls { color: #fbbf24; }
+.th-cw-blue .kl .ls { color: #b45309; }
+.th-cw-pink .kl .ls { color: #9a3412; }
+.kl .la { color: #f472b6; margin-left: auto; }
+
+.key {
+  border: 0; border-radius: 6px; padding: 0 2px; height: 24px; white-space: nowrap;
+  font: 700 10.5px/1 'Segoe UI', system-ui, sans-serif; color: var(--fn-ink);
+  background: linear-gradient(180deg, var(--fn-top), var(--fn-bot));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 2px 0 var(--fn-edge);
+  cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center;
+  transition: transform .05s, filter .1s;
+}
+.model-880 .key { border-radius: 999px; }
+
+/* Numpad: 580VN X nút trắng + DEL/AC xanh dương; 880BTG Onyx nút tròn xám đậm */
+.row-num .key {
+  height: 31px; font-size: 13.5px; font-weight: 800; border-radius: 7px;
+  color: var(--num-ink); background: linear-gradient(180deg, var(--num-top), var(--num-bot));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 0 var(--num-edge);
+}
+.model-880 .row-num .key { border-radius: 999px; height: 32px; }
+.model-880.th-modern .row-num .key {
+  background: linear-gradient(180deg, #3c424f, #252932); color: #f8fafc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 2px 0 #090b0f;
+}
+.model-880.th-modern .row-num .k-exe .key {
+  background: linear-gradient(180deg, #4f5869, #313744); border: 1px solid rgba(255, 255, 255, .2);
+}
+
+.key:hover { filter: brightness(1.07); }
+.key.down, .key:active { transform: translateY(1.5px); filter: brightness(.95); }
+
+/* Màu phím đặc biệt */
+.model-880 .k-shift .key {
+  background: linear-gradient(180deg, #f3c14b, #d49419); color: #1f1600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 0 #784f03; font-size: 13px;
+}
+.row-num .k-del .key {
+  background: linear-gradient(180deg, var(--del-top), var(--del-bot)); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 2px 0 var(--del-edge); font-size: 11px;
+}
+.model-880.th-modern .row-num .k-del .key {
+  background: linear-gradient(180deg, #4b5563, #272e3a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 2px 0 #090b0f;
+}
+.model-580 .k-fmt .key, .model-880 .k-fmt .key { font-size: 7.8px; font-weight: 800; letter-spacing: -.2px; gap: 1.5px; }
+.model-880 .k-fmt .kw-ico { width: 9px; height: 9px; }
+.model-880.th-cw-blue .k-exe .key, .model-880.th-cw-pink .k-exe .key {
+  background: linear-gradient(180deg, #0ea5e9, #0284c7); color: #fff; box-shadow: 0 2px 0 #075985;
+}
+
+.kbx { display: inline-block; width: 6.5px; height: 7.5px; border: 1.2px solid currentColor; border-radius: 1px; vertical-align: middle; margin: 0 .5px; }
+.kbx.s { width: 4.5px; height: 5.5px; }
+.kw-ico { width: 11px; height: 11px; flex-shrink: 0; }
+.kfr { display: inline-flex; flex-direction: column; align-items: center; gap: 1.5px; }
+.kfr i { display: block; width: 7px; height: 5px; border: 1.2px solid currentColor; border-radius: 1px; }
+.kfr i:first-child { position: relative; background: currentColor; }
+.kfr i:first-child::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: -2px; height: 1px; background: currentColor; }
+
+.lb, .lx { position: absolute; font-size: 6.5px; font-weight: 800; line-height: 1; opacity: .72; pointer-events: none; }
+.lb { top: 1.5px; right: 4px; color: #38bdf8; }
+.lx { bottom: 1.5px; right: 4px; color: #c084fc; }
+.mode-base .lb { opacity: 1; background: rgba(56, 189, 248, .22); padding: 1px 3px; border-radius: 3px; }
+.mode-cplx .lx { opacity: 1; }
+.shift-on .k-shift .key { box-shadow: 0 0 0 2px var(--shift), 0 2px 0 var(--fn-edge); filter: brightness(1.12); }
+.alpha-on .k-alpha .key { box-shadow: 0 0 0 2px var(--alpha), 0 2px 0 var(--fn-edge); filter: brightness(1.12); }
+
+@media (max-width: 480px) {
+  body { padding: 3px; }
+  .calc { padding: 8px 9px 11px; border-radius: 18px 18px 22px 22px; }
+  .lcd { height: 112px; }
+  .key { height: 22px; font-size: 9.8px; }
+  .row-num .key, .model-880 .row-num .key { height: 29px; font-size: 13px; }
+}
+@media (max-width: 365px) {
+  .msw-btn { padding: 2px 5.5px; font-size: 8px; }
+  .brand-geo { font-size: 8.2px; padding: 2px 5px; }
+  .solar-cell { width: 58px; height: 12px; }
+  .top-580 { grid-template-columns: 1fr 82px 1fr; gap: 4px; }
+  .top-880 { grid-template-columns: 1.3fr 84px 0.6fr; gap: 4px; }
+  .dpad, .model-880 .dpad { width: 80px; height: 60px; }
+  .model-880 .wing-880-l .key, .model-880 .bar-880 .key { font-size: 7.6px; }
+}

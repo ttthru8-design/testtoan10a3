@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" width="480" height="290">
+<rect x="0" y="0" width="480" height="290" fill="#ffffff"/>
+<rect x="0.0" y="70.0" width="480.0" height="150.0" rx="0" fill="#e3f0fb" stroke="none" stroke-width="0"/>
+<line x1="0.0" y1="70.0" x2="480.0" y2="70.0" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+<line x1="0.0" y1="220.0" x2="480.0" y2="220.0" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+<polygon points="110.0,220.0 330.0,220.0 179.7,70.0" fill="none" fill-opacity="1" stroke="#222" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M140.0,220.0 A30,30 0 0 0 122.6,192.8" fill="none" stroke="#222" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="148.8" y="195.3" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="#222">75°</text>
+<path d="M308.8,198.8 A30,30 0 0 0 300.0,220.0" fill="none" stroke="#222" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="287.5" y="202.4" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="#222">60°</text>
+<circle cx="110.0" cy="220.0" r="3" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="110.0" y="238.0" font-family="Arial, Helvetica, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">A</text>
+<circle cx="330.0" cy="220.0" r="3" fill="#222" stroke="#222" stroke-width="0"/>
+<text x="330.0" y="238.0" font-family="Arial, Helvetica, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" fill="#222" font-style="italic">B</text>
+<line x1="179.7" y1="70.0" x2="179.7" y2="38.0" stroke="#6d4c41" stroke-width="4" stroke-linecap="round"/>
+<circle cx="179.7" cy="30.0" r="16" fill="#7cb342" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="205.7" y="46.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start" dominant-baseline="middle" fill="#222">C (cây)</text>
+<text x="220.0" y="240.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#222">50 m</text>
+<line x1="179.7" y1="70.0" x2="179.7" y2="220.0" stroke="#888" stroke-width="1" stroke-linecap="round" stroke-dasharray="4,4"/>
+<text x="185.7" y="205.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="start" dominant-baseline="middle" fill="#222" font-style="italic">H</text>
+<text x="440.0" y="150.0" font-family="Arial, Helvetica, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="#1f5fbf" font-style="italic">sông</text>
+</svg>

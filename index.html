@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="css/i18n-site.css?v=1">
+  <script src="js/i18n.js?v=1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#06071a">
+  <link rel="icon" type="image/png" href="images/brand/favicon-64.png">
+  <link rel="apple-touch-icon" href="images/brand/edustudio-icon-192.png">
+  <title>EduStudio 10 • Luyện Đề & Học Tập Lớp 10 (Toán • Vật Lí • Tiếng Anh • Ngữ Văn)</title>
+  <script>
+    (function(){try{var t=localStorage.getItem('omr_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();
+  </script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/edu-icons.js?v=11"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css?v=11">
+  <link rel="stylesheet" href="css/v8-upgrade.css?v=3">
+  <link rel="stylesheet" href="maytinh580/css/mn-quest.css?v=3">
+  <link rel="stylesheet" href="maytinh580/css/mn-quest-arena.css?v=3">
+  <link rel="stylesheet" href="css/edu-design.css?v=2">
+  <!-- v10: font Fontshare (Pally + Supreme, có dấu tiếng Việt) & giao diện Chill Study -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=space-grotesk@500,600,700&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=plus-jakarta-sans@400,500,600,700,800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/studio-night.css?v=6">
+  <link rel="stylesheet" href="css/motion.css?v=11">
+  <link rel="stylesheet" href="css/learning-plus.css?v=2">
+  <script>
+    window.openMathNoteQuest = function (ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (window.MNQuest && typeof window.MNQuest.open === 'function') {
+        try { window.MNQuest.open(); return false; } catch (e) {}
+      }
+      var note = document.getElementById('mnqWaitToast');
+      if (!note) {
+        note = document.createElement('div');
+        note.id = 'mnqWaitToast';
+        note.style.cssText = 'position:fixed;bottom:18px;right:16px;z-index:9999;background:#1e1b4b;color:#fff;padding:10px 14px;border-radius:12px;font:700 12px/1.3 sans-serif;box-shadow:0 10px 25px rgba(0,0,0,.25);border:1px solid rgba(196,181,253,.45)';
+        note.textContent = '⏳ Đang mở Đấu trường Toán – Lý...';
+        document.body.appendChild(note);
+      }
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        if (window.MNQuest && typeof window.MNQuest.open === 'function') {
+          clearInterval(t);
+          if (note.parentNode) note.parentNode.removeChild(note);
+          window.MNQuest.open();
+        } else if (tries > 100) {
+          clearInterval(t);
+          if (note.parentNode) note.parentNode.removeChild(note);
+          location.href = 'maytinh580/mathnote.html#quest';
+        }
+      }, 60);
+      return false;
+    };
+  </script>
+</head>
+<body data-subject="math" class="min-h-screen text-slate-800 flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+<script src="js/motion/genesis-intro.js?v=4"></script>
+
+  <!-- ================= TOP ACADEMIC STUDIO NAVIGATION BAR (CLEAN & FOCUSED) ================= -->
+  <header id="globalStudioHeader" class="ed-header ed-stagger-header bg-white/85 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40 shadow-2xs">
+    <div class="ed-header-inner max-w-5xl mx-auto px-2.5 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div id="siteBrandLogo" style="background:#ffffff;border:1px solid rgba(203,213,225,0.85);" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl p-0.5 flex items-center justify-center shadow-sm shrink-0 overflow-hidden transition-transform duration-300 hover:scale-105">
+          <img src="images/brand/edustudio-logo.png" alt="EduStudio 10 Logo" class="w-full h-full object-contain">
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm text-slate-900 tracking-tight flex items-center gap-1.5">
+            <span id="siteHeaderTitle" class="whitespace-nowrap truncate">EduStudio 10</span>
+            <span id="siteHeaderBadge" class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[10px] font-bold shrink-0">OMR</span>
+          </div>
+          <div id="siteHeaderSubtitle" class="text-[11px] text-slate-500 hidden sm:block truncate">Toán • Vật Lí • Tiếng Anh • Ngữ Văn</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-2 text-xs shrink-0">
+        <a id="headerSolutionLibraryLink" href="solution-library.html"
+           class="flex px-2 sm:px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold items-center gap-1 sm:gap-1.5 transition cursor-pointer shrink-0 shadow-2xs" title="Mở Thư viện Lời giải &amp; Tra cứu ID 6 chữ số">
+          <span><i class="edi" data-edi="library"></i></span>
+          <span class="hidden sm:inline">Tra ID</span>
+        </a>
+
+        <a id="headerPhysicsLearnLink" data-member-gate="physicsPortalLab" href="hoc-tap.html"
+           class="hidden sm:flex px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-50/90 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 font-bold items-center gap-1.5 transition cursor-pointer" title="Vào Cổng Học Tập & Mô phỏng Vật Lí 10">
+          <i data-lucide="atom" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span class="hidden sm:inline">Vật Lí 10</span>
+        </a>
+
+        <!-- Unified Tools & Study Utilities Popover -->
+        <div class="relative" id="studioToolsPopoverWrap">
+          <button id="studioToolsMenuBtn" type="button" onclick="toggleStudioToolsMenu()"
+                  class="px-2 sm:px-3 py-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 border border-slate-200/90 font-bold flex items-center gap-1 sm:gap-1.5 transition cursor-pointer" title="Mở công cụ học tập & phòng thi">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-slate-600"></i>
+            <span class="hidden sm:inline">Tiện ích</span>
+            <span id="headerReviewCountBadge" class="px-1.5 py-0.2 rounded-full bg-indigo-600 text-white font-mono text-[10px] font-black">0</span>
+            <i data-lucide="chevron-down" class="hidden sm:inline w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+
+          <div id="studioToolsDropdown" class="ed-popover-panel hidden fixed inset-x-3 top-14 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-80 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-2xl p-3 space-y-3 z-50 max-h-[80vh] overflow-y-auto">
+            <div>
+              <div class="px-2 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Ôn luyện &amp; Tra cứu</div>
+              <div class="space-y-1">
+                <button type="button" onclick="window.openMathNoteQuest(event); toggleStudioToolsMenu(false);"
+                        class="w-full px-2.5 py-2 rounded-xl hover:bg-violet-50 text-violet-900 font-bold flex items-center justify-between transition cursor-pointer text-left">
+                  <span class="flex items-center gap-2"><span><i class="edi" data-edi="arena"></i></span><span>Đấu trường Toán – Lý (HK I)</span></span>
+                  <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black">MỚI</span>
+                </button>
+                <a href="solution-library.html"
+                   class="w-full px-2.5 py-2 rounded-xl hover:bg-blue-50 text-blue-900 font-bold flex items-center justify-between transition cursor-pointer text-left">
+                  <span class="flex items-center gap-2"><span><i class="edi" data-edi="library"></i></span><span>Thư viện Lời giải (ID 6 số)</span></span>
+                  <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[9px] font-black">1.199</span>
+                </a>
+                <a href="hoc-tap.html" data-member-gate="physicsPortalLab"
+                   class="w-full px-2.5 py-2 rounded-xl hover:bg-indigo-50 text-indigo-800 font-bold flex items-center justify-between transition cursor-pointer text-left">
+                  <span class="flex items-center gap-2"><i data-lucide="atom" class="w-4 h-4 text-indigo-600"></i><span>Cổng Học Tập Vật Lí 10</span></span>
+                  <span class="text-[10px] text-indigo-600 font-semibold">7 Lab</span>
+                </a>
+                <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.openStudentClassModal(); toggleStudioToolsMenu(false);"
+                        class="w-full px-2.5 py-2 rounded-xl hover:bg-sky-50 text-sky-900 font-bold flex items-center justify-between transition cursor-pointer text-left">
+                  <span class="flex items-center gap-2"><span><i class="edi" data-edi="klass"></i></span><span>Lớp học của em (Nhập mã lớp)</span></span>
+                  <span class="text-[10px] text-sky-600 font-semibold">Bài giao</span>
+                </button>
+                <button id="lobbyQuickSprintBtn" data-member-gate="studyTools" type="button" onclick="window.StudyHub && window.StudyHub.openQuickSprint(); toggleStudioToolsMenu(false);"
+                        class="w-full px-2.5 py-2 rounded-xl hover:bg-amber-50 text-slate-800 font-bold flex items-center justify-between transition cursor-pointer text-left">
+                  <span class="flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4 text-amber-500"></i><span>Luyện Nhanh 10 Câu</span></span>
+                  <span class="text-[10px] text-amber-600 font-semibold">Phản xạ</span>
+                </button>
+                <button id="lobbyHandbookBtn" data-member-gate="studyTools" type="button" onclick="window.StudyHub && window.StudyHub.openHandbook(); toggleStudioToolsMenu(false);"
+                        class="w-full px-2.5 py-2 rounded-xl hover:bg-blue-50 text-slate-800 font-bold flex items-center justify-between transition cursor-pointer text-left">
+                  <span class="flex items-center gap-2"><i data-lucide="book-marked" class="w-4 h-4 text-blue-600"></i><span>Sổ Công Thức &amp; Ngữ Pháp</span></span>
+                  <span class="text-[10px] text-blue-600 font-semibold">Lớp 10</span>
+                </button>
+                <button id="lobbyNotebookBtn" data-member-gate="studyTools" type="button" onclick="window.StudyHub && window.StudyHub.openReviewModal(); toggleStudioToolsMenu(false);"
+                        class="w-full px-2.5 py-2 rounded-xl hover:bg-indigo-50 text-slate-800 font-bold flex items-center justify-between transition cursor-pointer text-left">
+                  <span class="flex items-center gap-2"><i data-lucide="bookmark" class="w-4 h-4 text-indigo-600"></i><span>Sổ Ôn Tập câu sai</span></span>
+                  <span class="text-[10px] text-indigo-600 font-semibold">Ôn lại</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-2.5">
+              <div class="px-2 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Công cụ phòng thi (Alt+C/G/N)</div>
+              <div class="space-y-1">
+                <button id="casioLobbyBtn" data-member-gate="casioTool" type="button" onclick="toggleStudioToolsMenu(false)"
+                        class="w-full px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-800 font-bold flex items-center justify-between transition cursor-pointer text-left">
+                  <span class="flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 text-slate-800"></i><span>Máy tính Casio 580 / 880</span></span>
+                  <kbd class="text-[10px] font-mono text-slate-400">Alt+C</kbd>
+                </button>
+                <button id="geoLobbyBtn" data-member-gate="advancedTools" type="button" onclick="toggleStudioToolsMenu(false)"
+                        class="w-full px-2.5 py-2 rounded-xl hover:bg-sky-50 text-slate-800 font-bold flex items-center justify-between transition cursor-pointer text-left">
+                  <span class="flex items-center gap-2"><i data-lucide="compass" class="w-4 h-4 text-sky-600"></i><span>Vẽ hình 2D &amp; 3D</span></span>
+                  <kbd class="text-[10px] font-mono text-slate-400">Alt+G</kbd>
+                </button>
+                <button id="noteLobbyBtn" data-member-gate="advancedTools" type="button" onclick="toggleStudioToolsMenu(false)"
+                        class="w-full px-2.5 py-2 rounded-xl hover:bg-rose-50 text-slate-800 font-bold flex items-center justify-between transition cursor-pointer text-left">
+                  <span class="flex items-center gap-2"><i data-lucide="notebook-pen" class="w-4 h-4 text-rose-600"></i><span>Sổ nháp MathNote</span></span>
+                  <kbd class="text-[10px] font-mono text-slate-400">Alt+N</kbd>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="themeToggleBtn" type="button" onclick="window.StudyHub && window.StudyHub.toggleTheme()"
+                class="p-1.5 sm:p-2 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 border border-slate-200/90 text-slate-600 transition cursor-pointer" title="Chuyển chế độ Sáng / Tối">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button id="appSettingsBtn" type="button" onclick="const m=document.getElementById('appSettingsModal'); if(m){m.classList.remove('hidden'); m.classList.add('flex');}"
+                class="p-1.5 sm:p-2 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 border border-slate-200/90 text-slate-600 transition cursor-pointer" title="Cài đặt & Dữ liệu học tập">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+        <div id="headerAuthArea" class="inline-flex items-center gap-1.5"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= SCREEN 1: GUIDED CALM STUDIO WORKSPACE ================= -->
+  <div id="lobbyScreen" class="flex-1 flex flex-col items-center py-4 sm:py-7 px-2.5 sm:px-6">
+    <div class="sn-shell">
+
+      <!-- Calm 1-Line Greeting & Quick Telemetry Pill -->
+      
+
+      <!-- Teacher Quick Studio Strip (Shown ONLY to signed-in Teacher / Admin) -->
+      
+
+      <!-- MAIN FOCUSED CENTERPIECE CARD -->
+      <section class="sn-hero" id="snHero">
+<div id="lobbyBannerWrapper" class="bg-gradient-to-br from-blue-950 via-indigo-900 to-slate-900 px-6 py-5 sm:px-8 sm:py-6 text-white text-center relative overflow-hidden transition-colors duration-500 border-b border-slate-800/40">
+<div class="sn-subjects" id="snSubjectBar"><div class="bg-slate-950 p-2 sm:p-2.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 border-b border-slate-800/80">
+          <button id="subjectTabMath" type="button" class="subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-blue-600 text-white shadow-md cursor-pointer">
+            <i data-lucide="calculator" class="w-4 h-4 shrink-0"></i>
+            <span>TOÁN 10</span>
+          </button>
+          <button id="subjectTabPhysics" type="button" class="subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800/80 cursor-pointer">
+            <i data-lucide="zap" class="w-4 h-4 text-amber-400 shrink-0"></i>
+            <span>VẬT LÍ 10</span>
+          </button>
+          <button id="subjectTabEnglish" type="button" class="subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800/80 cursor-pointer">
+            <i data-lucide="book-open" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span>ANH 10</span>
+          </button>
+          <button id="subjectTabLiterature" type="button" class="subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800/80 cursor-pointer">
+            <i data-lucide="feather" class="w-4 h-4 text-rose-400 shrink-0"></i>
+            <span>VĂN 10</span>
+          </button>
+        </div></div>
+
+          <div class="ed-orb absolute -right-12 -bottom-12 w-44 h-44 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="ed-orb-delay absolute -left-12 -top-12 w-44 h-44 bg-blue-400/20 rounded-full blur-3xl pointer-events-none"></div>
+          <div id="lobbyBannerIcon" class="w-14 h-14 mx-auto mb-2.5 rounded-2xl bg-gradient-to-tr from-blue-500 to-cyan-400 p-0.5 flex items-center justify-center text-white shadow-lg shadow-blue-500/30 ring-4 ring-white/20 overflow-hidden">
+            <span style="background:#ffffff;" class="w-full h-full rounded-[14px] p-1 flex items-center justify-center overflow-hidden">
+              <img src="images/brand/edustudio-logo.png" alt="EduStudio 10 Logo" class="w-full h-full object-contain">
+            </span>
+          </div>
+          <div id="lobbyTermBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-[10px] font-bold tracking-wider uppercase mb-1.5 text-indigo-100">
+            <span>TOÁN HỌC 10 • ÔN TẬP CUỐI HỌC KÌ I</span>
+          </div>
+          <h1 id="lobbyBannerTitle" class="text-lg sm:text-2xl font-black tracking-tight text-white">
+            ÔN TẬP CUỐI HỌC KÌ I – TOÁN 10
+          </h1>
+          <p id="lobbyBannerDesc" class="text-xs sm:text-[13px] text-slate-200/90 mt-1.5 max-w-xl mx-auto leading-relaxed">
+            10 mã đề 1001–1010 chuẩn ma trận 4 phần • Tô mã đề OMR → làm bài → chấm tự động → lời giải chi tiết. Kèm Casio 580, Vẽ hình &amp; MathNote.
+          </p>
+          <div id="lobbyBannerLearnCallout" class="mt-3 hidden">
+            <a href="hoc-tap.html" class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black rounded-xl text-xs shadow-md transition cursor-pointer">
+              <i data-lucide="book-open" class="w-3.5 h-3.5 text-slate-950"></i>
+              <span>Mở Cổng Học Tập &amp; 7 Mô Phỏng Vật Lí 10</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+</section>
+<div class="sn-layout">
+<div class="sn-col-main">
+<section id="lobbyTeacherPanel" class="hidden ed-card bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white rounded-2xl border border-purple-400/35 shadow-md px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-emerald-400 text-slate-950 flex items-center justify-center text-lg shadow-sm shrink-0"><i class="edi" data-edi="teacher"></i></span>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-black flex items-center gap-2 flex-wrap">
+              <span>KHÔNG GIAN GIÁO VIÊN</span>
+              <span id="lobbyTeacherClassCount" class="px-2 py-0.5 rounded-full bg-white/15 text-emerald-300 text-[10px] font-mono font-bold">0 lớp học</span>
+            </div>
+            <div class="text-[11px] text-purple-200 truncate">Tạo lớp học, lấy mã mời, giao đề kiểm tra &amp; theo dõi sổ điểm lớp</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.openModal('classes')"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs transition cursor-pointer shadow-xs">
+            <i class="edi" data-edi="klass"></i> Tạo &amp; Quản lý Lớp
+          </button>
+          <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.openModal('gradebook')"
+                  class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs transition cursor-pointer">
+            <i class="edi" data-edi="chart"></i> Sổ điểm
+          </button>
+        </div>
+      </section>
+<main id="snWorkspace" class="sn-panel sn-workspace">
+
+        <!-- Step 1: Sleek Subject Switcher -->
+        
+
+        <!-- Compact Glowing Hero Banner -->
+        
+
+        <!-- Step 2: Clean Mode Selector -->
+        <div class="px-3 sm:px-6 pt-3.5 pb-2.5 bg-slate-50/80 border-b border-slate-200/80">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-200/75 rounded-2xl">
+            <button id="modeTabSolo" type="button" onclick="switchLobbyMode('solo')" class="mode-tab-btn is-active py-2 px-2.5 sm:px-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition-all bg-white text-slate-900 shadow-sm cursor-pointer">
+              <i data-lucide="user" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+              <span>Tự luyện</span>
+            </button>
+            <button id="modeTabProctor" data-teacher-gate="proctorCreate" type="button" onclick="switchLobbyMode('proctor')" class="mode-tab-btn py-2 px-2.5 sm:px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+              <i data-lucide="shield-check" class="w-4 h-4 text-purple-600 shrink-0"></i>
+              <span>Tạo phòng thi</span>
+            </button>
+            <button id="modeTabJoin" data-member-gate="proctorRooms" type="button" onclick="switchLobbyMode('join')" class="mode-tab-btn py-2 px-2.5 sm:px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+              <i data-lucide="users" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              <span>Vào phòng</span>
+            </button>
+            <a id="modeTabLearnPhysics" data-member-gate="physicsPortalLab" href="hoc-tap.html" class="mode-tab-btn py-2 px-2.5 sm:px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition-all text-amber-800 bg-amber-100/80 hover:bg-amber-200/80 border border-amber-300/70 cursor-pointer">
+              <i data-lucide="atom" class="w-4 h-4 text-amber-700 shrink-0"></i>
+              <span>Học Vật Lí</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Step 3: Clean Action Container -->
+        <div class="p-5 sm:p-7">
+          <div id="soloModeContainer" class="mode-container space-y-5">
+
+            <!-- Candidate Inputs & Quick Toggle -->
+            <div class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Họ và tên thí sinh</label>
+                  <input type="text" id="lobbyNameInput" placeholder="Nhập họ tên (hoặc bấm Vào nhanh)"
+                         class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Lớp</label>
+                  <input type="text" id="lobbyClassInput" placeholder="VD: 10A1"
+                         class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none transition" />
+                </div>
+              </div>
+
+              <label class="ed-surface-soft flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" id="lobbyInstantModeChk" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+                <span><b>Ôn tập tức thì:</b> Xem đáp án &amp; lời giải ngay sau khi chọn từng câu Phần I.</span>
+              </label>
+            </div>
+
+            <!-- PRIMARY CTA IMMEDIATELY ABOVE THE FOLD -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button id="lobbyStartBtn" type="button" class="btn-luminous flex-1 py-3.5 px-5 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white font-extrabold text-sm uppercase tracking-wider rounded-2xl shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2.5 group cursor-pointer">
+                <i data-lucide="dice-5" class="w-5 h-5 group-hover:rotate-180 transition-transform duration-500"></i>
+                <span id="lobbyStartBtnText">VÀO THI &amp; BỐC MÃ ĐỀ TOÁN NGẪU NHIÊN</span>
+              </button>
+
+              <button id="lobbyQuickStartBtn" type="button" class="px-5 py-3.5 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-2xl transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+                <i data-lucide="zap" class="w-4 h-4 text-amber-500"></i>
+                <span>Vào thi nhanh</span>
+              </button>
+            </div>
+
+            <!-- v8: Đấu trường Toán – Lý (Hiển thị trực tiếp ở sảnh ngoài, bấm mở ngay tức thì) -->
+            
+
+            <!-- Thư viện Lời giải & Tra cứu ID 6 chữ số (Hiển thị trực tiếp ở sảnh chính) -->
+            
+
+            <!-- CALM PROGRESSIVE DISCLOSURE ACCORDIONS -->
+            <div class="space-y-2.5 pt-1">
+
+              <!-- Accordion 1: Specific Exam Picker & Subject Special Packs -->
+              <div id="examCatalogAccordion" class="ed-accordion rounded-2xl border border-slate-200/90 bg-slate-50/70 ed-surface-soft">
+                <button type="button" onclick="toggleLobbyAccordion('examCatalogAccordion')"
+                        class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left text-xs font-extrabold text-slate-700 hover:text-indigo-700 transition cursor-pointer">
+                  <span class="flex items-center gap-2">
+                    <i data-lucide="folder-open" class="w-4 h-4 text-indigo-600"></i>
+                    <span>Hoặc chọn mã đề cụ thể &amp; Bộ đề trọng tâm</span>
+                  </span>
+                  <span class="flex items-center gap-2 shrink-0">
+                    <span id="examCatalogBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-[10px] font-bold">10 mã HK I + 1011–1013</span>
+                    <i data-lucide="chevron-down" class="ed-accordion-chevron w-4 h-4 text-slate-400"></i>
+                  </span>
+                </button>
+                <div class="ed-accordion-body">
+                  <div class="ed-accordion-inner px-4 pb-4 space-y-4">
+                    <div id="lobbyExamsList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 pt-1">
+                      <!-- Clickable exam cards injected by JS -->
+                    </div>
+
+                    <!-- Subject Highlight Pack: Physics Learning Portal -->
+                    <div id="lobbyPhysicsLearnBox" class="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-amber-50 border border-indigo-200 hidden">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-indigo-600 text-white">ĐỘNG HỌC 10</span>
+                            <span class="text-xs font-bold text-indigo-950">CỔNG HỌC TẬP &amp; 7 MÔ PHỎNG VẬT LÍ</span>
+                          </div>
+                          <p class="text-[11px] text-slate-600 mt-1">5 bài học trực quan • 29 dạng bài • Gợi ý 3 cấp • Sổ lỗi sai Leitner.</p>
+                        </div>
+                        <a href="hoc-tap.html" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs transition shrink-0 text-center">Mở Cổng Học Tập →</a>
+                      </div>
+                    </div>
+
+                    <!-- Subject Highlight Pack: Math 1013 -->
+                    <div id="lobbyPractice1013Box" class="p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-emerald-600 text-white">MÃ ĐỀ 1013</span>
+                            <span class="text-xs font-bold text-emerald-950">Đề Ôn Luyện 40 Câu Trắc Nghiệm ABCD</span>
+                            <span class="px-2 py-0.5 text-[10px] bg-amber-100 text-amber-800 font-bold rounded-full">40 phút</span>
+                          </div>
+                          <p class="text-[11px] text-emerald-800 mt-1">Chấm điểm 10/10 &amp; xem lời giải chi tiết ngay.</p>
+                        </div>
+                        <button id="lobbyPractice1013Btn" data-member-gate="specialExams" type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+                          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                          <span>Làm Đề 1013</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Subject Highlight Pack: Physics 2020 -->
+                    <div id="lobbyPractice2020Box" class="p-4 rounded-2xl bg-indigo-50/90 border border-indigo-200 hidden">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-indigo-600 text-white">MÃ ĐỀ 2020</span>
+                            <span class="text-xs font-bold text-indigo-950">Đề Ôn Tập Động Học 40 Câu ABCD</span>
+                            <span class="px-2 py-0.5 text-[10px] bg-amber-100 text-amber-800 font-bold rounded-full">40 phút</span>
+                          </div>
+                          <p class="text-[11px] text-indigo-800 mt-1">Gia tốc, biến đổi đều, rơi tự do, chuyển động ném.</p>
+                        </div>
+                        <button id="lobbyPractice2020Btn" data-member-gate="specialExams" type="button" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+                          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                          <span>Làm Đề 2020</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Subject Highlight Pack: English 3012 - 3015 -->
+                    <div id="lobbyPractice3012Box" class="p-4 rounded-2xl bg-gradient-to-br from-emerald-900 to-teal-900 border border-emerald-500/40 text-white hidden space-y-3">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-400 text-slate-950">SBT UNIT 4 • CLR 2025</span>
+                          <div class="text-xs font-extrabold mt-1">Bộ 4 Đề Trọng Tâm Tiếng Anh 10 (3012 – 3015)</div>
+                        </div>
+                        <span class="text-[11px] text-emerald-200 font-mono">40 câu / 40 phút</span>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" id="lobbyPractice3012Btn" data-member-gate="specialExams" class="p-2.5 bg-emerald-800/80 hover:bg-emerald-700 rounded-xl border border-emerald-400/30 transition flex items-center justify-between cursor-pointer text-left">
+                          <div class="overflow-hidden pr-2"><div class="text-xs font-bold text-emerald-200">MÃ 3012 • Đề 1 SBT Tập 1</div><div class="text-[10px] text-slate-300 truncate">When/While, Blue Shirt Tutoring</div></div>
+                          <i data-lucide="play" class="w-4 h-4 shrink-0 text-amber-300"></i>
+                        </button>
+                        <button type="button" id="lobbyPractice3013Btn" data-member-gate="specialExams" class="p-2.5 bg-teal-800/80 hover:bg-teal-700 rounded-xl border border-cyan-400/30 transition flex items-center justify-between cursor-pointer text-left">
+                          <div class="overflow-hidden pr-2"><div class="text-xs font-bold text-cyan-200">MÃ 3013 • Đề 2 SBT Tập 2</div><div class="text-[10px] text-slate-300 truncate">Micro-volunteering, Reading</div></div>
+                          <i data-lucide="play" class="w-4 h-4 shrink-0 text-amber-300"></i>
+                        </button>
+                        <button type="button" id="lobbyPractice3014Btn" data-member-gate="specialExams" class="p-2.5 bg-indigo-800/80 hover:bg-indigo-700 rounded-xl border border-purple-400/30 transition flex items-center justify-between cursor-pointer text-left">
+                          <div class="overflow-hidden pr-2"><div class="text-xs font-bold text-purple-200">MÃ 3014 • Đề 3 Ngữ Pháp</div><div class="text-[10px] text-slate-300 truncate">When/While, -ed/-ing, Reading</div></div>
+                          <i data-lucide="play" class="w-4 h-4 shrink-0 text-amber-300"></i>
+                        </button>
+                        <button type="button" id="lobbyPractice3015Btn" data-member-gate="specialExams" class="p-2.5 bg-amber-800/80 hover:bg-amber-700 rounded-xl border border-amber-400/30 transition flex items-center justify-between cursor-pointer text-left">
+                          <div class="overflow-hidden pr-2"><div class="text-xs font-bold text-amber-200">MÃ 3015 • Đề 4 Tổng Ôn</div><div class="text-[10px] text-slate-300 truncate">Tổng hợp chuẩn CLR 2025</div></div>
+                          <i data-lucide="play" class="w-4 h-4 shrink-0 text-amber-300"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Accordion 2: Exam Format Breakdown -->
+              <div id="examFormatAccordion" class="ed-accordion rounded-2xl border border-slate-200/90 bg-slate-50/70 ed-surface-soft">
+                <button type="button" onclick="toggleLobbyAccordion('examFormatAccordion')"
+                        class="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left text-xs font-bold text-slate-600 hover:text-indigo-700 transition cursor-pointer">
+                  <span id="lobbyFormatTitle">📋 CẤU TRÚC ĐỀ THI CHUẨN (THỜI GIAN 90 PHÚT)</span>
+                  <span class="flex items-center gap-2 shrink-0">
+                    <span class="text-[10px] font-mono font-bold text-blue-600">10.0 ĐIỂM</span>
+                    <i data-lucide="chevron-down" class="ed-accordion-chevron w-4 h-4 text-slate-400"></i>
+                  </span>
+                </button>
+                <div class="ed-accordion-body">
+                  <div class="ed-accordion-inner px-4 pb-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center pt-1 text-xs">
+                      <div class="p-2.5 bg-white rounded-xl border border-slate-200">
+                        <span class="block font-bold text-blue-700">PHẦN I &amp; IV</span>
+                        <span id="lobbyP1Count" class="text-[11px] text-slate-500">12 câu trắc nghiệm (3,0đ) + 3 tự luận (3,0đ)</span>
+                      </div>
+                      <div class="p-2.5 bg-white rounded-xl border border-slate-200">
+                        <span class="block font-bold text-indigo-700">PHẦN II</span>
+                        <span id="lobbyP2Count" class="text-[11px] text-slate-500">2 câu Đúng/Sai (2,0đ)</span>
+                      </div>
+                      <div class="p-2.5 bg-white rounded-xl border border-slate-200">
+                        <span class="block font-bold text-emerald-700">PHẦN III</span>
+                        <span id="lobbyP3Count" class="text-[11px] text-slate-500">4 câu trả lời ngắn (2,0đ)</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div> <!-- End soloModeContainer -->
+
+          <!-- ================= MODE 2: CREATE PROCTOR ROOM (TEACHER & ADMIN ONLY) ================= -->
+          <div id="proctorModeContainer" class="mode-container hidden space-y-5">
+            <div class="p-4 bg-purple-50/80 rounded-2xl border border-purple-200 text-xs text-purple-950 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="shield" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="font-extrabold text-sm text-purple-900">TẠO PHÒNG THI TRỰC TUYẾN (CHỈ DÀNH CHO GIÁO VIÊN)</div>
+                <p class="text-xs text-purple-800 mt-0.5 leading-relaxed">
+                  Chỉ tài khoản Giáo viên mới được tạo phòng, phát đề đồng loạt, coi thi theo lớp và lưu điểm tự động vào Sổ điểm lớp.
+                </p>
+              </div>
+            </div>
+
+            <!-- Lock Card for Guests & Students -->
+            <div id="proctorTeacherLockBox" class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-400/30 text-center space-y-3 shadow-lg">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-2xl shadow-md"><i class="edi" data-edi="teacher"></i></div>
+              <div class="font-black text-sm sm:text-base">KHU VỰC CHỈ DÀNH CHO GIÁO VIÊN</div>
+              <p class="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
+                Tài khoản Khách hoặc Học sinh không có quyền tạo phòng thi Giám thị. Học sinh hãy dùng mục <b>Vào phòng</b> để nhập mã từ thầy/cô hoặc bấm nút <b>Lớp</b> ở thanh trên.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('login', 'Đăng nhập tài khoản Giáo viên để Tạo phòng thi')"
+                        class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer transition">
+                  <i class="edi" data-edi="key"></i> Đăng nhập Giáo viên
+                </button>
+                <button type="button" onclick="switchLobbyMode('join')"
+                        class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs cursor-pointer transition">
+                  → Sang mục Vào phòng
+                </button>
+              </div>
+            </div>
+
+            <div id="proctorCreateFormWrap" class="hidden space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Cán bộ coi thi (Giám thị):</label>
+                <input type="text" id="proctorHostNameInput" placeholder="Ví dụ: Thầy Hưng hoặc Cô Nguyễn Lan"
+                       class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:border-purple-600 focus:ring-2 focus:ring-purple-100 focus:outline-none transition" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Gắn Lớp học của Giáo viên (tự lưu điểm về Sổ điểm lớp):</label>
+                <div class="flex gap-2">
+                  <select id="proctorClassSelect" class="flex-1 px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold bg-white focus:border-purple-600 focus:outline-none transition">
+                    <option value="">-- Không gắn lớp cụ thể (Phòng tự do) --</option>
+                  </select>
+                  <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.openModal('classes')"
+                          class="px-3 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold text-xs cursor-pointer shrink-0 whitespace-nowrap">
+                    + Tạo lớp
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Môn thi của phòng:</label>
+                  <select id="proctorSubjectSelect" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-100 focus:outline-none transition">
+                    <option value="physics" selected>⚡ Môn Vật lí 10 (Chuẩn KTTT 45 phút)</option>
+                    <option value="math">📐 Môn Toán 10 (GDPT 2018 - 90 phút)</option>
+                    <option value="english">🇬🇧 Môn Tiếng Anh 10 (Unit 4: For a Better Community)</option>
+                    <option value="literature">✍️ Môn Ngữ Văn 10 (KTTX 4 - 45 Phút)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Thời gian làm bài:</label>
+                  <select id="proctorDurationSelect" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-100 focus:outline-none transition">
+                    <option value="45" selected>⏱️ 45 phút (Chuẩn Vật lí / Văn)</option>
+                    <option value="40">⏱️ 40 phút (Chuẩn Tiếng Anh 40 câu)</option>
+                    <option value="90">⏱️ 90 phút (Chuẩn môn Toán)</option>
+                    <option value="30">⏱️ 30 phút (Thi nhanh)</option>
+                    <option value="60">⏱️ 60 phút</option>
+                    <option value="15">⏱️ 15 phút (Khảo sát siêu tốc)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Quy tắc phân bổ mã đề thi:</label>
+                <select id="proctorCodeModeSelect" onchange="toggleProctorCustomCode(this.value)" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-100 focus:outline-none transition">
+                  <option value="random" selected>🎲 Phát ngẫu nhiên mỗi bạn 1 mã khác nhau</option>
+                  <option value="same">📄 Toàn phòng thi chung 1 mã đề</option>
+                  <option value="custom">🔑 Phát theo mã đề chỉ định</option>
+                </select>
+              </div>
+
+              <div id="proctorCustomCodeBox" class="hidden">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nhập mã đề muốn phát cho cả phòng:</label>
+                <input type="text" id="proctorCustomCodeInput" maxlength="6" placeholder="Nhập mã đề (ví dụ: 1001, 2001, 4001...)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono font-bold uppercase focus:border-purple-600 focus:outline-none bg-white transition" />
+              </div>
+
+              <button id="createProctorRoomBtn" type="button" onclick="handleCreateProctorRoom()"
+                      class="btn-luminous w-full py-3.5 bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white font-extrabold text-sm uppercase tracking-wider rounded-2xl shadow-lg shadow-purple-500/25 flex items-center justify-center gap-2 group cursor-pointer">
+                <i data-lucide="plus-circle" class="w-5 h-5 group-hover:rotate-90 transition-transform"></i>
+                <span>TẠO PHÒNG THI MỚI &amp; LÀM GIÁM THỊ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ================= MODE 3: JOIN EXISTING ROOM ================= -->
+          <div id="joinModeContainer" class="mode-container hidden space-y-5">
+            <div class="p-4 bg-emerald-50/80 rounded-2xl border border-emerald-200 text-xs text-emerald-950 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i data-lucide="log-in" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="font-extrabold text-sm text-emerald-900">THAM GIA PHÒNG THI</div>
+                <p class="text-xs text-emerald-800 mt-0.5 leading-relaxed">
+                  Nhập Mã phòng thi từ Giám thị (ví dụ: <code class="font-mono bg-white px-1 py-0.5 rounded border border-emerald-300">PT-8392</code>) để vào phòng chờ.
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Mã phòng thi (6 ký tự):</label>
+                <input type="text" id="joinRoomCodeInput" placeholder="Ví dụ: PT-8392" maxlength="10"
+                       class="w-full px-4 py-3 border-2 border-emerald-300 rounded-xl text-center font-mono text-xl font-extrabold tracking-widest uppercase focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 focus:outline-none transition text-emerald-950 placeholder:text-slate-300" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên thí sinh:</label>
+                  <input type="text" id="joinCandidateNameInput" placeholder="Ví dụ: Lê Hoàng Minh"
+                         class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 focus:outline-none transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Lớp:</label>
+                  <input type="text" id="joinCandidateClassInput" placeholder="Ví dụ: 10A2"
+                         class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 focus:outline-none transition" />
+                </div>
+              </div>
+            </div>
+
+            <button type="button" onclick="handleJoinCandidateRoom()"
+                    class="btn-luminous w-full py-3.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white font-extrabold text-sm uppercase tracking-wider rounded-2xl shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 group cursor-pointer">
+              <i data-lucide="users" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+              <span>VÀO PHÒNG CHỜ CỦA BẠN BÈ</span>
+            </button>
+          </div>
+        </div> <!-- End form container -->
+      </main>
+</div>
+<aside class="sn-col-side">
+<section id="snProfile" class="sn-panel sn-profile">
+        <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto sm:flex-1 min-w-0">
+          <div style="background:#ffffff;border:1px solid rgba(203,213,225,0.85);" class="w-9 h-9 rounded-xl p-0.5 flex items-center justify-center shadow-xs shrink-0 overflow-hidden">
+            <img src="images/brand/edustudio-logo.png" alt="EduStudio 10 Logo" class="w-full h-full object-contain">
+          </div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="lobbyWelcomeName" class="text-sm font-extrabold text-slate-900 break-words leading-snug">Học sinh Lớp 10</span>
+              <span id="lobbyWelcomeClass" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 shrink-0">Chưa đặt lớp</span>
+            </div>
+            <div>
+              <span id="lobbyAuthStatusPill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer leading-tight">
+                Lưu cục bộ • Đăng nhập để đồng bộ Cloud
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full sm:w-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 text-[11px]">
+          <div class="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-50/90 border border-slate-200/80">
+            <span>Đã làm <b id="lobbyStatExams" class="font-mono text-slate-900">0</b></span>
+            <span class="text-slate-300">•</span>
+            <span>TB <b id="lobbyStatAvg" class="font-mono text-blue-600">--</b></span>
+            <span class="text-slate-300">•</span>
+            <span>Tốt nhất <b id="lobbyStatBest" class="font-mono text-emerald-600">--</b></span>
+            <span class="text-slate-300">•</span>
+            <span>Chuỗi <b id="lobbyStatStreak" class="font-mono text-amber-600">0 ngày</b></span>
+          </div>
+          <button id="lobbyReviewCardBtn" data-member-gate="studyTools" type="button" onclick="window.StudyHub && window.StudyHub.openReviewModal()"
+                  class="px-2.5 py-1.5 rounded-xl bg-amber-50/80 hover:bg-amber-100 border border-amber-200/80 text-amber-900 font-bold flex items-center gap-1 transition cursor-pointer" title="Mở Sổ Ôn Tập câu sai">
+            <span><i class="edi" data-edi="review"></i></span>
+            <span id="lobbyReviewCountBadge" class="font-mono font-black text-amber-700">0</span>
+          </button>
+          <button id="lobbyStudentClassBtn" type="button" onclick="window.TeacherStudio && window.TeacherStudio.openStudentClassModal()"
+                  class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold flex items-center gap-1 transition cursor-pointer" title="Lớp học của em & Bài tập giáo viên giao">
+            <span><i class="edi" data-edi="klass"></i></span>
+            <span>Lớp</span>
+          </button>
+          <button id="viewHistoryBtn" type="button"
+                  class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 font-bold flex items-center gap-1 transition cursor-pointer" title="Xem lịch sử bài làm">
+            <i data-lucide="history" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span>Lịch sử</span>
+          </button>
+          <button id="lobbyAuthBtn" type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('login')"
+                  class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold items-center gap-1 shadow-2xs transition cursor-pointer">
+            <span><i class="edi" data-edi="key"></i> Đăng nhập</span>
+          </button>
+        </div>
+      </section>
+<div id="lobbyQuestBox" class="p-3.5 sm:p-4 rounded-2xl border border-violet-300 text-white shadow-md" style="background:linear-gradient(120deg,#1e1b4b,#6d28d9 60%,#db2777)">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-400 text-slate-900">MỚI HK I</span>
+                    <span class="text-xs sm:text-sm font-black"><i class="edi" data-edi="arena"></i> ĐẤU TRƯỜNG TOÁN – LÝ (MathNote Quest)</span>
+                  </div>
+                  <p class="text-[11px] text-violet-100 mt-1 leading-snug">Học bí kíp bản chất → đánh quái câu hỏi sinh vô hạn → hạ Boss lấy từ 20 đề HK I. Sai câu nào giải thích ngay lỗi sai câu đó.</p>
+                </div>
+                <a href="maytinh580/mathnote.html#quest" onclick="return window.openMathNoteQuest(event);"
+                   class="px-4 py-2 bg-white text-violet-800 hover:bg-violet-50 font-black text-xs rounded-xl shadow-xs transition shrink-0 text-center cursor-pointer"><i class="edi" data-edi="arena"></i> Vào đấu trường →</a>
+              </div>
+            </div>
+<!-- v14: lối vào Simulation Universe & Dark Arts Vault (liên kết tĩnh, không đổi logic trang) -->
+<nav class="disc-strip" aria-label="Khám phá">
+  <a href="mo-phong.html"><span class="disc-k">Simulation Universe</span><b>Vũ trụ Mô phỏng</b><small>33 mô phỏng tương tác · mỗi môn Toán, Lí, Hóa, Sinh ít nhất 8</small></a>
+  <a href="kho-cong-thuc.html"><span class="disc-k">Dark Arts of School Science</span><b>Kho công thức bí truyền</b><small>64 kỹ thuật Toán · Hóa · Sinh đã kiểm chứng · điều kiện · bẫy · luyện tập</small></a>
+  <a href="sat.html"><span class="disc-k">SAT Math Academy</span><b>Luyện SAT Math</b><small>Thi thử 2 module thích ứng · 4 domain · câu hỏi gốc đã kiểm chứng</small></a>
+  <a href="toan-song-ngu.html"><span class="disc-k">Bilingual Math Challenge</span><b>Toán song ngữ</b><small>Làm Toán 10 bằng tiếng Anh · chỉ ra đề từ chủ đề đã học</small></a>
+  <a href="tu-vung.html"><span class="disc-k">STEM Vocabulary</span><b>Từ vựng STEM</b><small>108 thuật ngữ · thẻ ghi nhớ lặp lại ngắt quãng · sổ từ</small></a>
+</nav>
+<div id="lobbySolutionLibraryBox" class="p-3.5 sm:p-4 rounded-2xl border border-blue-300 text-white shadow-md" style="background:linear-gradient(120deg,#0f172a,#1e3a8a 60%,#0284c7)">
+              <div class="flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-cyan-300 text-slate-950">1.199 ID 6 SỐ</span>
+                      <span class="text-xs sm:text-sm font-black"><i class="edi" data-edi="library"></i> THƯ VIỆN TRA ID &amp; LỜI GIẢI CHI TIẾT (VẼ HÌNH)</span>
+                    </div>
+                    <p class="text-[11px] text-blue-100 mt-1 leading-snug">Nhập mã ID 6 chữ số ở mỗi câu hỏi (VD: #226194) để xem phân tích từng bước, lý do giải, hình SVG minh họa &amp; bẫy thường gặp.</p>
+                  </div>
+                  <a href="solution-library.html" class="px-3.5 py-2 bg-white/15 hover:bg-white/25 border border-white/30 text-white font-extrabold text-xs rounded-xl transition shrink-0 text-center cursor-pointer">Mở Thư viện →</a>
+                </div>
+                <form onsubmit="event.preventDefault(); var v=(document.getElementById('lobbyQuickIdInput').value||'').trim(); location.href='solution-library.html'+(v?'?id='+encodeURIComponent(v):'');"
+                      class="flex flex-col sm:flex-row gap-2">
+                  <input id="lobbyQuickIdInput" type="text" inputmode="numeric" maxlength="6" placeholder="Nhập ID 6 chữ số (VD: 226194, 601526...)"
+                         class="flex-1 px-3 py-2 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-cyan-300" />
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs transition shrink-0 cursor-pointer"><i class="edi" data-edi="search"></i> Tra ID ngay →</button>
+                </form>
+              </div>
+            </div>
+</aside>
+</div>
+<section class="sn-bento" id="snBento">
+
+        <!-- Compact Tools Dock -->
+        <div id="sidebarToolsCard" class="ed-card bg-white/85 backdrop-blur-md rounded-2xl border border-slate-200/85 shadow-2xs p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="wrench" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Công cụ Phòng thi</span>
+            </h3>
+            <span class="text-[10px] font-mono text-slate-400">Alt+C/G/N</span>
+          </div>
+          <div class="space-y-1.5">
+            <button id="sidebarCasioBtn" data-member-gate="casioTool" type="button" onclick="window.CasioExam && window.CasioExam.toggle()"
+                    class="ed-dock-tile w-full px-3 py-2 rounded-xl bg-slate-900 text-white flex items-center justify-between cursor-pointer text-xs">
+              <span class="font-bold flex items-center gap-2"><i data-lucide="calculator" class="w-3.5 h-3.5 text-amber-300"></i>Casio 580 / 880BTG</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+            <button id="sidebarGeoBtn" data-member-gate="advancedTools" type="button" onclick="window.CasioExam && window.CasioExam.toggleGeo()"
+                    class="ed-dock-tile w-full px-3 py-2 rounded-xl bg-sky-50/90 border border-sky-200/80 text-sky-950 flex items-center justify-between cursor-pointer text-xs">
+              <span class="font-bold flex items-center gap-2"><i data-lucide="compass" class="w-3.5 h-3.5 text-sky-600"></i>Vẽ hình 2D &amp; 3D</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-sky-500"></i>
+            </button>
+            <button id="sidebarNoteBtn" data-member-gate="advancedTools" type="button" onclick="window.CasioExam && window.CasioExam.toggleNote()"
+                    class="ed-dock-tile w-full px-3 py-2 rounded-xl bg-rose-50/90 border border-rose-200/80 text-rose-950 flex items-center justify-between cursor-pointer text-xs">
+              <span class="font-bold flex items-center gap-2"><i data-lucide="notebook-pen" class="w-3.5 h-3.5 text-rose-600"></i>MathNote Studio</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-rose-500"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Quick Study -->
+        <div id="sidebarStudyFeaturesCard" class="ed-card bg-white/85 backdrop-blur-md rounded-2xl border border-slate-200/85 shadow-2xs p-4 space-y-2.5">
+          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+            <span>Ôn tập Nhanh</span>
+          </h3>
+          <div class="space-y-2">
+            <button id="sidebarQuestBtn" type="button" onclick="return window.openMathNoteQuest(event);"
+                    class="ed-dock-tile w-full p-2.5 rounded-xl text-white border border-violet-300/60 text-left flex items-center justify-between cursor-pointer shadow-xs" style="background:linear-gradient(120deg,#312e81,#7c3aed 65%,#db2777)">
+              <div>
+                <div class="text-xs font-extrabold"><i class="edi" data-edi="arena"></i> Đấu trường Toán – Lý</div>
+                <div class="text-[10px] text-violet-100">Bí kíp + Săn quái + Boss 20 đề HK I</div>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black shrink-0">MỚI</span>
+            </button>
+            <button id="sidebarQuickSprintBtn" data-member-gate="studyTools" type="button" onclick="window.StudyHub && window.StudyHub.openQuickSprint()"
+                    class="ed-dock-tile w-full p-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-left flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs font-extrabold text-amber-950"><i class="edi" data-edi="bolt"></i> Luyện Nhanh 10 Câu</div>
+                <div class="text-[10px] text-amber-800/80">Giải thích ngay từng câu</div>
+              </div>
+              <i data-lucide="play" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+            </button>
+            <button id="sidebarHandbookBtn" data-member-gate="studyTools" type="button" onclick="window.StudyHub && window.StudyHub.openHandbook()"
+                    class="ed-dock-tile w-full p-2.5 rounded-xl bg-blue-50/80 border border-blue-200/80 text-left flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs font-extrabold text-blue-950"><i class="edi" data-edi="handbook"></i> Sổ Tay Công Thức 10</div>
+                <div class="text-[10px] text-blue-800/80">Toán, Lí, Anh &amp; Ngữ Văn</div>
+              </div>
+              <i data-lucide="search" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
+            </button>
+            <a id="sidebarSolutionLibraryLink" href="solution-library.html"
+               class="ed-dock-tile w-full p-2.5 rounded-xl bg-indigo-50/85 border border-indigo-200/85 text-left flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs font-extrabold text-indigo-950"><i class="edi" data-edi="library"></i> Thư viện Lời giải</div>
+                <div class="text-[10px] text-indigo-800/80">Tra ID 6 số • Phân tích chuyên sâu</div>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-black shrink-0">MỚI</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Compact Recent History -->
+        <div class="ed-card bg-white/85 backdrop-blur-md rounded-2xl border border-slate-200/85 shadow-2xs p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Hoạt động gần đây</span>
+            </h3>
+            <button type="button" onclick="document.getElementById('viewHistoryBtn') && document.getElementById('viewHistoryBtn').click()"
+                    class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">
+              Tất cả →
+            </button>
+          </div>
+          <div id="lobbyRecentList" class="divide-y divide-slate-100">
+            <!-- Populated by StudyHub.refreshLobbySnapshot() -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- LOWER CALM UTILITY ROW (QUIET, ORGANIZED, ZERO CLUTTER ABOVE THE FOLD) -->
+      
+
+      <div id="siteCustomFooter" class="admin-feature-hidden text-center text-xs text-slate-500 font-medium pt-2 pb-1"></div>
+    </div> <!-- End max-w-5xl -->
+  </div> <!-- End lobbyScreen -->
+
+  <!-- ================= ADMISSION CARD MODAL (THẺ DỰ THI PHÁT ĐỀ) ================= -->
+  <div id="admissionModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex-col items-center justify-start sm:justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200/90 transform transition-all text-center animate-in fade-in zoom-in duration-200 max-h-[92vh] flex flex-col my-auto overflow-hidden relative">
+      <!-- Top Close Button (X) -->
+      <button type="button" onclick="const m=document.getElementById('admissionModal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); m.style.display='none'; m.style.pointerEvents='none'; }" class="absolute top-3.5 right-3.5 p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition cursor-pointer z-30" title="Đóng thẻ dự thi">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      
+      <!-- Top Decorative Accent -->
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-indigo-600 to-sky-400"></div>
+
+      <div class="overflow-y-auto flex-1 pr-1 -mr-1">
+        <!-- Ticket Header Seal Icon -->
+        <div class="relative w-16 h-16 mx-auto mb-3">
+          <div class="absolute inset-0 rounded-2xl bg-amber-400/20 blur-md"></div>
+          <div class="relative w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-300 flex items-center justify-center text-amber-950 shadow-lg shadow-amber-300/40 shrink-0 border border-amber-300">
+            <i data-lucide="award" class="w-8 h-8"></i>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-1.5 mb-1">
+          <span class="inline-block px-3 py-0.5 bg-slate-100 text-slate-700 rounded-full text-[10px] font-black uppercase tracking-wider border border-slate-200">
+            🏛️ BỘ GIÁO DỤC VÀ ĐÀO TẠO • HỘI ĐỒNG KHẢO THÍ
+          </span>
+        </div>
+        <h3 class="text-xl font-black text-slate-900 tracking-tight">THẺ DỰ THI CHÍNH THỨC</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Phòng thi đã được niêm phong • Đề thi phát ngẫu nhiên</p>
+
+        <!-- Official Boarding Pass Ticket -->
+        <div class="my-4 p-5 bg-gradient-to-b from-slate-50 via-white to-blue-50/40 border-2 border-dashed border-indigo-200 rounded-2xl text-left space-y-2.5 text-xs shadow-inner relative">
+          
+          <div class="flex justify-between items-center pb-2 border-b border-slate-200/80">
+            <span class="text-slate-500 font-medium">Môn thi:</span>
+            <span id="ticketSubjectName" class="font-extrabold text-indigo-900 text-sm flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+              <span>Toán học 10</span>
+            </span>
+          </div>
+          <div class="flex justify-between items-center pb-2 border-b border-slate-200/80">
+            <span class="text-slate-500 font-medium">Họ và tên thí sinh:</span>
+            <span id="ticketStudentName" class="font-bold text-slate-900 text-sm">--</span>
+          </div>
+          <div class="flex justify-between items-center pb-2 border-b border-slate-200/80">
+            <span class="text-slate-500 font-medium">Lớp:</span>
+            <span id="ticketStudentClass" class="font-semibold text-slate-800">--</span>
+          </div>
+          <div class="flex justify-between items-center pb-2 border-b border-slate-200/80">
+            <span class="text-slate-500 font-medium">Số báo danh (SBD):</span>
+            <span id="ticketSbd" class="font-mono font-black text-indigo-700 text-base tracking-widest bg-indigo-50/80 px-2.5 py-0.5 rounded-lg border border-indigo-200">--</span>
+          </div>
+          
+          <!-- Big Highlighted Assigned Exam Code -->
+          <div class="pt-2 text-center">
+            <div class="text-[10px] uppercase font-black text-amber-800 tracking-widest flex items-center justify-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>MÃ ĐỀ THI ĐƯỢC PHÁT CHÍNH THỨC</span>
+            </div>
+            <div class="mt-2 py-2.5 px-6 inline-block bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white font-mono font-black text-3xl tracking-widest rounded-2xl shadow-lg shadow-amber-500/30 border border-amber-300">
+              <span id="ticketExamCode">1001</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1 italic">Hệ thống phân bổ mã đề riêng biệt</p>
+          </div>
+
+          <!-- Barcode Visualization -->
+          <div class="pt-3 border-t border-slate-200/70 flex flex-col items-center justify-center">
+            <div class="flex items-center gap-[2px] h-6 opacity-60">
+              <span class="w-[3px] h-full bg-slate-900"></span>
+              <span class="w-[1px] h-full bg-slate-900"></span>
+              <span class="w-[4px] h-full bg-slate-900"></span>
+              <span class="w-[2px] h-full bg-slate-900"></span>
+              <span class="w-[1px] h-full bg-slate-900"></span>
+              <span class="w-[3px] h-full bg-slate-900"></span>
+              <span class="w-[2px] h-full bg-slate-900"></span>
+              <span class="w-[5px] h-full bg-slate-900"></span>
+              <span class="w-[1px] h-full bg-slate-900"></span>
+              <span class="w-[3px] h-full bg-slate-900"></span>
+              <span class="w-[2px] h-full bg-slate-900"></span>
+              <span class="w-[4px] h-full bg-slate-900"></span>
+              <span class="w-[1px] h-full bg-slate-900"></span>
+              <span class="w-[3px] h-full bg-slate-900"></span>
+            </div>
+            <span class="text-[9px] font-mono tracking-widest text-slate-400 mt-1">EXAM-VERIFIED-OMR-2025</span>
+          </div>
+
+        </div>
+
+        <!-- Warning Instruction -->
+        <div class="p-3 bg-amber-50/80 border-l-4 border-amber-500 rounded-r-xl text-left text-xs text-amber-950 leading-relaxed mb-2">
+          <span class="font-bold text-amber-900">⚠️ QUY ĐỊNH PHÒNG THI:</span> Đề thi đang được niêm phong. Khi vào phòng thi, thí sinh phải dùng bút chì <span class="font-bold text-rose-700">tô đủ 4 chữ số của Mã đề thi</span> trên Phiếu OMR để mở niêm phong đề thi và bắt đầu tính giờ.
+        </div>
+      </div>
+
+      <!-- Sticky Footer Button Enter Exam Room -->
+      <div class="sticky bottom-0 bg-white pt-3 pb-1 shrink-0 border-t border-slate-100 mt-2 z-10">
+        <button id="confirmTicketBtn" class="w-full py-3.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 active:scale-95 text-white font-black text-sm uppercase tracking-wider rounded-2xl shadow-xl shadow-indigo-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border border-indigo-500/30">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>VÀO PHÒNG THI & TÔ PHIẾU OMR</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  
+  <!-- ================= STUDENT WAITING ROOM MODAL ================= -->
+  <div id="studentWaitingModal" class="fixed inset-0 bg-slate-900/85 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl border border-slate-200 text-center animate-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto my-auto">
+      
+      <!-- Animated Status Icon -->
+      <div class="relative w-20 h-20 mx-auto mb-4">
+        <div class="absolute inset-0 rounded-full bg-emerald-500/20 animate-ping"></div>
+        <div class="relative w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-xl shadow-emerald-500/30">
+          <i data-lucide="clock" class="w-10 h-10 animate-spin" style="animation-duration: 12s;"></i>
+        </div>
+      </div>
+
+      <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-[11px] font-bold uppercase tracking-wider mb-2">
+        Phòng Thi Trực Tuyến
+      </span>
+      <h3 class="text-2xl font-extrabold text-slate-900">BẠN ĐANG TRONG PHÒNG THI</h3>
+      <div class="text-xs text-slate-500 mt-1">Mã phòng: <b id="waitingRoomCodeDisplay" class="font-mono text-base text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-300">--</b></div>
+
+      <!-- Candidate Card -->
+      <div class="my-5 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-left text-xs space-y-2">
+        <div class="flex justify-between items-center pb-1.5 border-b border-slate-200">
+          <span class="text-slate-500">Thí sinh:</span>
+          <span id="waitingCandidateName" class="font-bold text-slate-800 text-sm">--</span>
+        </div>
+        <div class="flex justify-between items-center pb-1.5 border-b border-slate-200">
+          <span class="text-slate-500">Lớp:</span>
+          <span id="waitingCandidateClass" class="font-semibold text-slate-800">--</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-slate-500">Số báo danh (SBD):</span>
+          <span id="waitingCandidateSbd" class="font-mono font-bold text-blue-700 text-sm">--</span>
+        </div>
+      </div>
+
+      <!-- Waiting Status Box -->
+      <div class="p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r-2xl text-left text-xs text-amber-950 space-y-1">
+        <div class="font-extrabold flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+          <span>ĐANG CHỜ GIÁM THỊ PHÁT HIỆU LỆNH...</span>
+        </div>
+        <p class="text-[11px] text-amber-800 leading-relaxed">
+          Vui lòng giữ nguyên màn hình này. Ngay khi Giám thị nhấn nút bắt đầu, đề thi và phiếu OMR sẽ tự động mở trên máy của bạn!
+        </p>
+      </div>
+
+      <!-- Classmates in room -->
+      <div class="mt-4 text-left">
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl mb-3 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">Cán bộ coi thi:</span>
+            <span id="waitingProctorNameDisplay" class="font-bold text-slate-800">Đang tìm phòng...</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">Đồng bộ máy chủ:</span>
+            <span id="waitingConnBadge" class="text-[11px] font-bold text-amber-600 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> Đang kết nối...
+            </span>
+          </div>
+        </div>
+        <div class="text-xs font-semibold text-slate-500 mb-2 flex items-center justify-between">
+          <span>Các bạn cùng phòng:</span>
+          <span class="text-[11px] text-slate-400">Thời gian thực</span>
+        </div>
+        <div id="waitingPeerRoster" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1">
+          <!-- Peers injected here -->
+        </div>
+      </div>
+
+      <!-- Instant Start Button for Candidate if teacher started exam -->
+      <button type="button" id="btnManualStartCandidateExam" onclick="window.Proctor && window.Proctor.forceStartCandidateExam && window.Proctor.forceStartCandidateExam()" class="mt-4 w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm rounded-2xl shadow-lg shadow-emerald-600/30 transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+        <span><i class="edi" data-edi="rocket"></i> BẮT ĐẦU VÀO LÀM BÀI THI NGAY</span>
+      </button>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+        <button type="button" onclick="window.Proctor.exitRoom()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 p-2 cursor-pointer">
+          ← Rời khỏi phòng thi
+        </button>
+        <span class="text-[11px] text-slate-400">Tự động đồng bộ hoá</span>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ================= SCREEN 2: EXAM ROOM / PHÒNG THI OMR ================= -->
+  <div id="examRoomScreen" class="hidden flex-1 flex flex-col">
+    
+    <!-- Top Header Navigation -->
+    <header class="ed-header bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+      <div class="max-w-7xl mx-auto px-2 sm:px-5 lg:px-8">
+        <div class="flex items-center justify-between h-12 sm:h-14 gap-1.5 sm:gap-2">
+          
+          <!-- Back button & Pin Badge -->
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <button id="backToLobbyBtn" class="p-1.5 sm:p-2 hover:bg-slate-100 rounded-xl text-slate-600 transition shrink-0" title="Quay lại Trang chủ">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <div id="pinStudentInfo" class="hidden 2xl:block min-w-0">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+
+          <!-- Timer & Actions -->
+          <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <!-- Timer -->
+            <div id="examTimerBox" class="flex items-center gap-1 sm:gap-2 bg-slate-50 border border-slate-200 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl shadow-xs transition-colors">
+              <i data-lucide="clock" class="w-3.5 sm:w-4 h-3.5 sm:h-4 text-blue-600 shrink-0"></i>
+              <span id="examTimer" class="font-mono font-bold text-xs sm:text-base text-slate-800">90:00</span>
+              <button id="pauseTimerBtn" class="text-slate-500 hover:text-slate-700 ml-0.5 p-0.5 hover:bg-slate-200 rounded transition" title="Tạm dừng / Tiếp tục">
+                <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Font Size -->
+            <div class="hidden md:flex items-center border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+              <button id="decFontSizeBtn" class="px-2 py-1.5 hover:bg-slate-200 text-xs font-bold text-slate-600">A-</button>
+              <span class="w-[1px] h-4 bg-slate-200"></span>
+              <button id="incFontSizeBtn" class="px-2 py-1.5 hover:bg-slate-200 text-xs font-bold text-slate-600">A+</button>
+            </div>
+
+            <!-- Sound Toggle -->
+            <button id="soundToggleBtn" class="hidden sm:flex p-2 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-200 text-slate-600 transition" title="Bật/Tắt âm thanh">
+              <i data-lucide="volume-2" class="w-4 h-4 text-emerald-600"></i>
+            </button>
+
+            <!-- Theme Toggle in Exam Room -->
+            <button id="examThemeToggleBtn" type="button" onclick="window.StudyHub && window.StudyHub.toggleTheme()" class="hidden sm:flex p-2 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-200 text-slate-600 transition cursor-pointer" title="Chuyển chế độ Sáng / Tối">
+              <i data-lucide="moon" class="w-4 h-4 text-slate-600"></i>
+            </button>
+
+            <!-- Fullscreen Mode Toggle -->
+            <button id="toggleFullscreenBtn" class="hidden sm:flex p-2 border border-slate-200 rounded-xl bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 transition" title="Toàn màn hình (F11)">
+              <i data-lucide="maximize" class="w-4 h-4 text-indigo-600"></i>
+            </button>
+
+            <!-- MathNote Scratchpad Toggle (Desktop Header; mobile uses clean row below) -->
+            <button id="noteHeaderBtn" data-member-gate="advancedTools" type="button" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 border border-rose-200 rounded-xl bg-rose-50/80 hover:bg-rose-100 text-xs font-extrabold text-rose-800 transition shadow-2xs cursor-pointer" title="Mở / Đóng Sổ Nháp Toán MathNote Studio (Alt + N)">
+              <i data-lucide="notebook-pen" class="w-4 h-4 text-rose-600"></i>
+              <span class="hidden md:inline">Nháp Toán</span>
+            </button>
+
+            <!-- Geometry / Graphing Sketchpad Toggle -->
+            <button id="geoHeaderBtn" data-member-gate="advancedTools" type="button" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 border border-sky-200 rounded-xl bg-sky-50/80 hover:bg-sky-100 text-xs font-extrabold text-sky-800 transition shadow-2xs cursor-pointer" title="Mở / Đóng Bảng Vẽ Hình 2D & 3D (Alt + G)">
+              <i data-lucide="compass" class="w-4 h-4 text-sky-600"></i>
+              <span class="hidden md:inline">Vẽ hình</span>
+            </button>
+
+            <!-- Casio fx-580VN X / fx-880BTG Calculator Toggle -->
+            <button id="casioHeaderBtn" data-member-gate="casioTool" type="button" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 border border-indigo-200 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 text-xs font-extrabold text-indigo-800 transition shadow-2xs cursor-pointer" title="Mở / Đóng Máy tính Casio fx-580VN X / fx-880BTG (Phím tắt: Alt + C)">
+              <i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i>
+              <span>Casio 580/880</span>
+            </button>
+
+            <!-- Return to Lobby -->
+            <button id="returnToLobbyBtn" class="hidden sm:flex items-center gap-1 px-2.5 sm:px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition" title="Quay lại trang chủ">
+              <i data-lucide="home" class="w-3.5 h-3.5 text-blue-600"></i>
+              <span class="hidden sm:inline">Trang chủ</span>
+            </button>
+
+            <!-- Draw Another Exam Code -->
+            <button id="drawNewExamBtn" class="hidden md:flex items-center gap-1 px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-200 text-xs font-medium text-slate-700 transition whitespace-nowrap" title="Bốc mã đề ngẫu nhiên mới">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Bốc đề khác</span>
+            </button>
+
+            <!-- Print Button -->
+            <button id="printExamBtn" class="hidden sm:flex items-center gap-1 px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-200 text-xs font-medium text-slate-700 transition" title="In đề thi">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            </button>
+
+            <!-- Submit Button -->
+            <button id="submitExamBtn" class="px-3 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-md shadow-emerald-200 hover:shadow-lg transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>NỘP BÀI</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Mobile Clean Docked Tools Strip (Replaces ugly floating buttons that covered questions) -->
+        <div class="sm:hidden py-1.5 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-[11px]">
+          <button type="button" data-member-gate="advancedTools" onclick="window.CasioExam && window.CasioExam.toggleNote()"
+                  class="py-1.5 px-2 rounded-xl border border-rose-200 bg-rose-50/80 text-rose-800 font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+            <span><i class="edi" data-edi="note"></i> Nháp</span>
+          </button>
+          <button type="button" data-member-gate="advancedTools" onclick="window.CasioExam && window.CasioExam.toggleGeo()"
+                  class="py-1.5 px-2 rounded-xl border border-sky-200 bg-sky-50/80 text-sky-800 font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+            <span><i class="edi" data-edi="geometry"></i> Vẽ hình</span>
+          </button>
+          <button type="button" data-member-gate="casioTool" onclick="window.CasioExam && window.CasioExam.toggle()"
+                  class="py-1.5 px-2 rounded-xl border border-indigo-200 bg-indigo-50/80 text-indigo-800 font-bold flex items-center justify-center gap-1 active:scale-95 transition">
+            <span><i class="edi" data-edi="calc"></i> Casio</span>
+          </button>
+        </div>
+
+        <!-- Progress Bar Under Header -->
+        <div class="py-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] sm:text-xs text-slate-600 gap-2">
+          <div class="sm:hidden font-semibold truncate min-w-0" id="mobileTicketBadge">
+            <!-- Mobile info -->
+          </div>
+          <div class="flex items-center gap-2 ml-auto shrink-0">
+            <span id="examProgressText" class="font-semibold whitespace-nowrap">0/22 câu (0%)</span>
+            <div class="w-24 sm:w-48 bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div id="examProgressBar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Two-Column Layout -->
+    <main class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-1.5 sm:py-3 pb-4 lg:pb-16 flex-1 w-full min-w-0">
+
+      <!-- Mobile Tab Switcher (Docked cleanly in flow — never clipped under sticky header) -->
+      <div id="mobileTabSwitcher" class="lg:hidden mb-2 p-1 bg-slate-200/90 backdrop-blur-xs rounded-2xl flex items-center gap-1.5 shadow-inner border border-slate-300/80 relative z-10">
+        <button id="mobileTabExamBtn" type="button" class="mobile-tab-btn is-active flex-1 py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+          <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+          <span>Đề Bài</span>
+        </button>
+        <button id="mobileTabOmrBtn" type="button" class="mobile-tab-btn flex-1 py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+          <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
+          <span>Phiếu OMR</span>
+          <span id="mobileOmrBadge" class="px-2 py-0.5 bg-blue-600 text-white text-[10px] rounded-full font-mono font-bold shadow-2xs">0/22</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-start">
+        
+        <!-- ================= LEFT COLUMN: EXAM PAPER (7 Cols) ================= -->
+        <section id="examColumn" class="sn-paper mobile-tab-active lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col min-w-0 max-w-full h-[calc(100dvh-185px)] sm:h-[calc(100vh-148px)] lg:h-[calc(100vh-204px)] min-h-[400px]">
+
+          <!-- Slim Single-Strip Question Navigator & Filter Bar -->
+          <div id="examQuestionNavBar" class="hidden ed-surface-soft px-2.5 sm:px-3.5 py-1.5 bg-slate-50/95 border-b border-slate-200 shrink-0"></div>
+
+          <!-- Content: Paper Header + Locked/Questions + Footer inside unified scroll container for spacious reading -->
+          <div id="examPaperContainer" class="p-3 sm:p-5 overflow-y-auto flex-1 paper-texture leading-relaxed text-slate-800 space-y-4">
+
+            <!-- Exam Paper Banner (scrolls naturally with paper so questions get 3x more screen space) -->
+            <div class="pb-3 border-b border-dashed border-slate-300 text-center">
+              <div class="text-[11px] sm:text-xs uppercase font-extrabold text-blue-900 tracking-wider">
+                SỞ GIÁO DỤC VÀ ĐÀO TẠO • TRƯỜNG THPT CHUYÊN &amp; CLC
+              </div>
+              <h2 id="examTitle" class="text-sm sm:text-base font-bold text-slate-900 mt-1 uppercase tracking-tight break-words">
+                ĐỀ ÔN TẬP HỌC KÌ I – TOÁN 10
+              </h2>
+              <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs text-slate-600 mt-1 font-medium">
+                <span id="examTimeBadge">Thời gian làm bài: <b>90 phút</b></span>
+                <span>•</span>
+                <span id="examCodeBadge" class="bg-blue-600 text-white px-2 py-0.5 rounded font-mono font-bold">
+                  Mã đề: [Chưa mở]
+                </span>
+              </div>
+            </div>
+            
+            <!-- LOCKED STATE NOTICE (WHEN CODE IS NOT YET BUBBLED) -->
+            <div id="examSealedNotice" class="flex flex-col items-center justify-center text-center py-6 px-4 sm:p-8 space-y-4">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-blue-50 border-4 border-blue-200 flex items-center justify-center text-blue-600 animate-bounce">
+                <i data-lucide="lock" class="w-8 h-8 sm:w-10 sm:h-10"></i>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 uppercase tracking-wide">
+                ĐỀ THI ĐANG ĐƯỢC NIÊM PHONG
+              </h3>
+              <div id="sealStatusMessage" class="max-w-md text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <!-- Injected by JS -->
+              </div>
+              <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
+                <button id="goToOmrForCodeBtn" type="button" class="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-blue-500/25">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span><i class="edi" data-edi="omr"></i> Mở Phiếu OMR để tô mã đề</span>
+                </button>
+                <button id="autoFillCodeBtn" class="px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5 text-amber-600"></i>
+                  <span>Tô nhanh mã đề &amp; SBD (Hỗ trợ)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- UNLOCKED EXAM QUESTIONS -->
+            <div id="examQuestions" class="hidden">
+              <!-- Dynamic Questions will be injected here -->
+            </div>
+
+            <!-- Exam Paper Footer (scrolls naturally at end of exam) -->
+            <div class="pt-3 mt-4 border-t border-dashed border-slate-200 text-center text-xs text-slate-500 italic">
+              --- HẾT --- Thí sinh không được sử dụng tài liệu. Cán bộ coi thi không giải thích gì thêm.
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ================= RIGHT COLUMN: OMR ANSWER SHEET (5 Cols) ================= -->
+        <section id="omrColumn" class="sn-paper mobile-tab-hidden lg:col-span-5 omr-sheet-bg rounded-2xl shadow-md border-2 border-slate-300 overflow-hidden flex flex-col h-[calc(100dvh-185px)] sm:h-[calc(100vh-148px)] lg:h-[calc(100vh-204px)] min-h-[400px]">
+          
+          <!-- OMR Sheet Header -->
+          <div class="p-4 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shrink-0">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+                <h3 class="font-extrabold text-sm sm:text-base tracking-wider uppercase">
+                  PHIẾU TRẢ LỜI TRẮC NGHIỆM
+                </h3>
+              </div>
+              <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-mono font-semibold">
+                CHUẨN OMR
+              </span>
+            </div>
+            <p class="text-[11px] text-blue-200 mt-0.5">
+              Tô đen các ô tròn bằng bút chì. Bấm lại để xóa vết tô.
+            </p>
+          </div>
+
+          <!-- Scrollable OMR Sheet Body -->
+          <div id="omrScrollContainer" class="p-4 overflow-y-auto flex-1 space-y-4">
+
+            <!-- Mobile Guide Banner when code is locked -->
+            <div id="omrMobileLockBanner" class="p-3 bg-amber-50 border-2 border-amber-300 rounded-xl text-xs text-amber-950 flex items-start gap-2.5 shadow-xs">
+              <div class="w-6 h-6 rounded-full bg-amber-200 text-amber-800 flex items-center justify-center shrink-0 font-bold">!</div>
+              <div class="flex-1">
+                <div class="font-extrabold text-amber-900 uppercase">HÃY TÔ MÃ ĐỀ ĐỂ MỞ ĐỀ THI</div>
+                <div class="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
+                  Mã đề được phát của bạn là: <span id="omrTargetCodeTip" class="font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-amber-300 text-xs">1001</span>. Hãy tô đúng 4 chữ số ở khung <b>MÃ ĐỀ THI</b> bên dưới để mở niêm phong!
+                </div>
+                <button type="button" onclick="document.getElementById('autoFillCodeBtn') && document.getElementById('autoFillCodeBtn').click()"
+                        class="mt-2 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] shadow-2xs cursor-pointer transition inline-flex items-center gap-1">
+                  <span><i class="edi" data-edi="bolt"></i> Tô nhanh mã đề &amp; mở đề ngay</span>
+                </button>
+              </div>
+            </div>
+            
+            <!-- STUDENT INFO CARD -->
+            <div class="border border-slate-300 rounded-xl p-3 bg-white shadow-xs">
+              <div class="text-xs font-bold text-slate-700 uppercase mb-2 pb-1 border-b flex items-center justify-between">
+                <span class="flex items-center gap-1.5">
+                  <i data-lucide="user" class="w-3.5 h-3.5 text-blue-600"></i>
+                  <span>THÔNG TIN THÍ SINH</span>
+                </span>
+                <span class="text-[10px] text-slate-400 font-normal">Tô đúng Mã Đề để mở bài</span>
+              </div>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Họ và tên thí sinh:</label>
+                  <input type="text" id="omrStudentName" readonly
+                         class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 bg-slate-100 cursor-not-allowed" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Lớp:</label>
+                  <input type="text" id="omrStudentClass" readonly
+                         class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 bg-slate-100 cursor-not-allowed" />
+                </div>
+              </div>
+
+              <!-- DUAL BUBBLE MATRICES: SBD & MÃ ĐỀ (4 CHỮ SỐ TÔ TRÒN) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- SBD 6 CỘT -->
+                <div id="omrSbdMatrix">
+                  <!-- Injected by JS -->
+                </div>
+
+                <!-- MÃ ĐỀ 4 CỘT TÔ TRÒN -->
+                <div id="omrCodeMatrix">
+                  <!-- Injected by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- OMR PART I: 12 Câu chọn 1 trong 4 hoặc 40 Câu Đề 1013 -->
+            <div id="omrPart1Container" class="border border-slate-300 rounded-xl p-3 bg-white shadow-xs">
+              <div class="flex items-center justify-between pb-1.5 mb-2 border-b">
+                <span id="omrPart1Title" class="text-xs font-extrabold text-blue-900 uppercase">
+                  PHẦN I • CHỌN ĐÁP ÁN (12 CÂU)
+                </span>
+                <span id="omrPart1Score" class="text-[11px] font-semibold text-slate-500">3.0 điểm</span>
+              </div>
+              <div id="omrPart1Grid" class="space-y-0.5">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- OMR PART II: 4 Câu Đúng/Sai -->
+            <div id="omrPart2Container" class="border border-slate-300 rounded-xl p-3 bg-white shadow-xs">
+              <div class="flex items-center justify-between pb-1.5 mb-2 border-b">
+                <span class="text-xs font-extrabold text-indigo-900 uppercase">
+                  PHẦN II • ĐÚNG / SAI (4 CÂU)
+                </span>
+                <span class="text-[11px] font-semibold text-slate-500">4.0 điểm</span>
+              </div>
+              <div id="omrPart2Grid">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- OMR PART III: 6 Câu Trả lời ngắn -->
+            <div id="omrPart3Container" class="border border-slate-300 rounded-xl p-3 bg-white shadow-xs">
+              <div class="flex items-center justify-between pb-1.5 mb-2 border-b">
+                <span id="omrPart3Title" class="text-xs font-extrabold text-emerald-900 uppercase">
+                  PHẦN III • TRẢ LỜI NGẮN (6 CÂU)
+                </span>
+                <span id="omrPart3Score" class="text-[11px] font-semibold text-slate-500">3.0 điểm</span>
+              </div>
+              <div id="omrPart3Grid">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- OMR Sheet Footer Actions -->
+          <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+            <button id="resetExamBtn" class="px-3 py-1.5 border border-slate-300 hover:bg-slate-200 text-xs font-semibold text-slate-700 rounded-lg transition flex items-center gap-1">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Làm lại</span>
+            </button>
+            <button onclick="document.getElementById('submitExamBtn').click()" class="flex-1 py-2 bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow transition flex items-center justify-center gap-1.5">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Chấm điểm ngay</span>
+            </button>
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Mobile Floating Action Button (Hidden: mobile uses docked tab switcher & header strip cleanly without covering text) -->
+    <div id="mobileFabContainer" class="hidden lg:hidden fixed bottom-5 left-4 z-40">
+      <button id="mobileFabToggleBtn" type="button" class="fab-attention px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs rounded-full shadow-xl flex items-center gap-2 border-2 border-white transition-all transform active:scale-95">
+        <i data-lucide="edit-3" class="w-4 h-4"></i>
+        <span id="mobileFabLabel">Mở Phiếu OMR</span>
+        <span id="mobileFabBadge" class="bg-white text-blue-700 text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold shadow-2xs">0/22</span>
+      </button>
+    </div>
+
+    <!-- Floating Quick Launch Dock for Casio 580X, Geometry & MathNote (Desktop lg+ only, placed cleanly in bottom clearance) -->
+    <div id="examToolsFloatingDock" class="hidden lg:flex fixed bottom-2.5 right-4 z-40 items-center gap-2">
+      <button id="noteFloatingBtn" type="button" class="hidden sm:inline-flex px-3.5 py-2.5 bg-gradient-to-r from-rose-700 to-pink-700 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-xs rounded-full shadow-2xl border border-rose-300/40 items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer" title="Mở Sổ Nháp Toán MathNote Studio (Alt + N)">
+        <i data-lucide="notebook-pen" class="w-4 h-4 text-amber-200"></i>
+        <span>Nháp Toán</span>
+      </button>
+      <button id="geoFloatingBtn" type="button" class="hidden sm:inline-flex px-3.5 py-2.5 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-extrabold text-xs rounded-full shadow-2xl border border-sky-300/40 items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer" title="Mở Bảng Vẽ Hình 2D / 3D (Alt + G)">
+        <i data-lucide="compass" class="w-4 h-4 text-amber-200"></i>
+        <span>Vẽ hình</span>
+      </button>
+      <button id="casioFloatingBtn" type="button" class="px-3.5 py-2.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 hover:from-indigo-900 hover:to-slate-800 text-white font-extrabold text-xs rounded-full shadow-2xl border border-indigo-400/40 flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer" title="Mở Máy tính Casio fx-580VN X / fx-880BTG (Alt + C)">
+        <i data-lucide="calculator" class="w-4 h-4 text-amber-300"></i>
+        <span>Casio</span>
+        <span class="px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-mono text-[10px] font-black">580|880</span>
+      </button>
+    </div>
+
+  </div>
+
+  
+  <!-- ================= SCREEN 3: PROCTOR DASHBOARD / BẢNG GIÁM THỊ ================= -->
+  <div id="proctorDashboardScreen" class="hidden flex-1 flex flex-col bg-slate-900 text-slate-100 min-h-screen">
+    
+    <!-- Top Proctor Bar -->
+    <header class="bg-slate-950/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30 shadow-lg px-4 sm:px-6 py-3">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        
+        <!-- Left: Branding & Room Code -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-purple-500/20">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm sm:text-base tracking-wide text-white">BẢNG GIÁM THỊ COI THI</span>
+              <span id="proctorSubjectDisplay"></span>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5 text-xs text-slate-400">
+              <span>Cán bộ coi thi: <b id="proctorHostNameDisplay" class="text-slate-200">Giám thị</b></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Room Code Badge with Copy Buttons -->
+        <div class="flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3.5 py-1.5 rounded-2xl shadow-inner">
+          <span class="text-xs text-slate-400 uppercase font-semibold">Mã phòng:</span>
+          <span id="proctorRoomCodeDisplay" class="font-mono text-xl font-extrabold text-amber-400 tracking-widest">----</span>
+          <button type="button" onclick="window.Proctor.copyRoomCode()" class="p-1.5 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg transition cursor-pointer" title="Sao chép Mã phòng">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </button>
+          <button type="button" onclick="window.Proctor.copyInviteLink()" class="px-2.5 py-1 bg-purple-600/80 hover:bg-purple-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer" title="Sao chép Link mời bạn bè">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Mời bạn bè</span>
+          </button>
+        </div>
+
+        <!-- Right: Timer & Exit -->
+        <div class="flex items-center gap-3">
+          <!-- Synchronized Clock -->
+          <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3.5 py-1.5 rounded-2xl">
+            <i data-lucide="clock" class="w-4 h-4 text-emerald-400"></i>
+            <span id="proctorSyncTimerDisplay" class="font-mono font-extrabold text-base text-emerald-400">--:--</span>
+          </div>
+
+          <!-- Exit -->
+          <button type="button" onclick="window.Proctor.exitRoom()" class="p-2 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 rounded-xl transition cursor-pointer" title="Đóng phòng thi">
+            <i data-lucide="power" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Proctor Action Control Strip -->
+    <div class="bg-slate-800/50 border-b border-slate-700/80 px-3 sm:px-6 py-2 overflow-x-auto no-scrollbar">
+      <div class="max-w-7xl mx-auto flex items-center justify-start sm:justify-between gap-2 min-w-max sm:min-w-0">
+        
+        <!-- Primary Action: Start Exam -->
+        <div class="flex items-center gap-2">
+          <button type="button" id="proctorStartExamBtn" onclick="window.Proctor.startExam()" 
+                  class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/30 flex items-center gap-2 transition cursor-pointer">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span>🔔 PHÁT HIỆU LỆNH BẮT ĐẦU THI</span>
+          </button>
+
+          <button type="button" onclick="window.Proctor.broadcastAnnouncement()" 
+                  class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="megaphone" class="w-3.5 h-3.5 text-purple-400"></i>
+            <span>Phát loa thông báo</span>
+          </button>
+
+          <button type="button" onclick="window.Proctor.toggleRoomLock()" 
+                  class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer" title="Khóa hoặc Mở khóa phòng thi">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Khóa/Mở phòng</span>
+          </button>
+        </div>
+
+        <!-- Timing & Force Controls -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.Proctor.addExtraTime(5)" 
+                  class="px-2.5 py-1.5 bg-slate-700/80 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-lg flex items-center gap-1 transition cursor-pointer" title="Cộng thêm 5 phút cho cả phòng">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>+5 Phút</span>
+          </button>
+          
+          <button type="button" onclick="window.Proctor.forceSubmitAll()" 
+                  class="px-3 py-1.5 bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold rounded-lg flex items-center gap-1 transition cursor-pointer" title="Thu bài của toàn bộ thí sinh">
+            <i data-lucide="stop-circle" class="w-3.5 h-3.5"></i>
+            <span>Thu bài toàn phòng</span>
+          </button>
+
+          <button type="button" onclick="window.Proctor.exportResultsCsv()" 
+                  class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg flex items-center gap-1 transition shadow-sm cursor-pointer" title="Tải file Excel bảng điểm">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Xuất Bảng Điểm (CSV)</span>
+          </button>
+
+          <button type="button" onclick="window.Proctor.toggleChatBox()" 
+                  class="px-3 py-1.5 bg-indigo-600/80 hover:bg-indigo-600 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Mở phòng chat trực tuyến giữa thí sinh & giám thị">
+            <i data-lucide="message-square" class="w-3.5 h-3.5 text-indigo-300"></i>
+            <span>Chat (<span id="proctorBarChatUnread" class="font-mono text-amber-300">0</span>)</span>
+          </button>
+          
+          <button type="button" onclick="window.Proctor.showGuideModal()" 
+                  class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition shadow-sm cursor-pointer" title="Xem hướng dẫn coi thi và theo dõi tiến trình thí sinh">
+            <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+            <span>❓ Hướng dẫn coi thi</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full space-y-6">
+
+      <!-- Stat Cards Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-2xl flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold">
+            <i data-lucide="users" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase font-semibold">Tổng Thí Sinh</div>
+            <div id="statTotalCandidates" class="font-mono text-2xl font-extrabold text-white">0</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-2xl flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">
+            <i data-lucide="edit-3" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase font-semibold">Đang Làm Bài</div>
+            <div id="statTakingCandidates" class="font-mono text-2xl font-extrabold text-white">0</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-2xl flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+            <i data-lucide="check-circle" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase font-semibold">Đã Nộp Bài</div>
+            <div id="statSubmittedCandidates" class="font-mono text-2xl font-extrabold text-emerald-400">0</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700 p-4 rounded-2xl flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold">
+            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase font-semibold">Cảnh Báo Chuyển Tab</div>
+            <div id="statTotalViolations" class="font-mono text-2xl font-extrabold text-rose-400">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Roster & Live Logs Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left: Live Candidates Roster (8 cols) -->
+        <div class="lg:col-span-8 bg-slate-800/80 border border-slate-700 rounded-3xl overflow-hidden shadow-xl">
+          <div class="p-4 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-white flex items-center gap-2">
+              <i data-lucide="monitor" class="w-4 h-4 text-purple-400"></i>
+              <span>DANH SÁCH & TIẾN ĐỘ THÍ SINH THỜI GIAN THỰC</span>
+            </h3>
+            <span class="text-xs text-slate-400">Tự động cập nhật trực tiếp</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900/60 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-700">
+                  <th class="p-3 text-center w-12">STT</th>
+                  <th class="p-3">Thí sinh</th>
+                  <th class="p-3 text-center">Mã đề</th>
+                  <th class="p-3">Tiến độ bài làm</th>
+                  <th class="p-3 text-center">Rời tab</th>
+                  <th class="p-3 text-center">Điểm số</th>
+                  <th class="p-3 text-center">Trạng thái</th>
+                  <th class="p-3 text-center w-36">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="proctorCandidateTableBody">
+                <!-- Injected by Proctor UI -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Realtime Leaderboard & Logs (4 cols) -->
+        <div class="lg:col-span-4 space-y-6">
+          
+          <!-- Live Leaderboard -->
+          <div class="bg-slate-800/80 border border-slate-700 rounded-3xl p-4 shadow-xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700 mb-3">
+              <h4 class="font-bold text-xs uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                <i data-lucide="trophy" class="w-4 h-4"></i>
+                <span>BẢNG XẾP HẠNG PHÒNG THI</span>
+              </h4>
+              <span class="text-[10px] text-slate-400">Nộp bài là có điểm</span>
+            </div>
+            <div id="proctorLeaderboardList" class="space-y-2">
+              <!-- Injected by Proctor UI -->
+            </div>
+          </div>
+
+          <!-- Realtime Activity Log -->
+          <div class="bg-slate-800/80 border border-slate-700 rounded-3xl p-4 shadow-xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700 mb-2">
+              <h4 class="font-bold text-xs uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+                <span>NHẬT KÝ PHÒNG THI TRỰC TIẾP</span>
+              </h4>
+            </div>
+            <div id="proctorActivityLogs" class="max-h-64 overflow-y-auto space-y-1 pr-1 font-mono text-xs">
+              <!-- Injected by Proctor UI -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+
+  <!-- ================= RESULT MODAL ================= -->
+  <div id="resultModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[9999] hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200/90 transform transition-all text-center animate-in fade-in zoom-in duration-200 relative max-h-[92vh] h-[92vh] sm:h-[88vh] flex flex-col overflow-hidden">
+      
+      <!-- Top Close Button (X) -->
+      <button id="closeResultModalTopX" type="button" onclick="window.OMR_APP && window.OMR_APP.viewSolutions()" class="absolute top-3.5 right-3.5 p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition cursor-pointer z-30" title="Đóng và xem lời giải">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- FIXED HERO SCORE HEADER (ALWAYS VISIBLE AT TOP) -->
+      <div id="resHeroHeader" class="shrink-0 pb-3 border-b border-slate-100 text-center">
+        <!-- Title & Exam Info -->
+        <div class="flex items-center justify-center gap-2 mb-2">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 flex items-center justify-center text-amber-950 shadow-md border border-amber-300">
+            <i data-lucide="trophy" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight uppercase">KẾT QUẢ BÀI THI</h3>
+          <span id="resSubjectCodeBadge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Mã đề: ----</span>
+        </div>
+
+        <!-- Violation Banner (if confiscated) -->
+        <div id="resForcedBanner" class="hidden mb-2.5 p-3 bg-rose-50 border-2 border-rose-500 rounded-2xl text-left shadow-md shadow-rose-200">
+          <div class="flex items-center gap-2 text-rose-700 font-black text-xs uppercase">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i>
+            <span>BÀI THI BỊ TỊCH THU DO VI PHẠM KỶ LUẬT!</span>
+          </div>
+          <p id="resForcedBannerText" class="text-xs text-rose-950 mt-1 leading-relaxed">
+            Thí sinh đã rời khỏi phòng thi hoặc hết thời gian cảnh cáo. Bài thi bị tịch thu với điểm số: <b>0.00đ</b>.
+          </p>
+        </div>
+
+        <!-- Score & Rank Card: Big Bold Score + Circular Ring + Rank Badge -->
+        <div id="resHeroScoreCard" class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg border border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <!-- Big Score Gauge -->
+          <div class="flex items-center gap-3.5">
+            <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="#334155" stroke-width="8" />
+                <circle id="resScoreCircle" cx="50" cy="50" r="42" fill="none" stroke="url(#scoreGradResult)" stroke-width="8" stroke-dasharray="264" stroke-dashoffset="264" stroke-linecap="round" class="score-circle-progress" />
+                <defs>
+                  <linearGradient id="scoreGradResult" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#a855f7" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="resScore" class="text-xl sm:text-2xl font-black font-mono tracking-tight text-white">0.00</span>
+              </div>
+            </div>
+            <div class="text-left">
+              <div class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">ĐIỂM TỔNG KẾT</div>
+              <div class="text-xs font-semibold text-amber-300">Thang điểm 10.0</div>
+            </div>
+          </div>
+
+          <!-- Rank Info Badge -->
+          <div class="flex flex-col items-center sm:items-end gap-1">
+            <div id="resRankBadgeWrapper" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/20">
+              <span id="resRankIcon" class="text-lg">🌟</span>
+              <span id="resRankName" class="text-xs sm:text-sm font-black tracking-wider uppercase text-amber-300">XUẤT SẮC</span>
+            </div>
+            <div id="resRankTitle" class="text-[11px] text-slate-300 tracking-wide text-center sm:text-right">
+              Thành tích xuất sắc • Nắm vững toàn diện kiến thức
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Component Score Pills -->
+        <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold">
+          <span id="resP1Pill" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-mono">
+            P.I: <b id="resP1">0.00 / 3.0đ</b>
+          </span>
+          <span id="resP2Pill" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono">
+            P.II: <b id="resP2">0.00 / 4.0đ</b>
+          </span>
+          <span id="resP3Pill" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">
+            P.III: <b id="resP3">0.00 / 3.0đ</b>
+          </span>
+        </div>
+
+        <!-- Tab Navigation Bar -->
+        <div class="mt-3 flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-extrabold">
+          <button id="resTabBtnOverview" type="button" onclick="window.OMR_APP && window.OMR_APP.switchResultTab('overview')" class="flex-1 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer bg-white text-indigo-900 shadow-xs border border-slate-200/60 font-black">
+            <span><i class="edi" data-edi="target"></i></span>
+            <span>Tổng Quan &amp; Ôn Tập</span>
+          </button>
+          <button id="resTabBtnDetails" data-member-gate="viewSolutionsAndExport" type="button" onclick="window.OMR_APP && window.OMR_APP.switchResultTab('details')" class="flex-1 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer text-slate-600 hover:text-slate-900 font-semibold">
+            <span><i class="edi" data-edi="chart"></i></span>
+            <span>Bảng Đáp Án &amp; Phân Tích</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SCROLLABLE BODY CONTENT (FOR THE ACTIVE TAB) -->
+      <div id="resultModalScrollBody" class="overflow-y-auto flex-1 min-h-0 pr-1 -mr-1 pt-2 pb-4">
+        <!-- TAB 1: ACADEMIC OVERVIEW & REVIEW -->
+        <div id="resTabContentOverview" class="space-y-3">
+          <div id="resOverviewBox" class="space-y-3 text-left"></div>
+        </div>
+
+        <!-- TAB 2: DETAILED ANSWER KEYS & MASTERY -->
+        <div id="resTabContentDetails" class="hidden space-y-3 text-left">
+          <!-- Detailed Score Breakdown Table -->
+          <div class="bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200 text-xs space-y-2">
+            <div id="resP1Row" class="flex justify-between items-center py-1 border-b border-slate-200/80">
+              <span id="resP1Label" class="font-semibold text-slate-700">Phần I (Trắc nghiệm 4 lựa chọn):</span>
+              <span id="resP1Detail" class="font-bold text-blue-700 font-mono">0.00 / 3.0 điểm</span>
+            </div>
+            <div id="resP2Row" class="flex justify-between items-center py-1 border-b border-slate-200/80">
+              <span id="resP2Label" class="font-semibold text-slate-700">Phần II (Trắc nghiệm Đúng/Sai):</span>
+              <span id="resP2Detail" class="font-bold text-indigo-700 font-mono">0.00 / 4.0 điểm</span>
+            </div>
+            <div id="resP3Row" class="flex justify-between items-center py-1">
+              <span id="resP3Label" class="font-semibold text-slate-700">Phần III (Trả lời ngắn):</span>
+              <span id="resP3Detail" class="font-bold text-emerald-700 font-mono">0.00 / 3.0 điểm</span>
+            </div>
+          </div>
+
+          <!-- Quick Answers Box -->
+          <div id="resQuickAnswersBox"></div>
+
+          <!-- Physics Learn & Leitner Sync Box -->
+          <div id="resPhysicsLearnSyncBox"></div>
+        </div>
+      </div>
+
+      <!-- Action Buttons (Fixed Footer - NEVER OVERLAPPING CONTENT) -->
+      <div class="shrink-0 pt-3 pb-2 border-t border-slate-200/90 bg-white flex items-center gap-2.5 z-30 shadow-xs">
+        <button id="closeResultModalBtn" data-member-gate="viewSolutionsAndExport" onclick="window.OMR_APP && window.OMR_APP.viewSolutions()" class="flex-1 py-2.5 sm:py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs uppercase rounded-xl transition shadow-lg shadow-blue-500/25 cursor-pointer flex items-center justify-center gap-1.5">
+          <i data-lucide="eye" class="w-4 h-4"></i>
+          <span>Xem Lời Giải & Chi Tiết</span>
+        </button>
+        <button onclick="document.getElementById('drawNewExamBtn').click(); document.getElementById('closeResultModalBtn').click();" class="px-3.5 py-2.5 sm:py-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs rounded-xl transition cursor-pointer flex items-center gap-1">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Bốc Đề Khác</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= HISTORY MODAL ================= -->
+  <div id="historyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="ed-card bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between pb-3 border-b mb-4">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="history" class="w-5 h-5 text-blue-600"></i>
+          <span>LỊCH SỬ LÀM BÀI VÀ THÀNH TÍCH</span>
+        </h3>
+        <button id="closeHistoryModalBtn" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="historyListContainer" class="overflow-y-auto flex-1">
+        <!-- History items loaded via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Load Exam Data & App Script -->
+  <script src="data/exams.js?v=hk4-id2"></script>
+  <script src="data/physics_exams.js?v=hk4-id2"></script>
+  <script src="data/physics_tags.js?v=5"></script>
+  <script src="data/physics_hints.js?v=4"></script>
+  <script src="data/english_exams.js?v=3-id2"></script>
+  <script src="data/literature_exams.js?v=2-id1"></script>
+  <script src="js/literature-grader.js?v=2"></script>
+  <script src="learn/js/storage.js?v=3"></script>
+  <script src="js/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/cloud-config.js?v=4"></script>
+  <script src="js/cloud-auth.js?v=11"></script>
+  <script src="js/admin-studio.js?v=5"></script>
+  <script src="js/teacher-studio.js?v=4"></script>
+  <script src="js/study-hub.js?v=5"></script>
+  <script src="js/learning-plus.js?v=1"></script>
+  <script src="js/casio-exam.js?v=12"></script>
+  <script src="js/solution-permissions.js?v=2"></script>
+  <script src="js/app.js?v=21"></script>
+  <script src="js/proctor.js?v=6"></script>
+  <script src="maytinh580/js/mn/mn-quest-gen.js?v=3"></script>
+  <script src="maytinh580/js/mn/mn-quest.js?v=7"></script>
+  <script src="js/fx.js?v=3"></script>
+  <script src="js/studio-night.js?v=4"></script>
+  <!-- v12: lớp chuyển động (chỉ trình bày, thư viện lỗi thì trang vẫn chạy) -->
+  <script src="js/subject-registry.js?v=1"></script>
+  <script src="js/motion/worlds.js?v=1"></script>
+  <script src="js/motion/motion-core.js?v=3"></script>
+  <script src="js/motion/knowledge-scene.js?v=4"></script>
+  <script src="js/motion/hero-scene.js?v=10"></script>
+  <script src="js/motion/motion-ui.js?v=2"></script>
+  <script src="js/motion/motion-nav.js?v=1"></script>
+  <script src="js/motion/omr-reveal.js?v=1"></script>
+  <script src="js/chill-music.js?v=1"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+
+  <!-- UI Mode Switcher, Popover, Accordion & Proctor Form Handlers -->
+  <script>
+    function toggleStudioToolsMenu(forceState) {
+      const dd = document.getElementById('studioToolsDropdown');
+      if (!dd) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : dd.classList.contains('hidden');
+      dd.classList.toggle('hidden', !shouldShow);
+      if (shouldShow && window.lucide) window.lucide.createIcons({ root: dd });
+    }
+
+    function toggleLobbyAccordion(id) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      box.classList.toggle('is-open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('studioToolsPopoverWrap');
+      const dd = document.getElementById('studioToolsDropdown');
+      if (wrap && dd && !dd.classList.contains('hidden') && !wrap.contains(e.target)) {
+        dd.classList.add('hidden');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const dd = document.getElementById('studioToolsDropdown');
+        if (dd && !dd.classList.contains('hidden')) dd.classList.add('hidden');
+      }
+    });
+
+    function switchLobbyMode(mode) {
+      document.querySelectorAll('.mode-tab-btn:not([href])').forEach(btn => {
+        btn.classList.remove('is-active', 'bg-white', 'text-slate-900', 'text-slate-800', 'shadow-sm', 'font-extrabold');
+        btn.classList.add('text-slate-600', 'font-bold');
+      });
+      document.querySelectorAll('.mode-container').forEach(c => {
+        c.classList.add('hidden');
+        c.classList.remove('ed-mode-enter');
+      });
+
+      let targetPanel = null;
+      if (mode === 'proctor') {
+        const btn = document.getElementById('modeTabProctor');
+        if (btn) {
+          btn.classList.add('is-active', 'bg-white', 'text-slate-900', 'shadow-sm', 'font-extrabold');
+          btn.classList.remove('text-slate-600', 'font-bold');
+        }
+        targetPanel = document.getElementById('proctorModeContainer');
+        if (window.TeacherStudio && typeof window.TeacherStudio.syncProctorTeacherLockUI === 'function') {
+          window.TeacherStudio.syncProctorTeacherLockUI();
+        }
+      } else if (mode === 'join') {
+        const btn = document.getElementById('modeTabJoin');
+        if (btn) {
+          btn.classList.add('is-active', 'bg-white', 'text-slate-900', 'shadow-sm', 'font-extrabold');
+          btn.classList.remove('text-slate-600', 'font-bold');
+        }
+        targetPanel = document.getElementById('joinModeContainer');
+      } else {
+        const btn = document.getElementById('modeTabSolo');
+        if (btn) {
+          btn.classList.add('is-active', 'bg-white', 'text-slate-900', 'shadow-sm', 'font-extrabold');
+          btn.classList.remove('text-slate-600', 'font-bold');
+        }
+        targetPanel = document.getElementById('soloModeContainer');
+      }
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => targetPanel.classList.add('ed-mode-enter'));
+        } else {
+          targetPanel.classList.add('ed-mode-enter');
+        }
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function toggleProctorCustomCode(val) {
+      const box = document.getElementById('proctorCustomCodeBox');
+      if (box) {
+        if (val === 'custom') {
+          box.classList.remove('hidden');
+          const codeInp = document.getElementById('proctorCustomCodeInput');
+          if (codeInp) codeInp.focus();
+        } else {
+          box.classList.add('hidden');
+        }
+      }
+    }
+
+    // Xác thực PIN đề kín ở MÁY CHỦ. Lỗi cấu hình/mạng → đóng (không cho mở đề).
+    let __pinChecking = false;
+    async function verifyPrivateExamPinOnServer(examCode, pin) {
+      const CA = window.CloudAuth;
+      const client = CA && typeof CA.getClient === 'function' ? CA.getClient() : null;
+      if (!client || !(CA.isLoggedIn && CA.isLoggedIn())) {
+        return { ok: false, reason: 'Cần đăng nhập tài khoản Giáo viên để mở đề kín.' };
+      }
+      try {
+        const { data, error } = await client.rpc('verify_private_exam_pin', { p_exam_code: String(examCode), p_pin: String(pin) });
+        if (error) {
+          if (String(error.code) === 'PGRST202') return { ok: false, reason: 'Máy chủ chưa cấu hình xác thực đề kín. Vui lòng liên hệ Quản trị viên.' };
+          return { ok: false, reason: 'Không xác thực được với máy chủ: ' + (error.message || 'lỗi kết nối') };
+        }
+        return data === true
+          ? { ok: true }
+          : { ok: false, reason: 'MẬT KHẨU GIÁM THỊ KHÔNG CHÍNH XÁC!\nBạn không có quyền mở đề thi kín này.' };
+      } catch (e) {
+        return { ok: false, reason: 'Không kết nối được máy chủ để xác thực đề kín.' };
+      }
+    }
+
+    async function handleCreateProctorRoom() {
+      if (window.CloudAuth && typeof window.CloudAuth.checkGate === 'function' && !window.CloudAuth.checkGate('proctorCreate', 'Tạo Phòng thi Giám thị (Chỉ dành cho Giáo viên)')) {
+        return;
+      }
+      const nameInput = document.getElementById('proctorHostNameInput');
+      const hostName = nameInput ? nameInput.value.trim() : "";
+      if (!hostName) {
+        alert("Vui lòng nhập Họ tên Cán bộ coi thi (Giám thị)!");
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      let subject = document.getElementById('proctorSubjectSelect')?.value || 'physics';
+      let durationMinutes = document.getElementById('proctorDurationSelect')?.value || '45';
+      let codeMode = document.getElementById('proctorCodeModeSelect')?.value || 'random';
+      let specificCode = '';
+
+      if (codeMode === 'custom') {
+        const customCode = (document.getElementById('proctorCustomCodeInput')?.value || '').trim();
+        if (!customCode) {
+          alert("Vui lòng nhập mã đề thi bạn muốn phát cho phòng thi!");
+          const codeInp = document.getElementById('proctorCustomCodeInput');
+          if (codeInp) codeInp.focus();
+          return;
+        }
+
+        // Check if this is the private protected exam 2999
+        if (customCode === '2999') {
+          const adminBypass = Boolean(window.SiteAdmin && typeof window.SiteAdmin.shouldAdminBypassPins === 'function' && window.SiteAdmin.shouldAdminBypassPins());
+          if (!adminBypass) {
+            if (__pinChecking) return;
+            const teacherPin = prompt("🔒 XÁC THỰC GIÁM THỊ:\nMã đề 2999 là Đề thi kín của Hội đồng. Vui lòng nhập Mật khẩu Giám thị để kích hoạt:");
+            if (teacherPin === null) return; // User cancelled
+
+            // Xác thực ở MÁY CHỦ (RPC verify_private_exam_pin) — mã trình duyệt không còn chứa bí mật.
+            __pinChecking = true;
+            let pinRes;
+            try { pinRes = await verifyPrivateExamPinOnServer('2999', teacherPin.trim()); } finally { __pinChecking = false; }
+            if (!pinRes.ok) {
+              alert("❌ " + pinRes.reason);
+              return;
+            }
+          }
+
+          subject = 'physics';
+          codeMode = 'same';
+          specificCode = '2999';
+          durationMinutes = '45';
+        } else {
+          // Public custom code
+          specificCode = customCode;
+          codeMode = 'same';
+        }
+      }
+
+      const classSel = document.getElementById('proctorClassSelect');
+      const selectedClassId = classSel ? String(classSel.value || '') : '';
+      const selectedClassName = (classSel && classSel.selectedIndex > 0 && classSel.options[classSel.selectedIndex])
+        ? classSel.options[classSel.selectedIndex].text
+        : '';
+
+      if (window.Proctor && typeof window.Proctor.createRoom === 'function') {
+        window.Proctor.createRoom({
+          hostName,
+          subject,
+          durationMinutes,
+          codeMode,
+          specificCode,
+          classId: selectedClassId,
+          className: selectedClassName
+        });
+      }
+    }
+
+    function handleJoinCandidateRoom() {
+      const codeInput = document.getElementById('joinRoomCodeInput');
+      const nameInput = document.getElementById('joinCandidateNameInput');
+      const classInput = document.getElementById('joinCandidateClassInput');
+
+      const roomCode = codeInput ? codeInput.value.trim().toUpperCase() : "";
+      const name = nameInput ? nameInput.value.trim() : "";
+      const className = classInput ? classInput.value.trim() : "";
+
+      if (!roomCode) {
+        alert("Vui lòng nhập Mã phòng thi do Giám thị cung cấp!");
+        if (codeInput) codeInput.focus();
+        return;
+      }
+      if (!name) {
+        alert("Vui lòng nhập Họ và tên thí sinh!");
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      if (window.Proctor && typeof window.Proctor.joinRoom === 'function') {
+        window.Proctor.joinRoom({
+          roomCode,
+          name,
+          className: className || "10A"
+        });
+      }
+    }
+  </script>
+
+
+  <!-- ================= FULLSCREEN LOCKDOWN OVERLAY (ULTIMATE ANTI-CHEAT) ================= -->
+  <div id="fullscreenLockdownModal" class="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md hidden flex-col items-center justify-center p-6 text-center text-white">
+    <div class="max-w-lg w-full bg-slate-900 border-2 border-rose-500 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-rose-950/60 animate-in zoom-in-95 duration-200">
+      <div class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-rose-500/20 text-rose-500 flex items-center justify-center border border-rose-500/50 animate-bounce">
+        <i data-lucide="shield-alert" class="w-10 h-10 animate-pulse"></i>
+      </div>
+      <span id="lockdownBadgeDisplay" class="px-3 py-1 bg-rose-500/20 text-rose-300 rounded-full text-xs font-bold uppercase tracking-wider inline-block mb-1">
+        BÁO ĐỘNG GIAN LẬN • PHÒNG THI KHÉP KÍN
+      </span>
+      <h3 id="lockdownTitleDisplay" class="text-2xl font-black text-rose-400">BẠN ĐÃ THOÁT TOÀN MÀN HÌNH!</h3>
+      <p id="lockdownDescDisplay" class="text-xs text-slate-300 mt-2 leading-relaxed">
+        Hệ thống phát hiện bạn vừa nhấn phím <b>ESC / F11</b>, chuyển tab hoặc rời chuột khỏi màn hình thi. Hành vi này vi phạm quy chế thi trực tuyến!
+      </p>
+      
+      <!-- 10-Second Countdown Emergency Card -->
+      <div class="my-4 p-4 bg-rose-950/80 border-2 border-rose-500/80 rounded-2xl flex items-center justify-between">
+        <div class="text-left">
+          <div class="text-[11px] text-rose-300 uppercase font-black tracking-wider flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+            <span>ĐỒNG HỒ ĐẾM NGƯỢC THU BÀI</span>
+          </div>
+          <div class="text-xs text-slate-300 mt-0.5">Quay lại ngay trước khi bài thi bị hủy:</div>
+        </div>
+        <div class="text-3xl font-black font-mono text-rose-400 bg-black/60 px-3.5 py-1.5 rounded-xl border border-rose-600 shadow-inner">
+          <span id="lockdownCountdownDisplay">10</span>s
+        </div>
+      </div>
+
+      <!-- 3-Strikes Counter -->
+      <div class="mb-4 p-3 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs text-slate-300 flex items-center justify-between">
+        <span>Số lần vi phạm: <b class="text-rose-400 font-mono text-sm"><span id="fsViolationCountDisplay">1</span> / <span id="fsMaxViolationsDisplay">3</span> lần</b></span>
+        <span class="text-[11px] text-amber-300 font-semibold">(Vi phạm lần 3 sẽ bị đình chỉ thi!)</span>
+      </div>
+
+      <button id="reEnterFullscreenBtn" type="button" 
+              class="w-full py-3.5 bg-gradient-to-r from-rose-600 via-indigo-600 to-purple-600 hover:from-rose-500 hover:to-purple-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-xl shadow-indigo-600/30 transition transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center justify-center gap-2">
+        <i data-lucide="maximize" class="w-4 h-4"></i>
+        <span>QUAY LẠI TOÀN MÀN HÌNH & TIẾP TỤC LÀM BÀI</span>
+      </button>
+      <div class="text-[10px] text-slate-500 mt-2.5">Nhấn phím F11 hoặc bấm nút trên để tắt còi báo động và tiếp tục làm bài</div>
+    </div>
+  </div>
+
+  <!-- ================= CANDIDATE LIVE INSPECTOR MODAL ================= -->
+  <div id="candidateDetailModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-200">
+      
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/30">
+            <i data-lucide="scan-eye" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="inspectCandidateName" class="font-bold text-base sm:text-lg text-white">--</h3>
+              <span id="inspectCandidateStatusBadge"></span>
+            </div>
+            <div class="text-xs text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
+              <span>Lớp: <b id="inspectCandidateClass" class="text-slate-200">--</b></span>
+              <span>SBD: <b id="inspectCandidateSbd" class="text-blue-400 font-mono">--</b></span>
+              <span>Mã đề: <b id="inspectCandidateExamCode" class="text-amber-400 font-mono">--</b></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="inspectSendNoticeBtn" type="button" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer" title="Gửi nhắc nhở riêng cho thí sinh này">
+            <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Nhắc nhở</span>
+          </button>
+          <button id="inspectKickBtn" type="button" class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer" title="Mời ra khỏi phòng">
+            <i data-lucide="user-x" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Mời ra</span>
+          </button>
+          <button type="button" onclick="window.Proctor.closeCandidateDetailModal()" class="p-2 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl transition cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div id="candidateDetailBody" class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6 text-slate-800 bg-slate-50/50">
+        <!-- Injected by Proctor UI -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span class="flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Cập nhật trực tiếp thời gian thực theo từng câu thí sinh tô</span>
+        </span>
+        <button type="button" onclick="window.Proctor.closeCandidateDetailModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition cursor-pointer">
+          Đóng
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= PROCTOR GUIDE MODAL ================= -->
+  <div id="proctorGuideModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-200">
+      <div class="p-4 sm:p-5 bg-gradient-to-r from-blue-700 to-indigo-700 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base sm:text-lg">HƯỚNG DẪN COI THI & QUẢN LÝ PHÒNG THI</h3>
+            <p class="text-xs text-blue-200">Dành cho Giám thị / Quản phòng thi trắc nghiệm OMR</p>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById('proctorGuideModal').classList.add('hidden'); document.getElementById('proctorGuideModal').classList.remove('flex');" class="p-2 hover:bg-white/10 rounded-xl transition text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="p-3.5 bg-blue-50 border-l-4 border-blue-600 rounded-r-xl">
+          <div class="font-bold text-blue-900 mb-1">1. Mời thí sinh tham gia phòng thi</div>
+          <p>Sao chép <b>Mã phòng</b> (ví dụ <code>LC-5582</code>) hoặc bấm nút <b>"Sao chép Link"</b> rồi gửi cho học sinh/bạn bè. Thí sinh chỉ cần vào trang web, nhập Họ tên, Lớp, Số báo danh là có mặt tại Phòng chờ.</p>
+        </div>
+
+        <div class="p-3.5 bg-emerald-50 border-l-4 border-emerald-600 rounded-r-xl">
+          <div class="font-bold text-emerald-900 mb-1">2. Phát hiệu lệnh bắt đầu thi</div>
+          <p>Khi tất cả thí sinh đã có mặt, giám thị bấm nút <b>"🔔 PHÁT HIỆU LỆNH BẮT ĐẦU THI"</b>. Toàn bộ máy thí sinh sẽ lập tức đồng bộ khởi động bài thi và tự động kích hoạt chế độ Toàn màn hình F11 chống gian lận.</p>
+        </div>
+
+        <div class="p-3.5 bg-purple-50 border-l-4 border-purple-600 rounded-r-xl">
+          <div class="font-bold text-purple-900 mb-1">3. Theo dõi tiến trình & "Soi bài" trực tiếp</div>
+          <p>Trên bảng danh sách thí sinh, giám thị có thể xem thanh tiến độ hoàn thành (ví dụ <code>15/22 câu - 68%</code>). Đặc biệt, bạn có thể bấm nút <b>"👁️ Soi bài"</b> của bất kỳ thí sinh nào để mở bản đồ phiếu tô trực tiếp — thấy rõ từng câu học sinh đang chọn đáp án A, B, C hay D trong thời gian thực!</p>
+        </div>
+
+        <div class="p-3.5 bg-rose-50 border-l-4 border-rose-600 rounded-r-xl">
+          <div class="font-bold text-rose-900 mb-1">4. Chống gian lận & Xử lý vi phạm</div>
+          <p>Hệ thống tự động phát hiện và cảnh báo nếu thí sinh thoát Toàn màn hình (F11/Esc), rời tab, chuyển cửa sổ hoặc nhấn F12/chuột phải. Giám thị có thể bấm <b>"⚠️ Nhắc nhở"</b> để gửi cảnh báo riêng hoặc <b>"❌ Mời ra khỏi phòng"</b> đối với thí sinh cố ý gian lận.</p>
+        </div>
+
+        <div class="p-3.5 bg-amber-50 border-l-4 border-amber-600 rounded-r-xl">
+          <div class="font-bold text-amber-900 mb-1">5. Thu bài & Xuất bảng điểm Excel (CSV)</div>
+          <p>Khi hết giờ hoặc muốn kết thúc sớm, bấm <b>"Thu bài toàn phòng"</b>. Bảng điểm tự động chấm sẽ hiển thị trên Bảng xếp hạng. Giám thị chỉ cần bấm <b>"Xuất Bảng Điểm (CSV)"</b> để tải về file Excel đầy đủ điểm số chi tiết từng phần.</p>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 text-right">
+        <button type="button" onclick="document.getElementById('proctorGuideModal').classList.add('hidden'); document.getElementById('proctorGuideModal').classList.remove('flex');" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition cursor-pointer">
+          ĐÃ HIỂU & BẮT ĐẦU QUẢN LÝ
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= REALTIME ROOM CHAT WIDGET & FLOATING BUTTON ================= -->
+  <div id="roomChatWidget">
+    <!-- Floating Chat Trigger Button -->
+    <div id="roomChatFloatingContainer" class="fixed bottom-5 right-4 z-40 hidden">
+      <button id="roomChatFloatingBtn" type="button" onclick="window.Proctor.toggleChatBox()" 
+              class="relative p-3.5 bg-gradient-to-tr from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-full shadow-2xl border-2 border-white/40 transition transform active:scale-95 flex items-center justify-center cursor-pointer" title="Mở phòng chat trực tiếp">
+        <i data-lucide="message-square" class="w-6 h-6"></i>
+        <span id="roomChatUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 bg-rose-600 text-white font-mono font-extrabold text-[10px] rounded-full flex items-center justify-center border-2 border-white animate-bounce">0</span>
+      </button>
+    </div>
+
+    <!-- Floating Chat Window / Drawer -->
+    <div id="roomChatWindow" class="fixed bottom-20 right-3 sm:right-6 z-50 w-[94vw] sm:w-[380px] max-w-sm h-[480px] max-h-[82vh] bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-3xl shadow-2xl shadow-black/60 hidden flex-col overflow-hidden text-white animate-in zoom-in-95 duration-200">
+      
+      <!-- Chat Header -->
+      <div class="px-4 py-3 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+            <i data-lucide="message-square" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="font-bold text-xs text-white flex items-center gap-1.5">
+              <span>CHAT PHÒNG THI</span>
+              <span id="chatRoomCodeTitle" class="font-mono text-amber-400 font-extrabold bg-slate-800 px-1.5 py-0.2 rounded text-[10px]">--</span>
+            </div>
+            <div class="text-[10px] text-slate-400 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Trực tuyến toàn phòng</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Proctor Mute All Toggle Button (Only visible to Proctor) -->
+          <button id="proctorMuteChatToggleBtn" type="button" onclick="window.Proctor.toggleChatMute()" 
+                  class="hidden px-2.5 py-1 bg-rose-600/80 hover:bg-rose-600 text-white rounded-lg text-xs font-bold items-center gap-1 transition cursor-pointer" title="Cấm hoặc mở lại chat cho thí sinh">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-rose-300"></i>
+            <span>Cấm Chat</span>
+          </button>
+          
+          <button type="button" onclick="window.Proctor.closeChatBox()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Messages Scroll Area -->
+      <div id="roomChatMessageList" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs">
+        <!-- Messages injected here -->
+      </div>
+
+      <!-- Muted Notice Banner -->
+      <div id="roomChatMutedNotice" class="hidden p-2 bg-rose-950/90 border-t border-rose-500/50 text-rose-300 text-[11px] font-bold text-center flex items-center justify-center gap-1.5 shrink-0">
+        <i data-lucide="mic-off" class="w-3.5 h-3.5 text-rose-400"></i>
+        <span>Giám thị đã tắt tính năng chat trong phòng thi</span>
+      </div>
+
+      <!-- Chat Input Area -->
+      <form id="roomChatForm" onsubmit="event.preventDefault(); const inp = document.getElementById('roomChatTextInput'); if (inp && window.Proctor) { window.Proctor.sendChatMessage(inp.value); }" 
+            class="p-2.5 bg-slate-950/90 border-t border-slate-800 flex items-center gap-2 shrink-0">
+        <input type="text" id="roomChatTextInput" placeholder="Nhập tin nhắn trao đổi..." maxlength="200" autocomplete="off"
+               class="flex-1 bg-slate-800/90 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 outline-none transition" />
+        <button id="roomChatSendBtn" type="submit" 
+                class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-1 transition cursor-pointer shrink-0">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Gửi</span>
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ================= STUDY HUB MODALS (SỔ ÔN TẬP, LUYỆN NHANH, SỔ CÔNG THỨC, CÀI ĐẶT) ================= -->
+  <div id="studyNotebookModal" class="fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) window.StudyHub && window.StudyHub.closeReviewModal()">
+    <div class="ed-card bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[88vh] overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg"><i class="edi" data-edi="review"></i></span>
+          <div>
+            <h3 class="text-base font-black text-slate-900">Sổ Ôn Tập &amp; Câu Đánh Dấu</h3>
+            <p class="text-[11px] text-slate-500">Tổng hợp các câu làm sai hoặc gắn cờ 🚩 trong khi làm bài</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.StudyHub && window.StudyHub.closeReviewModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="studyNotebookBody" class="p-4 sm:p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <div id="quickSprintModal" class="fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) window.StudyHub && window.StudyHub.closeQuickSprint()">
+    <div class="ed-card bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg"><i class="edi" data-edi="bolt"></i></span>
+          <div>
+            <h3 class="text-base font-black text-slate-900">Luyện Nhanh 10 Câu</h3>
+            <p class="text-[11px] text-slate-500">Rèn phản xạ nhanh theo môn với giải thích tức thì</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="sprintTimerLabel" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-extrabold border border-slate-200">00:00</span>
+          <button type="button" onclick="window.StudyHub && window.StudyHub.closeQuickSprint()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="quickSprintBody" class="p-4 sm:p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <div id="handbookModal" class="fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) window.StudyHub && window.StudyHub.closeHandbook()">
+    <div class="ed-card bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[88vh] overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg"><i class="edi" data-edi="handbook"></i></span>
+          <div>
+            <h3 class="text-base font-black text-slate-900">Sổ Tay Công Thức &amp; Ngữ Pháp Lớp 10</h3>
+            <p class="text-[11px] text-slate-500">Tra cứu nhanh công thức Toán • Vật Lí • Tiếng Anh • Ngữ Văn</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.StudyHub && window.StudyHub.closeHandbook()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="handbookBody" class="p-4 sm:p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <div id="appSettingsModal" class="fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target === this){this.classList.add('hidden');this.classList.remove('flex');}">
+    <div class="ed-card bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings" class="w-5 h-5 text-indigo-600"></i>
+          <h3 class="text-base font-black text-slate-900">Cài đặt &amp; Dữ liệu Học tập</h3>
+        </div>
+        <button type="button" onclick="const m=document.getElementById('appSettingsModal');if(m){m.classList.add('hidden');m.classList.remove('flex');}" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="ed-surface-soft p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+        <div>
+          <div class="font-extrabold text-slate-800">Giao diện Sáng / Tối</div>
+          <div id="settingsThemeLabel" class="text-[11px] text-slate-500">Chế độ Sáng (Light)</div>
+        </div>
+        <button type="button" onclick="window.StudyHub && window.StudyHub.toggleTheme()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold text-xs cursor-pointer transition hover:bg-slate-800">
+          Đổi giao diện
+        </button>
+      </div>
+
+      <div class="ed-surface-soft p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+        <div>
+          <div class="font-extrabold text-slate-800">Xuất lịch sử làm bài</div>
+          <div class="text-[11px] text-slate-500">Tải file CSV mở được bằng Excel / Google Sheets</div>
+        </div>
+        <button type="button" onclick="window.StudyHub && window.StudyHub.exportHistoryCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer transition">
+          📥 Xuất CSV
+        </button>
+      </div>
+
+      <div class="ed-surface-soft p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+        <div>
+          <div class="font-extrabold text-slate-800">Tài khoản &amp; Đồng bộ Đám mây</div>
+          <div class="text-[11px] text-slate-500">Đăng nhập, Đăng ký &amp; Đồng bộ lịch sử giữa các máy</div>
+        </div>
+        <button type="button" onclick="const m=document.getElementById('appSettingsModal');if(m){m.classList.add('hidden');m.classList.remove('flex');} window.CloudAuth && window.CloudAuth.openModal();" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer transition">
+          Mở tài khoản
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 flex items-center justify-between gap-3 text-xs">
+        <div>
+          <div class="font-extrabold text-rose-900">Đặt lại dữ liệu ôn tập</div>
+          <div class="text-[11px] text-rose-700">Xóa lịch sử bài thi, Sổ Ôn Tập &amp; chuỗi ngày học</div>
+        </div>
+        <button type="button" onclick="window.StudyHub && window.StudyHub.clearAllStudyData()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer transition">
+          Xóa dữ liệu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CLOUD AUTH & SYNC MODAL ================= -->
+  <div id="authModal" class="fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) window.CloudAuth && window.CloudAuth.closeModal()">
+    <div class="ed-card bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg"><i class="edi" data-edi="cloud"></i></span>
+          <div>
+            <h3 class="text-base font-black text-slate-900">Tài khoản &amp; Đồng bộ Cloud</h3>
+            <p class="text-[11px] text-slate-500">Lưu lịch sử, Sổ Ôn Tập &amp; tiến trình trên mọi thiết bị</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.CloudAuth && window.CloudAuth.closeModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="authModalBody" class="p-4 sm:p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ================= GLOBAL TOOL OVERLAYS (CASIO 580X, VẼ HÌNH 2D/3D, MATHNOTE) ================= -->
+  <div id="casioMobileBackdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px] z-[85] hidden sm:hidden"></div>
+
+  <div id="casio580Window" class="casio-window hidden">
+    <div id="casio580DragBar" class="casio-drag-bar">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="casioTitleLabel" class="font-extrabold text-xs tracking-wide text-white whitespace-nowrap truncate">fx-580VN X</span>
+        <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-indigo-200">Alt+C</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="casioOpenNoteBtn" type="button" class="px-2 py-0.5 rounded-md bg-rose-500/25 hover:bg-rose-500/45 text-[10px] font-bold text-rose-200 transition cursor-pointer inline-flex items-center gap-1" title="Mở Sổ Nháp Toán MathNote Studio (Alt + N)">
+          <span><i class="edi" data-edi="note"></i> Nháp</span>
+        </button>
+        <button id="casioOpenGeoBtn" type="button" class="px-2 py-0.5 rounded-md bg-sky-500/20 hover:bg-sky-500/40 text-[10px] font-bold text-sky-200 transition cursor-pointer inline-flex items-center gap-1" title="Mở Bảng Vẽ Hình 2D / 3D (Alt + G)">
+          <span><i class="edi" data-edi="geometry"></i> Hình</span>
+        </button>
+        <button id="casioZoomBtn" type="button" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[10px] font-bold text-amber-300 transition cursor-pointer inline-flex items-center gap-1" title="Phóng to / Thu gọn kích thước máy tính">
+          <span><i class="edi" data-edi="search"></i></span>
+          <span id="casioZoomLabel">100%</span>
+        </button>
+        <button id="casioResetPosBtn" type="button" class="px-1.5 py-0.5 rounded-md hover:bg-white/15 text-xs text-slate-300 transition cursor-pointer hidden sm:inline-flex" title="Đặt lại góc màn hình">
+          ⤢
+        </button>
+        <button id="casioCloseBtn" type="button" class="px-2 py-0.5 rounded-md hover:bg-rose-500/80 text-sm font-bold text-slate-200 hover:text-white transition cursor-pointer" title="Thu gọn / Đóng máy tính">
+          ✕
+        </button>
+      </div>
+    </div>
+    <div id="casio580Body" class="casio-body">
+      <div id="casio580ScaleBox">
+        <iframe id="casio580Frame" title="Máy tính Casio fx-580VN X" allow="clipboard-write" style="border:0;display:block;background:transparent;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div id="geo580Window" class="geo-window hidden">
+    <div class="casio-drag-bar" style="cursor: default;">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+        <span class="font-extrabold text-xs tracking-wide text-white truncate"><i class="edi" data-edi="geometry"></i> VẼ HÌNH<span class="hidden sm:inline"> TOÁN HỌC (2D · TỌA ĐỘ · ĐỒ THỊ · 3D)</span></span>
+        <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-sky-200 shrink-0">Alt+G</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="geoOpenTabBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-200 transition cursor-pointer whitespace-nowrap" title="Mở trong tab riêng">
+          ↗ <span class="hidden sm:inline">Mở tab mới</span><span class="sm:hidden">Tab mới</span>
+        </button>
+        <button id="geoCloseBtn" type="button" class="px-2 py-0.5 rounded-md hover:bg-rose-500/80 text-sm font-bold text-slate-200 hover:text-white transition cursor-pointer" title="Đóng bảng vẽ hình">
+          ✕
+        </button>
+      </div>
+    </div>
+    <iframe id="geo580Frame" title="Vẽ hình Toán học 2D & 3D" class="flex-1 w-full bg-white" style="border:0;"></iframe>
+  </div>
+
+  <div id="note580Window" class="geo-window note-window hidden">
+    <div class="casio-drag-bar" style="cursor: default; background: linear-gradient(90deg, #4c0519, #881337);">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+        <span class="font-extrabold text-xs tracking-wide text-white truncate"><i class="edi" data-edi="note"></i> MATHNOTE<span class="hidden sm:inline"> STUDIO — SỔ NHÁP TOÁN HỌC (VIẾT TAY · CÔNG THỨC · ĐỒ THỊ · 2D/3D)</span></span>
+        <span class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-rose-200 shrink-0">Alt+N</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="noteOpenTabBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-200 transition cursor-pointer whitespace-nowrap" title="Mở trong tab riêng">
+          ↗ <span class="hidden sm:inline">Mở tab mới</span><span class="sm:hidden">Tab mới</span>
+        </button>
+        <button id="noteCloseBtn" type="button" class="px-2 py-0.5 rounded-md hover:bg-rose-500/80 text-sm font-bold text-slate-200 hover:text-white transition cursor-pointer" title="Đóng sổ nháp MathNote">
+          ✕
+        </button>
+      </div>
+    </div>
+    <iframe id="note580Frame" title="MathNote Studio — Sổ nháp Toán học" class="flex-1 w-full bg-white" style="border:0;"></iframe>
+  </div>
+
+  <script src="js/i18n-site-dict.js?v=9"></script>
+  <script src="js/i18n-site.js?v=7"></script>
+</body>
+</html>

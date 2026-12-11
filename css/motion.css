@@ -1,0 +1,238 @@
+/* =====================================================================
+   EduStudio 10 — Motion layer (v12)
+   Token dùng chung + lưới toạ độ, tia sáng, vệt quét, khối 3D,
+   viền phản sáng kim loại, nghi thức mở niêm phong.
+   Mọi hiệu ứng tắt khi: prefers-reduced-motion, đang trong phòng thi (.mo-exam).
+   ===================================================================== */
+:root {
+  --mo-dur-micro: 160ms; --mo-dur-std: 320ms; --mo-dur-reveal: 620ms; --mo-dur-expr: 1100ms;
+  --mo-ease: cubic-bezier(.16, 1, .3, 1); --mo-ease-std: cubic-bezier(.4, 0, .2, 1);
+  --mo-grid: rgba(120, 190, 255, .14); --mo-axis: rgba(140, 210, 255, .42); --mo-curve: rgba(80, 220, 255, .6);
+  --mo-beam: #22d3ee; --mo-beam-head: #e6fdff; --mo-metal: rgba(255, 255, 255, .85); --mo-glow: .55;
+}
+html[data-theme="light"].mo-theme-light {
+  --mo-grid: rgba(30, 70, 160, .16); --mo-axis: rgba(30, 80, 190, .45); --mo-curve: rgba(20, 110, 220, .6);
+  --mo-beam: #1d4ed8; --mo-beam-head: #0ea5e9; --mo-metal: rgba(40, 60, 120, .55); --mo-glow: .25;
+}
+
+/* ---------- Lưới toạ độ trong hero (rõ, cả nền tối & sáng) ---------- */
+.mo-grid { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: inherit;
+  -webkit-mask-image: radial-gradient(130% 110% at 60% 55%, #000 45%, transparent 92%); mask-image: radial-gradient(130% 110% at 60% 55%, #000 45%, transparent 92%); }
+.mo-grid svg { width: 100%; height: 100%; display: block; }
+.mo-g-line { stroke: var(--mo-grid); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+.mo-g-axis { stroke: var(--mo-axis); stroke-width: 1.2; fill: none; vector-effect: non-scaling-stroke; }
+.mo-g-curve { stroke: var(--mo-curve); stroke-width: 1.6; fill: none; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+.mo-g-vec { stroke: var(--mo-curve); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mo-g-lbl { fill: var(--mo-axis); font: italic 600 14px "Cambria Math", "Times New Roman", serif; }
+
+/* 4 tia laser: đầu sáng (0.95), thân 0.7, đuôi mờ, quầng rộng — cùng đầu mút → rẽ 90° rõ */
+.mo-beam path { fill: none; stroke: var(--mo-beam); stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dashoffset: var(--a);
+  animation: mo-beam 5s cubic-bezier(.5, .05, .4, 1) infinite; animation-play-state: var(--mo-play, running); }
+.mo-beam .t1 { stroke: var(--mo-beam-head); stroke-width: 2.6; stroke-dasharray: 18 3000; opacity: .95; --a: 18; --b: -1082; }
+.mo-beam .t2 { stroke-width: 2; stroke-dasharray: 70 3000; opacity: .7; --a: 70; --b: -1030; }
+.mo-beam .t3 { stroke-width: 1.4; stroke-dasharray: 160 3000; opacity: .3; --a: 160; --b: -940; }
+.mo-beam .tg { stroke-width: 8; stroke-dasharray: 60 3000; opacity: .22; --a: 60; --b: -1040; }
+.mo-beam-1 path { animation-duration: 5.8s; animation-delay: -2.1s; }
+.mo-beam-2 path { animation-duration: 6.4s; animation-delay: -4.2s; }
+.mo-beam-3 path { animation-duration: 4.6s; animation-delay: -1.2s; }
+@keyframes mo-beam { 0% { stroke-dashoffset: var(--a); } 78%, 100% { stroke-dashoffset: var(--b); } }
+@media (prefers-reduced-motion: reduce) {
+  .mo-beam path { animation: none; }
+  .mo-beam .t1 { stroke-dashoffset: -362; } .mo-beam .t2 { stroke-dashoffset: -310; } .mo-beam .t3 { stroke-dashoffset: -220; } .mo-beam .tg { stroke-dashoffset: -320; }
+}
+.mo-exam .mo-beam path { animation-play-state: paused !important; }
+
+/* ---------- Vùng sáng theo con trỏ (biến --hlit, không đổi class) ---------- */
+#lobbyBannerWrapper::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; opacity: var(--hlit, 0); transition: opacity .4s var(--mo-ease-std);
+  background: radial-gradient(420px circle at var(--hx, 70%) var(--hy, 40%), rgba(34, 211, 238, .16), transparent 65%);
+}
+
+/* ---------- Khung sân khấu 3D (bên phải trên máy tính) ---------- */
+.mo-stage { z-index: 1; border-radius: 24px; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(70% 70% at 50% 50%, rgba(59, 130, 255, .22), rgba(8, 14, 40, .35) 70%);
+  border: 1px solid rgba(120, 210, 255, .28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04), inset 0 0 60px rgba(34, 211, 238, .08), 0 30px 80px -40px rgba(34, 211, 238, .55); }
+.mo-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+.mo-stage-tag { position: absolute; left: 14px; top: 12px; z-index: 2; white-space: nowrap; max-width: calc(100% - 60px); overflow: hidden; text-overflow: ellipsis; font: 600 11px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .06em; color: rgba(189, 243, 255, .85);
+  padding: 6px 9px; border-radius: 999px; background: rgba(8, 14, 40, .55); border: 1px solid rgba(120, 210, 255, .25); pointer-events: none; }
+.mo-stage-c { position: absolute; width: 14px; height: 14px; border: 0 solid rgba(120, 220, 255, .75); z-index: 2; pointer-events: none; }
+.mo-stage-c.tl { left: 10px; top: 10px; border-left-width: 2px; border-top-width: 2px; border-top-left-radius: 6px; }
+.mo-stage-c.tr { right: 10px; top: 10px; border-right-width: 2px; border-top-width: 2px; border-top-right-radius: 6px; }
+.mo-stage-c.bl { left: 10px; bottom: 10px; border-left-width: 2px; border-bottom-width: 2px; border-bottom-left-radius: 6px; }
+.mo-stage-c.br { right: 10px; bottom: 10px; border-right-width: 2px; border-bottom-width: 2px; border-bottom-right-radius: 6px; }
+.mo-stage-tag { left: 30px; }
+#lobbyBannerWrapper:has(> .mo-stage) .sn-orb { display: none !important; }
+.mo-exam .mo-stage canvas { display: none; }
+
+@media (min-width: 900px) {
+  #lobbyBannerWrapper:has(> .mo-stage) { min-height: 520px !important; }
+  /* chữ hero chừa chỗ cho khung 3D; thanh môn dùng TOÀN chiều rộng */
+  #lobbyBannerWrapper:has(> .mo-stage) > :not(.sn-subjects):not(.mo-stage):not(.mo-grid):not(.sn-orb) { max-width: min(620px, calc(100% - min(46%, 560px) - 40px)) !important; }
+  #lobbyBannerWrapper > .mo-stage { position: absolute !important; max-width: none !important; right: 22px; top: 22px; bottom: 22px; width: min(46%, 560px); }
+  /* thanh chọn môn nằm trên cùng, khung 3D bắt đầu dưới nó */
+  #lobbyBannerWrapper:has(> .mo-stage) > .mo-stage { top: calc(var(--subj-h, 64px) + 18px); }
+}
+@media (max-width: 899.98px) {
+  #lobbyBannerWrapper > .mo-stage { position: relative !important; max-width: none !important; height: 280px; margin: 14px 0 6px; width: 100%; }
+  #lobbyBannerWrapper:has(> .mo-stage) #lobbyTermBadge { margin-top: 10px !important; }
+}
+
+/* ---------- Chuỗi kích hoạt (mỗi lần mở trang) ---------- */
+.mo-boot-laser { position: fixed; left: 0; right: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.mo-boot-laser i { position: absolute; top: 0; bottom: 0; left: 0; width: 160px; transform: translate3d(-200px, 0, 0);
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, .14) 55%, rgba(120, 235, 255, .55) 92%, #eafcff 97%, transparent);
+  box-shadow: 2px 0 24px 2px rgba(34, 211, 238, .55); animation: mo-laser 1s cubic-bezier(.55, .05, .3, 1) .05s forwards; }
+@keyframes mo-laser { to { transform: translate3d(calc(100vw + 40px), 0, 0); } }
+.mo-boot-glow { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: 5; opacity: 0;
+  border: 1.5px solid rgba(80, 220, 255, .95); box-shadow: 0 0 0 1px rgba(34, 211, 238, .35), 0 0 26px 2px rgba(34, 211, 238, .55), inset 0 0 18px rgba(34, 211, 238, .25);
+  animation: mo-bootglow 1.1s ease-out forwards; }
+@keyframes mo-bootglow { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+#lobbyStartBtn, #lobbyQuickStartBtn, #modeTabLearnPhysics { position: relative; }
+@media (prefers-reduced-motion: reduce) { .mo-boot-laser, .mo-boot-glow { display: none !important; } }
+
+/* ---------- Viền phản sáng kim loại theo con trỏ ---------- */
+.sn-panel::before, #snBento > div::before {
+  background:
+    radial-gradient(140px circle at var(--mx, 50%) var(--my, 0%), var(--mo-metal), transparent 60%),
+    radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--sn-acc, #5b8cff) 70%, transparent), transparent 70%) !important;
+}
+#lobbyQuestBox, #lobbySolutionLibraryBox, .ed-dock-tile, #lobbyExamsList > * { position: relative; }
+#lobbyQuestBox::after, #lobbySolutionLibraryBox::after, .ed-dock-tile::after, #lobbyExamsList > *::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity .35s var(--mo-ease-std);
+  background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 0%), var(--mo-metal), transparent 60%),
+              radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--sn-acc, #5b8cff) 70%, transparent), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+html.mo-fine #lobbyQuestBox:hover::after, html.mo-fine #lobbySolutionLibraryBox:hover::after, html.mo-fine .ed-dock-tile:hover::after, html.mo-fine #lobbyExamsList > *:hover::after { opacity: 1; }
+
+/* Thẻ nghiêng: phối cảnh đặt ở khối cha, không đổi bố cục */
+.sn-col-side, #snBento { perspective: 1200px; }
+#lobbyQuestBox, #lobbySolutionLibraryBox, #snBento > div { transform-style: flat; }
+
+/* Nút hút: trạng thái nhấn rõ, nhanh */
+html.mo-fine #lobbyStartBtn:active, html.mo-fine #lobbyQuickStartBtn:active { scale: .985 !important; transition: scale 80ms; }
+.mo-ticking { font-variant-numeric: tabular-nums; }
+
+/* ---------- Lenis (theo khuyến nghị của thư viện) ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* ---------- Mở niêm phong (lớp phủ, không chặn thao tác) ---------- */
+.mo-seal { position: fixed; z-index: 60; pointer-events: none; perspective: 1400px; overflow: hidden; border-radius: 18px; }
+.mo-seal-half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+.mo-seal-half.l { left: 0; transform-origin: 0% 50%; }
+.mo-seal-half.r { right: 0; transform-origin: 100% 50%; }
+.mo-seal-plate { position: absolute; top: 0; bottom: 0; width: 200%;
+  background: linear-gradient(180deg, rgba(20, 24, 64, .97), rgba(10, 12, 36, .97)),
+              repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 40px);
+  box-shadow: inset 0 0 0 1px rgba(160, 190, 255, .25); }
+.mo-seal-half.r .mo-seal-plate { right: 0; }
+.mo-seal-stamp { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center;
+  color: #fde68a; border: 2px solid currentColor; box-shadow: 0 0 0 6px rgba(253, 230, 138, .12); background: rgba(10, 12, 36, .9); }
+.mo-seal-stamp .ck { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.mo-seal-beam { position: absolute; left: 50%; top: -10%; bottom: -10%; width: 2px; margin-left: -1px; opacity: 0;
+  background: linear-gradient(180deg, transparent, #b9f6ff 30%, #fff 50%, #b9f6ff 70%, transparent); box-shadow: 0 0 18px 4px rgba(120, 230, 255, .55); transform: scaleY(0); }
+/* Phase 1 (0–0.35s): dấu mộc xác nhận xanh lá, nhịp nhỏ */
+.mo-seal.go .mo-seal-stamp { animation: mo-stamp .35s var(--mo-ease) forwards, mo-stamp-out .3s var(--mo-ease-std) .62s forwards; }
+.mo-seal.go .mo-seal-stamp .ck { animation: mo-check .3s var(--mo-ease) .08s forwards; }
+@keyframes mo-stamp { 0% { transform: scale(1); } 55% { transform: scale(1.1); color: #4ade80; box-shadow: 0 0 0 10px rgba(74, 222, 128, .16); } 100% { transform: scale(1); color: #4ade80; box-shadow: 0 0 0 6px rgba(74, 222, 128, .14); } }
+@keyframes mo-stamp-out { to { opacity: 0; transform: scale(.9); } }
+@keyframes mo-check { to { stroke-dashoffset: 0; } }
+/* Phase 2 (0.35–0.9s): tia sáng dọc tâm, hai nửa tách ra có chiều sâu */
+.mo-seal.go .mo-seal-beam { animation: mo-beamv .5s var(--mo-ease) .33s forwards; }
+@keyframes mo-beamv { 0% { opacity: 0; transform: scaleY(0); } 40% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1); } }
+.mo-seal.go .mo-seal-half.l { animation: mo-split-l .6s cubic-bezier(.7, 0, .2, 1) .48s forwards; }
+.mo-seal.go .mo-seal-half.r { animation: mo-split-r .6s cubic-bezier(.7, 0, .2, 1) .48s forwards; }
+@keyframes mo-split-l { to { transform: translate3d(-62%, 0, 0) rotateY(28deg); opacity: 0; } }
+@keyframes mo-split-r { to { transform: translate3d(62%, 0, 0) rotateY(-28deg); opacity: 0; } }
+
+/* ---------- Phòng thi & giảm hiệu ứng: dừng nền chạy liên tục ---------- */
+html.mo-exam body::before, html.mo-exam .sn-orb *, html.mo-exam #lobbyStartBtn::before { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mo-seal { display: none !important; }
+  #lobbyBannerWrapper::after { display: none; }
+}
+@media print { .mo-grid, .mo-stage, .mo-boot-laser, .mo-seal { display: none !important; } }
+
+
+/* Hero v11 ép mọi con trực tiếp về position:relative — lớp trang trí v12 phải nằm tuyệt đối */
+#lobbyBannerWrapper > .mo-grid { position: absolute !important; max-width: none !important; z-index: 0 !important; }
+#lobbyBannerWrapper > .mo-stage { z-index: 1 !important; }
+
+/* =====================================================================
+   v13 — Seven Knowledge Worlds: Glass Tabs + bảng PREPARING + Holo Card
+   ===================================================================== */
+/* ---- Thanh 7 môn (v14 — sửa lỗi tràn) ----
+   Nguyên nhân gốc: luật v11 "#lobbyBannerWrapper > *:not(.sn-orb):not(.v10-float)" (độ ưu tiên 1-2-0)
+   ép max-width:620px lên #snSubjectBar, thắng luật "#lobbyBannerWrapper > .sn-subjects" (1-1-0);
+   bên trong là 7 cột "auto" (~895px) không xuống dòng → Sinh/Sử tràn khỏi nền bo tròn.
+   Sửa: bỏ giới hạn bằng selector đủ mạnh + số cột theo CHIỀU RỘNG THẬT của thanh (container query). */
+#lobbyBannerWrapper > #snSubjectBar.sn-subjects { max-width: none !important; width: auto; align-self: stretch; container-type: inline-size; container-name: subjbar; }
+#snSubjectBar > div {
+  display: grid !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px !important; border-radius: 18px !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+}
+@container subjbar (min-width: 640px) { #snSubjectBar > div { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+@container subjbar (min-width: 1120px) { #snSubjectBar > div { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; border-radius: 999px !important; } }
+#snSubjectBar .subject-tab-btn, #snSubjectBar .mo-world-tab { min-width: 0; width: 100%; justify-content: center; box-sizing: border-box; }
+#snSubjectPill { background: linear-gradient(180deg, color-mix(in srgb, var(--pill-acc, var(--sn-acc)) 85%, white 15%), var(--pill-acc, var(--sn-acc))) !important; border-radius: 14px; }
+@container subjbar (min-width: 1120px) { #snSubjectPill { border-radius: 999px; } }
+.mo-world-tab {
+  position: relative; z-index: 1; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; padding: 9px 10px; border: 0; background: transparent; cursor: pointer;
+  border-radius: 14px; color: var(--sn-muted, #a5acd6); font: 600 13px/1 var(--sn-font, inherit); letter-spacing: .01em; white-space: nowrap; transition: color .25s;
+}
+.mo-world-tab:hover, .mo-world-tab[data-on] { color: #fff; }
+.mo-world-tab .mo-wt-ic { width: 16px; height: 16px; color: var(--wt-acc); flex: none; }
+.mo-world-tab[data-on] .mo-wt-ic { color: #fff; }
+.mo-world-tab em { font-style: normal; font: 700 9px/1 var(--sn-font, inherit); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 6px; flex: none;
+  color: var(--wt-acc); background: color-mix(in srgb, var(--wt-acc) 16%, transparent); border: 1px solid color-mix(in srgb, var(--wt-acc) 40%, transparent); }
+.mo-world-tab[data-on] em { color: #fff; border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .15); }
+.mo-world-tab:focus-visible, .sn-subjects .subject-tab-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* bảng giới thiệu môn PREPARING (DOM thật, dùng được khi 3D tắt) */
+.mo-prep { position: relative; z-index: 2; margin-top: 40px; max-width: 560px; padding: 22px 22px 20px; border-radius: 22px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--wt-acc) 14%, rgba(12, 14, 44, .9)), rgba(9, 10, 32, .92));
+  border: 1px solid color-mix(in srgb, var(--wt-acc) 38%, transparent); box-shadow: 0 30px 70px -40px var(--wt-acc); }
+.mo-prep[hidden] { display: none !important; }
+.mo-prep-badge { display: inline-block; font: 700 10px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; padding: 6px 9px; border-radius: 999px;
+  color: var(--wt-acc); background: color-mix(in srgb, var(--wt-acc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--wt-acc) 45%, transparent); }
+.mo-prep-title { margin: 14px 0 0; font: 700 clamp(24px, 3.4vw, 38px)/1.1 var(--sn-font, inherit); letter-spacing: -.02em; color: #fff; text-wrap: balance; }
+.mo-prep-desc { margin: 12px 0 0; color: var(--sn-muted, #a5acd6); font-size: 14.5px; line-height: 1.6; }
+.mo-prep-list { margin: 12px 0 0; padding-left: 18px; color: #d7dcf5; font-size: 13.5px; line-height: 1.7; list-style: disc; }
+.mo-prep-back { margin-top: 16px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .08); color: #fff; font: 600 13px/1 var(--sn-font, inherit); cursor: pointer; }
+.mo-prep-back:hover { background: rgba(255, 255, 255, .16); }
+.mo-prep-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* khi đang xem môn PREPARING: ẩn TẠM phần chữ của môn hiện tại (chỉ hiển thị — app không đổi gì) */
+html[data-mo-world] #lobbyTermBadge, html[data-mo-world] #lobbyBannerTitle, html[data-mo-world] #lobbyBannerDesc, html[data-mo-world] #lobbyBannerLearnCallout { display: none !important; }
+@media (max-width: 640px) { .mo-prep { margin-top: 14px; padding: 18px 16px; } }
+
+/* Holo Card: shimmer + nâng 4px — chỉ 3 thẻ trọng điểm */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #lobbyQuestBox, #lobbySolutionLibraryBox, #lobbyLearnPhysicsBox { transition: translate .35s var(--mo-ease-css, ease), box-shadow .35s; }
+  #lobbyQuestBox:hover, #lobbySolutionLibraryBox:hover, #lobbyLearnPhysicsBox:hover { translate: 0 -4px; }
+  html:not(.mo-exam) #lobbyQuestBox:hover::after, html:not(.mo-exam) #lobbySolutionLibraryBox:hover::after { animation: mo-holo 1.6s ease-out 1; }
+}
+@keyframes mo-holo { 0% { filter: hue-rotate(0deg) brightness(1); } 50% { filter: hue-rotate(40deg) brightness(1.25); } 100% { filter: hue-rotate(0deg) brightness(1); } }
+
+/* ---- v14: Genesis intro (lớp phủ tự gỡ, có nút Bỏ qua) ---- */
+.eg-intro { position: fixed; inset: 0; z-index: 2147483000; background: #070a1c; cursor: pointer; transition: opacity .25s; }
+.eg-intro canvas { display: block; }
+.eg-intro.eg-out { opacity: 0 !important; pointer-events: none; }
+.eg-skip { position: absolute; right: 22px; bottom: 22px; padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(244,234,216,.28);
+  background: rgba(7,10,28,.6); color: #f4ead8; font: 600 12px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; cursor: pointer; }
+.eg-skip:hover, .eg-skip:focus-visible { border-color: #ff7a1a; color: #ff7a1a; outline: none; }
+.eg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+html.eg-playing { overflow: hidden; }
+
+/* ---- v14: dải khám phá (Simulation Universe · Vault) ---- */
+.disc-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 1px solid rgba(244,234,216,.16); border-bottom: 1px solid rgba(244,234,216,.16); margin: 4px 0 14px; }
+.disc-strip a { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; text-decoration: none; color: #f4ead8; transition: background .2s; }
+.disc-strip a + a { border-left: 1px solid rgba(244,234,216,.16); }
+.disc-strip a:hover, .disc-strip a:focus-visible { background: rgba(255,122,26,.07); outline: none; }
+.disc-strip .disc-k { font: 600 10px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #ff7a1a; }
+.disc-strip b { font: 600 19px/1.2 "Lora", Georgia, serif; }
+.disc-strip small { color: rgba(244,234,216,.62); font-size: 12.5px; }
+@media (max-width: 560px) { .disc-strip a + a { border-left: 0; border-top: 1px solid rgba(244,234,216,.16); } }

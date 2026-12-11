@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="css/i18n-site.css?v=1">
+  <script src="js/i18n.js?v=1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vật Lí 10 – Hệ Thống Học Tập & Lộ Trình Đột Phá Bản Chất (GDPT 2018)</title>
+  <link rel="icon" type="image/png" href="images/brand/favicon-64.png">
+  <link rel="apple-touch-icon" href="images/brand/edustudio-icon-192.png">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Lora:wght@500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- KaTeX 0.16.8 CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="learn/css/learn.css?v=5">
+  <link rel="stylesheet" href="css/edu-design.css?v=2">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=space-grotesk@500,600,700&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=plus-jakarta-sans@400,500,600,700,800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/studio-night.css?v=6">
+</head>
+<body data-subject="physics" class="bg-slate-50 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Clean Unified Top Navigation Bar -->
+  <div class="bg-white/85 backdrop-blur-xl border-b border-slate-200/80 text-slate-700 py-2.5 px-3 sm:px-6 flex items-center justify-between gap-2 text-xs sticky top-0 z-50">
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="index.html" title="EduStudio 10" style="background:#ffffff;border:1px solid rgba(203,213,225,0.85);" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg p-0.5 flex items-center justify-center shadow-2xs shrink-0 overflow-hidden">
+        <img src="images/brand/edustudio-logo.png" alt="EduStudio 10 Logo" class="w-full h-full object-contain">
+      </a>
+      <a href="index.html" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100/90 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 font-bold transition shrink-0 whitespace-nowrap">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span>Trang chủ<span class="hidden sm:inline"> Đề thi</span></span>
+      </a>
+      <a href="solution-library.html" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition shrink-0 whitespace-nowrap shadow-2xs">
+        <span>📚</span>
+        <span class="hidden sm:inline">Tra ID</span>
+      </a>
+    </div>
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="hidden sm:flex items-center gap-2 font-bold text-slate-600 truncate">
+        <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+        <span id="learnHeaderBrandTitle">EduStudio 10 • Cổng Học Tập Vật Lí</span>
+      </div>
+      <div id="headerAuthArea" class="inline-flex items-center gap-1.5 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- Stats Overview Band (Scrolls Naturally - Zero Header Bloat) -->
+  <header class="bg-white/90 border-b border-slate-200/80 shadow-2xs" id="headerStatsContainer">
+    <!-- Injected dynamically by learn-app.js -->
+  </header>
+
+  <!-- Crisp Glass Tab Bar -->
+  <nav class="bg-white/90 backdrop-blur-xl border-b border-slate-200/80 sticky top-[51px] z-30 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between overflow-x-auto py-2 gap-2 scrollbar-none">
+      <div class="flex items-center gap-1 sm:gap-1.5 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/70 shrink-0">
+        <button data-tab="roadmap" onclick="switchTab('roadmap')" class="nav-tab-btn active whitespace-nowrap shrink-0">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span>Lộ trình 5 Bài</span>
+        </button>
+        <button data-tab="simulations" data-member-gate="physicsPortalLab" onclick="switchTab('simulations')" class="nav-tab-btn whitespace-nowrap shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+          <span>7 Mô phỏng</span>
+        </button>
+        <button data-tab="practice" data-member-gate="physicsPortalLab" onclick="switchTab('practice')" class="nav-tab-btn whitespace-nowrap shrink-0">
+          <i data-lucide="crosshair" class="w-4 h-4"></i>
+          <span>29 Dạng bài</span>
+        </button>
+        <button data-tab="leitner" data-member-gate="physicsPortalLab" onclick="switchTab('leitner')" class="nav-tab-btn whitespace-nowrap shrink-0">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i>
+          <span>Sổ lỗi sai</span>
+        </button>
+        <button data-tab="stats" data-member-gate="physicsPortalLab" onclick="switchTab('stats')" class="nav-tab-btn whitespace-nowrap shrink-0">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Thống kê</span>
+        </button>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">Động học Lớp 10 • GDPT 2018</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Dynamic Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6" id="mainContentArea">
+    <!-- Rendered dynamically by learn-app.js -->
+    <div class="p-12 text-center text-slate-400">
+      <i data-lucide="loader" class="w-8 h-8 animate-spin mx-auto mb-2 text-indigo-600"></i>
+      <p class="text-xs font-bold">Đang nạp ngân hàng câu hỏi & lộ trình học tập...</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="font-bold text-slate-700">Hệ Thống Học Tập & Đột Phá Bản Chất Vật Lí 10 – GDPT 2018</p>
+      <p class="text-[11px] text-slate-400 mt-1">
+        Dành riêng cho Chuyên đề Động học chất điểm (Bài 8 – Bài 12) • 250 câu hỏi phân hóa • Gợi ý 3 cấp • Sổ lỗi sai Spaced Repetition
+      </p>
+    </div>
+  </footer>
+
+  <!-- Auth Modal for Cloud Sync inside Learning Portal -->
+  <div id="authModal" class="fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) window.CloudAuth && window.CloudAuth.closeModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg">☁️</span>
+          <div>
+            <h3 class="text-base font-black text-slate-900">Tài khoản &amp; Đồng bộ Cloud</h3>
+            <p class="text-[11px] text-slate-500">Đồng bộ tiến trình học &amp; Sổ lỗi sai Leitner đa thiết bị</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.CloudAuth && window.CloudAuth.closeModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="authModalBody" class="p-4 sm:p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Scripts (Relative paths with anti-cache query) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/cloud-config.js?v=4"></script>
+  <script src="js/cloud-auth.js?v=11"></script>
+  <script src="js/admin-studio.js?v=5"></script>
+  <script src="js/teacher-studio.js?v=4"></script>
+  <script src="data/physics_exams.js?v=hk4-id2"></script>
+  <script src="data/physics_kttt_learn.js?v=2"></script>
+  <script src="data/physics_tags.js?v=5"></script>
+  <script src="data/physics_hints.js?v=4"></script>
+  <script src="learn/data/lessons_content.js?v=3"></script>
+  <!-- Simulation Audio & Lab Engine -->
+  <script src="learn/js/sim-audio.js?v=4"></script>
+  <script src="learn/js/sim-common.js?v=4"></script>
+  <!-- 7 Rich Physics Simulation Labs -->
+  <script src="learn/js/sim-s1.js?v=4"></script>
+  <script src="learn/js/sim-s2.js?v=4"></script>
+  <script src="learn/js/sim-s3.js?v=4"></script>
+  <script src="learn/js/sim-s4.js?v=4"></script>
+  <script src="learn/js/sim-s5.js?v=4"></script>
+  <script src="learn/js/sim-s6.js?v=4"></script>
+  <script src="learn/js/sim-s7.js?v=4"></script>
+  <script src="learn/js/storage.js?v=4"></script>
+  <script src="learn/js/learn-app.js?v=8"></script>
+  <script src="js/edu-icons.js?v=11"></script>
+  <script src="js/studio-night.js?v=4"></script>
+  <script src="js/chill-music.js?v=1"></script>
+  <script src="js/i18n-site-dict.js?v=9"></script>
+  <script src="js/i18n-site.js?v=7"></script>
+</body>
+</html>
