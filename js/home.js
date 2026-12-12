@@ -34,7 +34,7 @@
     return '<a class="pl" href="mon-hoc.html#' + s.id + '" style="--c:' + s.c + '"><svg viewBox="0 0 46 46" aria-hidden="true" fill="#0b1124" stroke="' + s.c + '" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">' + GL[s.id].replace('class="s"', 'fill="' + s.c + '"') + '</svg><b>' + L(s.t) + '</b></a>';
   }).join('');
   var introOn = root.classList.contains('hp-intro');
-  var orr = window.Orrery.create({ host: $('orrery'), still: calm, onReveal: function () { root.classList.remove('hp-intro'); } });
+  var orr = window.Orrery.create({ host: $('orrery'), still: calm, avoid: function () { var a = [].slice.call(document.querySelectorAll('#heroA > *')), rg = document.createRange(); rg.selectNodeContents($('hH1')); return a.concat([rg]); }, onReveal: function () { root.classList.remove('hp-intro'); } });
   if (introOn && performance.now() > 2200) { introOn = false; root.classList.remove('hp-intro'); } // máy / mạng chậm: vào thẳng trang
   if (introOn) {
     var EV = ['wheel', 'touchmove', 'keydown'];
