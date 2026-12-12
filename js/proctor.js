@@ -946,7 +946,28 @@
       console.warn("BroadcastChannel not supported:", e);
     }
 
-    // 2. PeerJS (Over the Internet)
+    // 2. PeerJS (Over the Internet) — nạp khi cần để trang chủ mở nhanh; các kênh 0 và 1 hoạt động ngay trong lúc chờ
+    loadPeerLib().then(() => {
+      if (proctorState.roomCode === roomCode) setupPeerChannel(clean, isHost);
+    });
+  }
+
+  let peerLibPromise = null;
+  function loadPeerLib() {
+    if (typeof Peer !== 'undefined') return Promise.resolve();
+    if (!peerLibPromise) {
+      peerLibPromise = new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = 'js/peerjs.min.js';
+        s.onload = resolve;
+        s.onerror = () => { peerLibPromise = null; console.warn('PeerJS unavailable (fallback active)'); resolve(); };
+        document.head.appendChild(s);
+      });
+    }
+    return peerLibPromise;
+  }
+
+  function setupPeerChannel(clean, isHost) {
     try {
       if (typeof Peer !== 'undefined') {
         const peerId = isHost ? ('omr_host_' + clean) : ('omr_cand_' + clean + '_' + proctorState.myInfo.id);

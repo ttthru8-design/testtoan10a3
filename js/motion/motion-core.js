@@ -29,7 +29,7 @@
   };
 
   var mq = function (q) { return !!(window.matchMedia && matchMedia(q).matches); };
-  var reduced = mq('(prefers-reduced-motion: reduce)');
+  var reduced = mq('(prefers-reduced-motion: reduce)') || !!(window.EduLite && window.EduLite.on); // chế độ nhẹ = giảm hiệu ứng
   var finePointer = mq('(hover: hover) and (pointer: fine)');
 
   function detectQuality() {

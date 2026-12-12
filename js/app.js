@@ -2989,6 +2989,55 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     return `<div class="q-meta-tag mt-3"><span>🎯 ${q.level || ''}</span>${q.topic ? `<span>📘 ${q.topic}</span>` : ''}</div>${idLink}`;
   }
 
+  // ---------------------------------------------------------------------
+  // Vẽ đề tiết kiệm (v19): trước đây mỗi lần chọn 1 đáp án là dựng lại cả đề + hàng trăm công thức,
+  // máy yếu đơ ~1 giây. Nay so HTML từng câu với lần trước và chỉ thay câu đã đổi.
+  // Có gì không khớp (đề khác, khung khác, nút bị mất) → vẽ lại toàn bộ như cũ.
+  // ---------------------------------------------------------------------
+  let lastPaint = null;       // { exam, skeleton, items: Map(id → html), cls: Map(id → class), first }
+  let pendingMathRoots = null; // null = cả tờ đề chưa dựng công thức; mảng = chỉ còn các câu vừa thay
+  function paintQuestions(container, exam, html) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    const nodes = [...tpl.content.querySelectorAll('.question-item[id]')];
+    const items = new Map(nodes.map(n => [n.id, n.outerHTML]));
+    const cls = new Map(nodes.map(n => [n.id, n.className]));
+    nodes.forEach(n => n.replaceWith(document.createComment(n.id)));
+    const skeleton = tpl.innerHTML;
+    const prev = lastPaint;
+
+    let changed = null;
+    if (prev && prev.exam === exam && prev.skeleton === skeleton && items.size === nodes.length && prev.items.size === items.size
+        && prev.first && container.firstElementChild === prev.first) {
+      changed = [];
+      for (const n of nodes) {
+        const live = document.getElementById(n.id);
+        if (!prev.items.has(n.id) || !live || !container.contains(live)) { changed = null; break; }
+        if (prev.items.get(n.id) !== items.get(n.id)) changed.push([live, n]);
+      }
+    }
+
+    if (!changed) {
+      container.innerHTML = html;
+      lastPaint = { exam, skeleton, items, cls, first: container.firstElementChild };
+      pendingMathRoots = null;
+      return container;
+    }
+    // Giữ nguyên khung câu, chỉ thay ruột: thay cả khung khiến trình duyệt tính lại CSS của toàn bộ tờ đề.
+    // Class chỉ thêm/bớt phần khác nhau để không mất các class hiệu ứng do fx.js gắn thêm.
+    changed.forEach(([live, n]) => {
+      const was = new Set(prev.cls.get(n.id).split(/\s+/).filter(Boolean)), now = new Set(n.classList);
+      was.forEach(c => { if (!now.has(c)) live.classList.remove(c); });
+      now.forEach(c => { if (!was.has(c)) live.classList.add(c); });
+      live.replaceChildren(...n.childNodes);
+    });
+    lastPaint = { exam, skeleton, items, cls, first: container.firstElementChild };
+    const roots = changed.map(c => c[0]);
+    // Nếu lượt trước chưa kịp dựng công thức thì gộp vào lượt này
+    if (pendingMathRoots) pendingMathRoots = [...new Set(pendingMathRoots.filter(r => r.isConnected).concat(roots))];
+    return { querySelectorAll: sel => roots.flatMap(r => [...r.querySelectorAll(sel)]) };
+  }
+
   function renderQuestions(exam) {
     const container = document.getElementById('examQuestions');
     if (!container || !exam) return;
@@ -2997,6 +3046,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     if (isLit) {
       const navBar = document.getElementById('examQuestionNavBar');
       if (navBar) navBar.classList.add('hidden');
+      lastPaint = null; pendingMathRoots = null;
       renderLiteratureExamPaper(container, exam);
       return;
     }
@@ -3596,9 +3646,10 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       `;
     }
 
-    container.innerHTML = html;
+    // Chỉ thay các câu có HTML khác lần vẽ trước; `fresh` = phần vừa được vẽ mới, cần gắn sự kiện
+    const fresh = paintQuestions(container, exam, html);
 
-    container.querySelectorAll('[data-reset-qfilter]').forEach(btn => {
+    fresh.querySelectorAll('[data-reset-qfilter]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.questionFilter = 'all';
         renderQuestions(exam);
@@ -3606,7 +3657,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       });
     });
 
-    container.querySelectorAll('[data-flag-qid]').forEach(btn => {
+    fresh.querySelectorAll('[data-flag-qid]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const part = parseInt(btn.getAttribute('data-flag-part') || '1', 10);
@@ -3623,7 +3674,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     });
 
     // Attach listeners on paper options
-    container.querySelectorAll('.option-item').forEach(el => {
+    fresh.querySelectorAll('.option-item').forEach(el => {
       el.addEventListener('click', () => {
         if (state.isSubmitted) return;
         const qid = parseInt(el.getAttribute('data-p1-qid'));
@@ -3632,7 +3683,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       });
     });
 
-    container.querySelectorAll('.p2-toggle-btn').forEach(btn => {
+    fresh.querySelectorAll('.p2-toggle-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         if (state.isSubmitted) return;
         const qid = parseInt(btn.getAttribute('data-p2-qid'));
@@ -3642,7 +3693,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       });
     });
 
-    container.querySelectorAll('[data-p3-paper-bubble]').forEach(bubble => {
+    fresh.querySelectorAll('[data-p3-paper-bubble]').forEach(bubble => {
       bubble.addEventListener('click', () => {
         const qid = parseInt(bubble.getAttribute('data-p3-paper-bubble'));
         const col = parseInt(bubble.getAttribute('data-col'));
@@ -3651,14 +3702,14 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       });
     });
 
-    container.querySelectorAll('[data-p3-paper-clear]').forEach(btn => {
+    fresh.querySelectorAll('[data-p3-paper-clear]').forEach(btn => {
       btn.addEventListener('click', () => {
         const qid = parseInt(btn.getAttribute('data-p3-paper-clear'));
         clearPart3Question(qid);
       });
     });
 
-    container.querySelectorAll('[data-p4-note]').forEach(ta => {
+    fresh.querySelectorAll('[data-p4-note]').forEach(ta => {
       ta.addEventListener('input', () => {
         if (state.isSubmitted) return;
         if (!state.answers.part4) state.answers.part4 = {};
@@ -3666,7 +3717,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       });
     });
 
-    container.querySelectorAll('[data-p4-self]').forEach(btn => {
+    fresh.querySelectorAll('[data-p4-self]').forEach(btn => {
       btn.addEventListener('click', () => {
         const qid = parseInt(btn.getAttribute('data-p4-self'));
         const v = parseFloat(btn.getAttribute('data-val'));
@@ -3706,8 +3757,15 @@ window.formatEnglishQuestion = formatEnglishQuestion;
 
   // KaTeX rendering
   function renderMath(targetElem) {
+    if (!targetElem && pendingMathRoots) { // vừa vẽ tiết kiệm → chỉ dựng công thức trong các câu mới thay
+      const roots = pendingMathRoots;
+      pendingMathRoots = [];
+      roots.forEach(r => { if (r.isConnected) renderMath(r); });
+      return;
+    }
     const element = targetElem || document.getElementById('examPaperContainer') || document.body;
     if (typeof renderMathInElement === 'function') {
+      if (!targetElem) pendingMathRoots = [];
       try {
         renderMathInElement(element, {
           delimiters: [

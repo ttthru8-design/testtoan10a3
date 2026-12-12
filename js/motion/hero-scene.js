@@ -128,7 +128,7 @@
   // ---------------- Dừng thật khi khuất / tab ẩn / phòng thi ----------------
   var lastPaused = null;
   function setPaused() {
-    var paused = !heroVisible || document.hidden || M.exam || !!(window.EduGenesis && window.EduGenesis.playing);
+    var paused = !!(window.EduLite && window.EduLite.on) || !heroVisible || document.hidden || M.exam || !!(window.EduGenesis && window.EduGenesis.playing);
     if (paused !== lastPaused && gridEl) { // chỉ đổi khi trạng thái THẬT SỰ đổi
       gridEl.style.setProperty('--mo-play', paused ? 'paused' : 'running');
       lastPaused = paused;
@@ -207,6 +207,7 @@
     if (tag) tag.textContent = (WORLD_NAME[id] || 'Knowledge Core') + ' · kéo để xoay';
   }
   window.addEventListener('edu:genesis-done', function () { setPaused(); });
+  window.addEventListener('edu:lite', function () { destroyScene(); glFailed = true; removeStage(); setPaused(); }); // phát hiện máy chậm khi đang chạy → bỏ 3D, khối cầu CSS hiện lại
   window.addEventListener('edu:world', function (e) { onWorld(e.detail && e.detail.id); });
 
   M.onReady(function () {

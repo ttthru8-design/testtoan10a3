@@ -17,6 +17,7 @@
   var DEBUG = /[?&]genesis=debug\b/.test(location.search); // chỉ để kiểm thử: dừng ở mốc thời gian chọn
   try { if (!DEBUG && sessionStorage.getItem(KEY)) return; } catch (e) { }
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.EduLite && window.EduLite.on && !DEBUG) return; // máy yếu: vào thẳng trang
   if (/[?&](room|join|code|id)=/i.test(location.search)) return;
   if (document.hidden && !DEBUG) return; // mở trong tab nền → không phát (rAF bị dừng, người dùng không xem) // vào thẳng phòng thi / đề → không chen intro
 

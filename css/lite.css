@@ -1,0 +1,16 @@
+/* EduStudio 10 — Chế độ nhẹ (html.edu-lite do js/lite.js đặt). Chỉ tắt trang trí; giữ đồng hồ, cảnh báo, spinner. */
+html.edu-lite *, html.edu-lite *::before, html.edu-lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.edu-lite body::before { animation: none !important; filter: none !important; will-change: auto !important; }
+html.edu-lite body::after { -webkit-mask-image: none; mask-image: none; opacity: .5; }
+html.edu-lite .sn-orb *, html.edu-lite #lobbyStartBtn::before, html.edu-lite .mo-beam path,
+html.edu-lite .ed-orb, html.edu-lite .ed-orb-delay { animation: none !important; }
+html.edu-lite .mo-beam, html.edu-lite .mo-stage, html.edu-lite .mo-boot-laser, html.edu-lite .mo-boot-glow { display: none !important; }
+html.edu-lite .sn-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+/* không còn kính mờ → tăng độ đục để chữ phía sau không lộ qua */
+html.edu-lite #globalStudioHeader { background: #0b0d27 !important; }
+html.edu-lite #examRoomScreen > header { background: #0b0d27 !important; }
+html.edu-lite [id$="Modal"]:not(#fullscreenLockdownModal) > div, html.edu-lite #studioToolsDropdown, html.edu-lite .ed-popover-panel { background: #0f1130 !important; }
+/* công tắc trong Cài đặt */
+.lite-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .28); flex-shrink: 0; }
+.lite-seg button { padding: 6px 10px; border-radius: 9px; font-weight: 700; font-size: 12px; color: #cbd2ee; cursor: pointer; white-space: nowrap; }
+.lite-seg button[aria-pressed="true"] { background: #4f46e5; color: #fff; }

@@ -1418,5 +1418,11 @@ Object.assign(window.EDU_SITE_DICT, {
   "Toán song ngữ": "Bilingual Math",
   "Làm Toán 10 bằng tiếng Anh · chỉ ra đề từ chủ đề đã học": "Grade 10 maths in English · questions only from topics you have learned",
   "Từ vựng STEM": "STEM Vocabulary",
-  "108 thuật ngữ · thẻ ghi nhớ lặp lại ngắt quãng · sổ từ": "108 terms · spaced-repetition flashcards · notebook"
+  "108 thuật ngữ · thẻ ghi nhớ lặp lại ngắt quãng · sổ từ": "108 terms · spaced-repetition flashcards · notebook",
+  "Chế độ nhẹ (máy yếu)": "Lite mode (slow devices)",
+  "Đang bật: tắt 3D và hiệu ứng nền để web mượt hơn": "On: 3D and background effects are off for smoother use",
+  "Đang tắt: hiển thị đủ hiệu ứng": "Off: all effects are shown",
+  "Tự động": "Auto",
+  "Bật": "On",
+  "Tắt": "Off"
 });
