@@ -17,6 +17,7 @@
     acadP: { vi: 'Lộ trình luyện chuyên cho lớp 8 và lớp 9. Xem trước chủ đề dự kiến.', en: 'Advanced maths paths for Grades 8 and 9. Preview the planned topics.' },
     foot: { vi: 'Tiến độ lưu trên trình duyệt này. Đăng nhập để đồng bộ điểm và sổ câu sai giữa các máy.', en: 'Progress is stored in this browser. Sign in to sync scores and your mistake notebook across devices.' }
   };
+  var lock = function (h) { return window.HelioraShell ? HelioraShell.lock(h) : ''; };
   function esc(s) { return E.esc(String(s == null ? '' : s)); }
 
   // ---------- Hệ hành tinh ----------
@@ -34,11 +35,12 @@
   }).join('');
   var introOn = root.classList.contains('hp-intro');
   var orr = window.Orrery.create({ host: $('orrery'), still: calm, onReveal: function () { root.classList.remove('hp-intro'); } });
+  if (introOn && performance.now() > 2200) { introOn = false; root.classList.remove('hp-intro'); } // máy / mạng chậm: vào thẳng trang
   if (introOn) {
     var EV = ['wheel', 'touchmove', 'keydown'];
     var skip = function () { orr.skip(); root.classList.remove('hp-intro'); EV.forEach(function (k) { removeEventListener(k, skip); }); };
     $('skip').addEventListener('click', skip); EV.forEach(function (k) { addEventListener(k, skip, { passive: true }); });
-    orr.play(innerWidth < 900 ? 2.2 : 3.2);
+    orr.play(innerWidth < 900 ? 2.2 : 2.9);
   }
 
   // ---------- Tiếp tục ----------
@@ -60,7 +62,7 @@
     { t: { vi: 'Luyện', en: 'Practise' }, h: 'luyen-tap.html', p: { vi: 'Làm đề như thi thật, nộp là có điểm. Câu sai tự vào sổ để làm lại.', en: 'Sit a paper like the real thing and get marked on submission. Mistakes are saved for later.' }, l: [['luyen-tap.html', { vi: '46 đề Toán, Lí, Anh, Văn', en: '46 papers across four subjects' }], [go('sprint'), { vi: 'Luyện nhanh 10 câu', en: '10-question sprint' }], ['solution-library.html', { vi: 'Tra lời giải theo mã câu', en: 'Look up a solution by ID' }]] },
     { t: { vi: 'Khám phá', en: 'Explore' }, h: 'mo-phong.html', p: { vi: 'Kéo, đổi tham số và xem điều gì xảy ra. Không cần biết trước công thức.', en: 'Drag, change a parameter and see what happens. No formulas needed beforehand.' }, l: [['mo-phong.html', { vi: '33 mô phỏng khoa học', en: '33 science simulations' }], ['kho-cong-thuc.html', { vi: 'Kỹ thuật Dark Arts', en: 'Dark Arts techniques' }], ['tu-vung.html', { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }]] }
   ];
-  function ways() { $('ways').innerHTML = WAYS.map(function (w) { return '<div class="way"><a href="' + w.h + '"><h3>' + L(w.t) + '</h3><p>' + L(w.p, true) + '</p></a><ul>' + w.l.map(function (x) { return '<li><a href="' + x[0] + '">' + L(x[1]) + '</a></li>'; }).join('') + '</ul></div>'; }).join(''); }
+  function ways() { $('ways').innerHTML = WAYS.map(function (w) { return '<div class="way"><a href="' + w.h + '"><h3>' + L(w.t) + '</h3><p>' + L(w.p, true) + '</p></a><ul>' + w.l.map(function (x) { return '<li><a href="' + x[0] + '">' + L(x[1]) + lock(x[0]) + '</a></li>'; }).join('') + '</ul></div>'; }).join(''); }
   function subs() { $('subs').innerHTML = C.subjects.map(function (s) { return '<a class="sub' + (s.exams + s.sims + s.arts ? '' : ' off') + '" href="mon-hoc.html#' + s.id + '" style="--c:' + s.c + '">' + s.art + '<h3>' + L(s.t, true) + '</h3><small>' + C.facts(s, L) + '</small></a>'; }).join(''); }
 
   // ---------- Cuộn để ném: mọi số đo tính từ phương trình ----------
@@ -74,9 +76,10 @@
     var cap = [[{ vi: 'Lúc ném', en: 'Launch' }, { vi: 'góc 55°, tốc độ 20 m/s.', en: 'at 55° with a speed of 20 m/s.' }], [{ vi: 'Đỉnh quỹ đạo', en: 'Highest point' }, { vi: 'vᵧ bằng 0, nhưng vₓ vẫn giữ nguyên.', en: 'vᵧ is zero, yet vₓ has not changed.' }], [{ vi: 'Chạm đất', en: 'Landing' }, { vi: 'tầm xa ' + f1(VX * TF) + ' m, bỏ qua lực cản không khí.', en: 'range ' + f1(VX * TF) + ' m, ignoring air resistance.' }]];
     $('thCap').innerHTML = cap.map(function (c) { return '<li><b>' + L(c[0]) + ':</b> ' + L(c[1]) + '</li>'; }).join('');
     $('thNum').innerHTML = [['t', { vi: 'Thời gian', en: 'Time' }], ['x', { vi: 'Đã bay xa', en: 'Distance' }], ['y', { vi: 'Độ cao', en: 'Height' }], ['v', { vi: 'Vận tốc dọc', en: 'Vertical speed' }]].map(function (r) { return '<div><dt>' + L(r[1]) + '</dt><dd id="th_' + r[0] + '"></dd></div>'; }).join('');
-    pt = -1; drawThrow();
+    pt = -1; if (tv) drawThrow();
   }
   function drawThrow() {
+    if (!$('thP')) return;
     var r = $('throw').getBoundingClientRect(), span = r.height - innerHeight, k = matchMedia('(prefers-reduced-motion: reduce)').matches || span < 50 ? .5 : Math.max(0, Math.min(1, (-r.top / span - .06) / .82)); if (Math.abs(k - pt) < .0005) return; pt = k;
     var t = k * TF, x = VX * t, y = Math.max(0, V0Y * t - G * t * t / 2), vy = V0Y - G * t, a = $('thLx'), b = $('thLy');
     $('thP').setAttribute('d', k ? path(t) : 'M0 0'); $('thB').setAttribute('transform', 'translate(' + sx(x) + ' ' + sy(y) + ')');
@@ -121,7 +124,7 @@
       physics: ['hoc-tap.html', { vi: 'Vật Lí 10, Bài 8', en: 'Physics 10, Lesson 8' }, { vi: 'Bắt đầu ở Bài 8, chuyển động biến đổi và gia tốc. Học xong bài nào, luyện dạng của bài đó.', en: 'Start with Lesson 8, changing motion and acceleration. Finish a lesson, then practise its problem types.' }, sim('pendulum'), { vi: 'Xem con lắc đơn trước', en: 'Try the pendulum first' }],
       chemistry: [sim('atom'), { vi: 'Cấu tạo nguyên tử', en: 'Atomic structure' }, { vi: 'Chưa có bài học Hóa theo giáo trình. Bạn có thể học theo lộ trình mô phỏng, từ nguyên tử đến phản ứng.', en: 'There is no chemistry course yet. You can follow the simulation path instead, from atoms to reactions.' }, 'mon-hoc.html#chemistry', { vi: 'Xem mọi nội dung Hóa', en: 'See all chemistry content' }],
       biology: [sim('cell'), { vi: 'Khám phá tế bào', en: 'Cell explorer' }, { vi: 'Chưa có bài học Sinh theo giáo trình. Bạn có thể học theo lộ trình mô phỏng, từ tế bào đến di truyền.', en: 'There is no biology course yet. You can follow the simulation path instead, from cells to heredity.' }, 'mon-hoc.html#biology', { vi: 'Xem mọi nội dung Sinh', en: 'See all biology content' }],
-      english: [go('handbook'), { vi: 'Sổ ngữ pháp', en: 'Grammar handbook' }, { vi: 'Xem lại ngữ pháp lớp 10, rồi làm một đề Tiếng Anh để kiểm tra.', en: 'Review Grade 10 grammar, then check yourself with an English paper.' }, go('english'), { vi: 'Làm đề Tiếng Anh', en: 'Take an English paper' }],
+      english: [go('english'), { vi: 'đề Tiếng Anh theo Unit', en: 'English papers by unit' }, { vi: 'Chọn Unit đang học và đọc phần giải thích sau khi nộp. Sổ ngữ pháp giúp xem lại phần còn yếu.', en: 'Choose the unit you are studying and read the explanations after you submit. The grammar handbook helps with weak points.' }, go('handbook'), { vi: 'Sổ ngữ pháp', en: 'Grammar handbook' }],
       literature: [go('literature'), { vi: 'Đề Ngữ văn', en: 'Literature papers' }, { vi: 'Chưa có bài giảng Văn. Cách học phù hợp nhất ở đây là viết bài rồi đọc phần chấm và gợi ý.', en: 'There are no literature lessons yet. The best route here is to write an answer, then read the marking notes.' }, go('handbook'), { vi: 'Mở sổ tay', en: 'Open the handbook' }]
     },
     practice: {
@@ -145,7 +148,7 @@
     var b = $('obB'), H = '<div class="ob-top"><span>' + L({ vi: 'Bước ' + (st + 1) + ' trên 3', en: 'Step ' + (st + 1) + ' of 3' }) + '</span><span>' + (st ? '<button type="button" class="ob-x" data-b>' + L({ vi: 'Quay lại', en: 'Back' }) + '</button>' : '') + '<button type="submit" class="ob-x" value="x">' + L({ vi: 'Để sau', en: 'Not now' }) + '</button></span></div><div class="step' + (back ? ' bk' : '') + '">';
     if (st === 0) H += '<h2 id="obH">' + L({ vi: 'Hôm nay bạn muốn…', en: 'Today I want to…' }) + '</h2><div class="ob-o">' + [['learn', { vi: 'Học một phần mới', en: 'Learn something new' }, { vi: 'Đi theo bài, có ví dụ', en: 'Lessons with examples' }], ['practice', { vi: 'Luyện đề', en: 'Practise' }, { vi: 'Làm bài, chấm điểm, sửa sai', en: 'Answer, get marked, fix mistakes' }], ['explore', { vi: 'Khám phá', en: 'Explore' }, { vi: 'Thử mô phỏng, xem điều gì xảy ra', en: 'Try a simulation and see what happens' }]].map(function (x) { return '<button type="button" data-g="' + x[0] + '">' + L(x[1]) + '<small>' + L(x[2]) + '</small></button>'; }).join('') + '</div>';
     else if (st === 1) H += '<h2 id="obH">' + L({ vi: 'Với môn nào?', en: 'Which subject?' }) + '</h2><div class="ob-o s">' + C.subjects.filter(function (s) { return s.id !== 'history'; }).map(function (s) { return '<button type="button" data-s="' + s.id + '" style="--c:' + s.c + '"><i></i><span>' + L(s.t) + '</span></button>'; }).join('') + '</div>';
-    else { var r = R[goal][sj]; H += '<div class="ob-r"><h2 id="obH">' + L({ vi: 'Bắt đầu với ', en: 'Start with ' }) + L(r[1]) + '</h2><p>' + L(r[2], true) + '</p><div class="hero-a"><a class="b1" href="' + r[0] + '">' + L({ vi: 'Bắt đầu', en: 'Start' }) + '</a><a class="b2" href="' + r[3] + '">' + L(r[4]) + '</a></div></div>'; }
+    else { var r = R[goal][sj]; if (lock(r[0]) && !lock(r[3])) r = [r[3], r[4], r[2], r[0], r[1]]; H += '<div class="ob-r"><h2 id="obH">' + L({ vi: 'Bắt đầu với ', en: 'Start with ' }) + L(r[1]) + '</h2><p>' + L(r[2], true) + '</p><div class="hero-a"><a class="b1" href="' + r[0] + '">' + L({ vi: 'Bắt đầu', en: 'Start' }) + '</a><a class="b2" href="' + r[3] + '">' + L(r[4]) + lock(r[3]) + '</a></div></div>'; }
     b.innerHTML = H + '</div>'; var f = b.querySelector('.step button, .step a'); if (f) f.focus({ preventScroll: true });
   }
   document.addEventListener('click', function (e) { if (e.target.closest('[data-start]')) { st = 0; ob.showModal(); step(); } });
@@ -161,11 +164,15 @@
   // ---------- Vẽ ----------
   function text() { document.querySelectorAll('[data-t]').forEach(function (n) { n.innerHTML = L(T[n.dataset.t], true); }); document.title = 'Heliora · ' + L(T.h1).replace(/\.$/, ''); $('planets').setAttribute('aria-label', L({ vi: 'Các môn học', en: 'Subjects' })); }
   function all() { text(); cont(); ways(); subs(); buildThrow(); arts(); lang(); foot(); }
-  all();
+  // phần trên màn hình trước; các khu bên dưới dựng lần lượt sau khung hình đầu để không chặn trang
+  text(); cont();
+  var later = [ways, subs, buildThrow, arts, lang, foot, reveal];
+  (function nextPart() { setTimeout(function () { var f = later.shift(); if (!f) return; f(); nextPart(); }, 16); })();
   E.onChange(function () { all(); $('planets').querySelectorAll('b').forEach(function (b, i) { b.textContent = L(C.subjects[i].t); }); if (ob.open) step(); });
-  (function reveal() {
+  function reveal() {
     if (calm || !('IntersectionObserver' in window)) return;
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.way, .sub, .sec-h, .arts-b, .two > *').forEach(function (el) { if (el.getBoundingClientRect().top < innerHeight) return; el.classList.add('rv'); el.style.setProperty('--d', [].indexOf.call(el.parentNode.children, el) % 4); io.observe(el); });
-  })();
+    var els = [].slice.call(document.querySelectorAll('.way, .sub, .sec-h, .arts-b, .two > *')), tops = els.map(function (el) { return el.getBoundingClientRect().top; });
+    els.forEach(function (el, i) { if (tops[i] < innerHeight) return; el.classList.add('rv'); el.style.setProperty('--d', [].indexOf.call(el.parentNode.children, el) % 4); io.observe(el); });
+  }
 })();

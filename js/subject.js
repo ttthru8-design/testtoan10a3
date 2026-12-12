@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var E = window.EduLang, C = window.Cosmos, $ = function (i) { return document.getElementById(i); }, L = function (o, h) { return E.L(o, h); }, go = C.go;
+  var lock = function (h) { return window.HelioraShell ? HelioraShell.lock(h) : ''; };
   var sim = function (id) { return 'mo-phong.html#sim=' + id; };
   // start: thứ tự nên đi · model: mô hình 3D đang hiển thị gì và đơn giản hoá ở đâu · gap: điều chưa có, nói thẳng
   var D = {
@@ -33,7 +34,7 @@
     },
     english: {
       lead: { vi: 'Đề 40 câu theo từng Unit, sổ ngữ pháp và từ vựng khoa học.', en: '40-question papers by unit, a grammar handbook and science vocabulary.' },
-      start: [[go('handbook'), { vi: 'Mở sổ ngữ pháp và xem lại một điểm yếu', en: 'Open the grammar handbook and review a weak point' }], [go('english'), { vi: 'Làm một đề Tiếng Anh 10', en: 'Take a Grade 10 English paper' }], [go('notebook'), { vi: 'Làm lại những câu sai', en: 'Retry the questions you missed' }]],
+      start: [[go('english'), { vi: 'Làm một đề Tiếng Anh 10', en: 'Take a Grade 10 English paper' }], [go('handbook'), { vi: 'Mở sổ ngữ pháp và xem lại điểm yếu', en: 'Open the grammar handbook and review a weak point' }], [go('notebook'), { vi: 'Làm lại những câu sai', en: 'Retry the questions you missed' }]],
       more: [['tu-vung.html', { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }], ['toan-song-ngu.html', { vi: 'Toán bằng tiếng Anh', en: 'Maths in English' }]],
       model: { vi: 'Các từ nối nhau thành câu. Đây là hình minh họa, không phải cây cú pháp đầy đủ.', en: 'Words linking into sentences. This is an illustration, not a full syntax tree.' }
     },
@@ -50,7 +51,7 @@
     }
   };
   var ids = C.subjects.map(function (s) { return s.id; }), cur = ids.indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : 'math';
-  var row = function (h, a, b) { return '<li><a href="' + h + '"><span>' + a + '</span>' + (b ? '<small>' + b + '</small>' : '') + '</a></li>'; };
+  var row = function (h, a, b) { return '<li><a href="' + h + '"><span>' + a + '</span>' + (lock(h) || (b ? '<small>' + b + '</small>' : '')) + '</a></li>'; };
   var LV = [{ vi: 'Cơ bản', en: 'Basic' }, { vi: 'Vừa', en: 'Medium' }, { vi: 'Khó', en: 'Hard' }];
   var DF = { foundation: { vi: 'Nền tảng', en: 'Foundation' }, intermediate: { vi: 'Trung cấp', en: 'Intermediate' }, advanced: { vi: 'Nâng cao', en: 'Advanced' }, olympiad: { vi: 'Chuyên', en: 'Olympiad' } };
 
@@ -61,7 +62,7 @@
     $('sjTabs').setAttribute('aria-label', L({ vi: 'Chọn môn', en: 'Choose a subject' }));
     $('sjHead').innerHTML = '<h1>' + L(s.t, true) + '</h1><p class="q">' + L(s.q, true) + '</p><p>' + L(d.lead, true) + '</p>';
     $('sjNote').innerHTML = '<b>' + L({ vi: 'Mô hình', en: 'Model' }) + '</b> ' + L(d.model);
-    if (d.start.length) H += '<section class="sj-go"><h2>' + L({ vi: 'Nên đi theo thứ tự này', en: 'A good order to follow' }) + '</h2><ol>' + d.start.map(function (x) { return '<li><a href="' + x[0] + '">' + L(x[1], true) + '</a></li>'; }).join('') + '</ol></section>';
+    if (d.start.length) H += '<section class="sj-go"><h2>' + L({ vi: 'Nên đi theo thứ tự này', en: 'A good order to follow' }) + '</h2><ol>' + d.start.map(function (x) { return '<li><a href="' + x[0] + '"><span>' + L(x[1], true) + lock(x[0]) + '</span></a></li>'; }).join('') + '</ol></section>';
     if (d.gap) H += '<p class="sj-gap">' + L(d.gap, true) + '</p>';
     var sims = (window.SimRegistry || []).filter(function (x) { return x.subject === cur; }), arts = (window.VaultIndex || []).filter(function (x) { return x.s === cur; }), cols = '';
     if (sims.length) cols += '<section><h2>' + L({ vi: sims.length + ' mô phỏng', en: sims.length + ' simulations' }) + '</h2><ul class="rows">' + sims.map(function (x) { return row(x.existing ? x.href : sim(x.id), L(x.title), L(LV[x.level - 1])); }).join('') + '</ul></section>';

@@ -81,3 +81,19 @@ Intro: chính canvas của hero diễn intro rồi camera lùi về vị trí he
 ## 7. Checkpoint
 
 1. Plan · 2. Tách trang + khung chung · 3. Trang chủ + intro + onboarding · 4. Môn học, mô phỏng, Dark Arts, không gian cá nhân · 5. Cosmic Academy · 6. QA. Mỗi chặng một commit trên nhánh local.
+
+## 8. Kết quả kiểm thử (chạy trên máy, Chrome headless, 2026-12-12)
+
+| Kiểm tra | Kết quả |
+|---|---|
+| 474 thao tác ngẫu nhiên trên 6 đề (1001, 2001, 3001, 1013, 2005, 1005), so với v19 | Đáp án, phiếu OMR, HTML câu hỏi (bỏ tên thương hiệu) và điểm giống hệt |
+| Phòng thi giám thị – thí sinh | Giám thị thấy thí sinh, phát đề được |
+| Link cũ `?room=`, `?joinClass=`, đặt lại mật khẩu | Chuyển đúng sang `luyen-tap.html` |
+| 18 lối `#go=`, 18 tổ hợp gợi ý, 108 liên kết | Không có đích chết |
+| 13 trang × 1366 và 390 px; trang chủ và môn học ở 820 px | Không tràn ngang, không lỗi JS |
+| Giảm chuyển động, chế độ nhẹ | Không intro, không nội dung bị ẩn |
+| Trang chủ, CPU thường | FCP 0,8 s · LCP 3,0 s (gồm intro) · CLS 0 · INP 112 ms · 60 FPS |
+| Trang chủ, CPU chậm 6× | FCP 1,9 s · tiêu đề 2,5 s khi không intro · cuộn 52 FPS |
+
+Chưa kiểm: đăng nhập thật (học sinh, giáo viên, admin), đồng bộ Supabase, iPhone/Safari, Firefox.
+Công cụ: `node tools/build-index.node.js` (chỉ mục kỹ thuật + đối chiếu số liệu), `node tools/bump.node.js <mốc>` (tăng `?v=`).

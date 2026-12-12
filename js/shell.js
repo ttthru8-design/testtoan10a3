@@ -57,6 +57,10 @@
       { h: 'do-phu-song-ngu.html', t: { vi: 'Độ phủ song ngữ', en: 'Language coverage' }, d: { vi: 'Nội dung nào đã có tiếng Anh', en: 'What has been translated so far' }, role: 'admin' }] }
   ];
   var BELONG = { 'mon-hoc': 'explore', 'mo-phong': 'explore', 'kho-cong-thuc': 'explore', 'tu-vung': 'explore', 'hoc-tap': 'learn', 'toan-song-ngu': 'learn', sat: 'learn', 'cosmic-academy': 'learn', 'luyen-tap': 'practice', 'solution-library': 'practice', 'khong-gian': 'me', 'do-phu-song-ngu': 'me' };
+  // Khách: báo trước mục nào sẽ hỏi đăng nhập (chỉ là nhãn; cổng quyền vẫn ở cloud-auth.js và máy chủ)
+  var LOCK = /#go=(geo|note|sprint|handbook|notebook|class|join|teacher|proctor)$|hoc-tap\.html#sim=/;
+  var guest = function () { return !hasSession(); };
+  var LK = function (h) { return LOCK.test(h) && guest() ? '<span class="hl-lk">' + L({ vi: 'Cần đăng nhập', en: 'Sign-in needed' }) + '</span>' : ''; };
   var role = ''; try { role = localStorage.getItem('hl_role') || ''; } catch (e) { }
   var svg = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>'; };
   var MARK = '<img src="images/brand/heliora-mark.svg" width="40" height="40" alt="">';
@@ -83,7 +87,7 @@
     pane.setAttribute('role', 'region'); pane.setAttribute('aria-label', L(g.t));
     pane.innerHTML = '<div class="hl-pane-h"><h2>' + L(g.t) + '</h2><p>' + L(g.d) + '</p></div><ul>' + g.items.filter(function (i) { return !i.role || role === i.role; }).map(function (i, n) {
       var here = i.h.replace(/\.html$/, '') === page;
-      return (i.sec ? '<li class="hl-sec">' + L(i.sec) + '</li>' : '') + '<li style="--i:' + n + '"><a href="' + i.h + '"' + (here ? ' aria-current="page"' : '') + '><b>' + L(i.t) + (i.soon ? ' <em>Coming soon</em>' : '') + '</b><small>' + L(i.d) + '</small>' + (i.k ? '<kbd>' + i.k + '</kbd>' : '') + '</a></li>'; }).join('') + '</ul>' + langBtns();
+      return (i.sec ? '<li class="hl-sec">' + L(i.sec) + '</li>' : '') + '<li style="--i:' + n + '"><a href="' + i.h + '"' + (here ? ' aria-current="page"' : '') + '><b>' + L(i.t) + (i.soon ? ' <em>Coming soon</em>' : '') + LK(i.h) + '</b><small>' + L(i.d) + '</small>' + (i.k ? '<kbd>' + i.k + '</kbd>' : '') + '</a></li>'; }).join('') + '</ul>' + langBtns();
   }
   function setOpen(id, focus) {
     if (id === open) id = null;
@@ -160,5 +164,5 @@
     var noteRole = function () { var C = window.CloudAuth, r = C ? (C.isAdmin() ? 'admin' : C.isTeacher() ? 'teacher' : C.isLoggedIn() ? 'student' : '') : ''; if (r === '' && hasSession()) return; if (r !== role) { role = r; try { if (r) localStorage.setItem('hl_role', r); else localStorage.removeItem('hl_role'); } catch (e) { } if (open) paintPane(open); } };
     window.addEventListener('load', function () { var ar = doc.getElementById('headerAuthArea'); if (ar) new MutationObserver(noteRole).observe(ar, { childList: true }); setTimeout(noteRole, 1500); });
   }
-  window.HelioraShell = { open: setOpen, NAV: NAV, get role() { return role; } };
+  window.HelioraShell = { open: setOpen, NAV: NAV, lock: LK, guest: guest, get role() { return role; } };
 })();

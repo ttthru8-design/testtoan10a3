@@ -19,7 +19,7 @@
       W = host.clientWidth; H = host.clientHeight; D = Math.min(window.devicePixelRatio || 1, 1.75);
       cv.width = Math.round(W * D); cv.height = Math.round(H * D);
       var wide = W >= 900;
-      home = wide ? { x: W * .69, y: H * .5, r: Math.min(W * .37, H * .66), k: .47, rot: -.26 } : { x: W * .5, y: H * .3, r: Math.min(W * .53, H * .33), k: .5, rot: -.26 };
+      home = wide ? { x: W * .69, y: H * .5, r: Math.min(W * .37, H * .66), k: .47, rot: -.26 } : { x: W * .5, y: Math.min(H * .28, W * .52), r: Math.min(W * .53, H * .33), k: .5, rot: -.26 };
       if (!intro) paint(1);
     }
     function pos(i, a, c) { var r = A[i] * c.r, x = Math.cos(a) * r, y = Math.sin(a) * r * c.k, cs = Math.cos(c.rot), sn = Math.sin(c.rot); return [c.x + x * cs - y * sn, c.y + x * sn + y * cs, Math.sin(a)]; }
@@ -54,13 +54,13 @@
     }
     function place(p) {
       for (var i = 0; i < planets.length; i++) {
-        var a = PH[i] - T / (T0 * Math.pow(A[i] / A[0], 1.5)) * Math.PI * 2, q = pos(i, a, cam), v = p < 1 ? out(seg(p, .4 + i * .04, .62 + i * .04)) : 1, e = planets[i];
+        var a = PH[i] - T / (T0 * Math.pow(A[i] / A[0], 1.5)) * Math.PI * 2, q = pos(i, a, cam), v = p < 1 ? out(seg(p, .6 + i * .03, .78 + i * .03)) : 1, e = planets[i];
         e.style.transform = 'translate3d(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px,0) scale(' + ((.9 + .16 * q[2]) * v).toFixed(3) + ')'; e.style.opacity = v;
       }
     }
     function frame(now) {
-      raf = 0; var dt = Math.min(50, now - last) / 1000; last = now;
-      if (intro) { intro.t += dt; T += dt * .6; var p = Math.min(1, intro.t / intro.d); if (p >= .66 && !intro.ui) { intro.ui = 1; o.onReveal && o.onReveal(); } paint(p); if (p >= 1) end(); }
+      raf = 0; var raw = Math.min(250, now - last) / 1000, dt = Math.min(.05, raw); last = now;
+      if (intro) { intro.t += raw; T += dt * .6; var p = Math.min(1, intro.t / intro.d); if (p >= .66 && !intro.ui) { intro.ui = 1; o.onReveal && o.onReveal(); } paint(p); if (p >= 1) end(); }
       else { if (hover < 0) T += dt; place(1); }
       kick();
     }

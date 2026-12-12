@@ -7,10 +7,10 @@
   'use strict';
 
   const BANK_FILE_BY_SUBJECT = {
-    math: { src: 'data/exams.js?v=hk4-id2', varName: 'EXAM_DATA', deepSrc: 'data/deep_math.js?v=1' },
-    physics: { src: 'data/physics_exams.js?v=hk4-id2', varName: 'PHYSICS_EXAM_DATA', deepSrc: 'data/deep_physics.js?v=1' },
-    english: { src: 'data/english_exams.js?v=3-id2', varName: 'ENGLISH_EXAM_DATA', deepSrc: 'data/deep_english.js?v=1' },
-    literature: { src: 'data/literature_exams.js?v=2-id1', varName: 'LITERATURE_EXAM_DATA', deepSrc: 'data/deep_literature.js?v=1' }
+    math: { src: 'data/exams.js?v=hk4-id2', varName: 'EXAM_DATA', deepSrc: 'data/deep_math.js?v=2' },
+    physics: { src: 'data/physics_exams.js?v=hk4-id2', varName: 'PHYSICS_EXAM_DATA', deepSrc: 'data/deep_physics.js?v=2' },
+    english: { src: 'data/english_exams.js?v=3-id2', varName: 'ENGLISH_EXAM_DATA', deepSrc: 'data/deep_english.js?v=2' },
+    literature: { src: 'data/literature_exams.js?v=2-id1', varName: 'LITERATURE_EXAM_DATA', deepSrc: 'data/deep_literature.js?v=2' }
   };
 
   const state = {
