@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Seven Knowledge Worlds (lớp DOM)
+   Heliora — Seven Knowledge Worlds (lớp DOM)
    - Thêm 3 tab PREPARING (Hóa, Sinh, Sử) vào thanh chọn môn — nút MỚI,
      không đụng 4 nút hiện có (id/class/listener giữ nguyên).
    - Bấm tab PREPARING → bảng giới thiệu "đang được chuẩn bị" + camera 3D bay

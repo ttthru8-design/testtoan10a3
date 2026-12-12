@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Subject-Adaptive Solution Renderer
+ * Heliora — Subject-Adaptive Solution Renderer
  * Supports Mathematics (C1), Physics (C2), English (C3), Literature (C4),
  * KaTeX rendering, collapsible reasoning steps, and action controls (D3).
  */

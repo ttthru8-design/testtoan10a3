@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Study Hub Module
+ * Heliora — Study Hub Module
  * Features: Theme (Light/Dark), Study Streak & Dashboard Snapshot,
  * Question Flagging & Interactive Review Notebook (Sổ Ôn Tập),
  * Quick Sprint Quiz (Luyện Nhanh 10 Câu), and Formula/Grammar Handbook (Sổ Công Thức).

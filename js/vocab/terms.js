@@ -1,7 +1,7 @@
 /* =====================================================================
    STEM Vocabulary Universe — thuật ngữ Toán · Lí · Hoá · Sinh lớp 10
    Mỗi thuật ngữ: tiếng Anh, tiếng Việt, định nghĩa ngắn hai ngữ, ví dụ,
-   và (nếu có) mô phỏng liên quan. Định nghĩa do EduStudio biên soạn.
+   và (nếu có) mô phỏng liên quan. Định nghĩa do Heliora biên soạn.
    ===================================================================== */
 (function () {
   'use strict';

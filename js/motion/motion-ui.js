@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Reactive UI (v12)
+   Heliora — Reactive UI (v12)
    - Viền phản sáng theo con trỏ (specular) cho các thẻ có thật trên trang
    - Thẻ nghiêng 3D ≤ 4° (chỉ chuột, chỉ 1 thẻ một lúc) — dùng thuộc tính
      `rotate` riêng nên KHÔNG ghi đè `transform` sẵn có của thẻ

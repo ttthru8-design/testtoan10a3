@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Deep Pedagogical Physics 10 Solutions (315 items)
+ * Heliora — Deep Pedagogical Physics 10 Solutions (315 items)
  * SI conversions, reference frames, law derivations, misconception traps & Casio 580/880 guides.
  */
 (function (root) {

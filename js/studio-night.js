@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio — "Studio đêm" (v11): chuyển động có chủ đích
+   Heliora — "Studio đêm" (v11): chuyển động có chủ đích
    - Khối 3D "hành tinh môn học" ở phần đầu (đổi kí hiệu theo môn)
    - Con trượt của thanh chọn môn (lò xo)
    - Viền sáng của thẻ đi theo con trỏ

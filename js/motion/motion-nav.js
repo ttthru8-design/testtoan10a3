@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Điều hướng chuyển động (v12)
+   Heliora — Điều hướng chuyển động (v12)
    - Lenis: cuộn mượt CHỈ ở sảnh trang chủ; tự huỷ khi vào phòng thi;
      bỏ qua vùng cuộn riêng, modal, phần tử cố định
    - GSAP ScrollTrigger: hiện dần theo nhóm cho phần BÊN DƯỚI màn hình đầu

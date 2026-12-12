@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Nghi thức mở niêm phong (v12) — CHỈ LÀ LỚP TRÌNH BÀY
+   Heliora — Nghi thức mở niêm phong (v12) — CHỈ LÀ LỚP TRÌNH BÀY
    Kích hoạt từ trạng thái thành công ĐÃ CÓ của app.js:
      checkAndRenderExamPaper() → mã đúng → #examSealedNotice thêm "hidden"
      và #examQuestions bỏ "hidden" (đồng hồ đã được app.js khởi chạy trước đó).

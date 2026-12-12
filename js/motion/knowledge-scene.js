@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Knowledge Universe (Three.js)
+   Heliora — Knowledge Universe (Three.js)
    1 renderer · 1 canvas · 1 scene · 7 "world" groups dựng LƯỜI (chỉ khi cần)
    - Knowledge Core: biểu tượng riêng — 2 khối đa diện đối ngẫu lồng nhau
      (icosa ↔ dodeca), lõi sáng, nút phát sáng, vector, 2 vành quỹ đạo.

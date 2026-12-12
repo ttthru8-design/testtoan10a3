@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Site Admin Studio & Live Website Customization
+ * Heliora — Site Admin Studio & Live Website Customization
  * Exclusively accessible to accounts with server-verified role === 'admin'.
  * Persists global settings in `public.site_settings` and manages member roles.
  */
@@ -10,7 +10,7 @@
 
   const DEFAULT_CONFIG = {
     branding: {
-      siteTitle: 'EduStudio 10',
+      siteTitle: 'Heliora',
       siteBadge: 'OMR',
       siteSubtitle: 'Toán • Vật Lí • Tiếng Anh • Ngữ Văn',
       heroOverrideTitle: '',
@@ -425,7 +425,7 @@
 
     const learnBrand = document.getElementById('learnHeaderBrandTitle');
     if (learnBrand) {
-      learnBrand.textContent = `${b.siteTitle || 'EduStudio 10'} • Cổng Học Tập Vật Lí`;
+      learnBrand.textContent = `${b.siteTitle || 'Heliora'} • Cổng Học Tập Vật Lí`;
     }
 
     const footerEl = document.getElementById('siteCustomFooter');

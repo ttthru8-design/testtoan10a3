@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Motion core (v12)
+   Heliora — Motion core (v12)
    Lớp TRÌNH BÀY thuần: không gọi, không thay thế hàm nghiệp vụ nào.
    - Thông số chuyển động dùng chung (token)
    - Mức chất lượng high / balanced / low (+ giảm hiệu ứng)

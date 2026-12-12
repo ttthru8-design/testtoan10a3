@@ -13,12 +13,12 @@
     empty: { vi: 'Không có mô phỏng phù hợp.', en: 'No matching simulations.' }
   };
   var COL = { math: 'var(--u-math)', physics: 'var(--u-physics)', chemistry: 'var(--u-chemistry)', biology: 'var(--u-biology)' };
-  var filter = 'all', q = '', live = null;
+  var filter = 'all', q = '', lv = 0, tp = '', live = null;
   var $ = function (id) { return document.getElementById(id); };
 
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); }
   function match(s) {
-    if (filter !== 'all' && s.subject !== filter) return false; if (!q) return true;
+    if (filter !== 'all' && s.subject !== filter) return false; if (lv && s.level !== lv) return false; if (tp && s.topic.vi !== tp) return false; if (!q) return true;
     var hay = norm([s.title.vi, s.title.en, s.desc.vi, s.desc.en, s.topic.vi, s.topic.en].concat(s.tags || []).join(' '));
     return norm(q).split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
   }
@@ -31,6 +31,10 @@
     var p = SimKit.progress(), own = REG.filter(function (s) { return !s.existing; });
     $('uStats').innerHTML = [[own.length, TXT.nSims], [REG.length - own.length, TXT.nExisting], [Object.keys(p).filter(function (k) { return p[k].visited; }).length, TXT.nOpened], [Object.keys(p).filter(function (k) { return p[k].challenge; }).length, TXT.nDone]]
       .map(function (x) { return '<div><b>' + x[0] + '</b>' + L(x[1]) + '</div>'; }).join('');
+    var LV = [{ vi: 'Mọi độ khó', en: 'Any difficulty' }, { vi: 'Cơ bản', en: 'Basic' }, { vi: 'Vừa', en: 'Medium' }, { vi: 'Khó', en: 'Hard' }];
+    $('uLevel').innerHTML = LV.map(function (o, i) { return i && !REG.some(function (s) { return s.level === i; }) ? '' : '<option value="' + i + '"' + (lv === i ? ' selected' : '') + '>' + L(o) + '</option>'; }).join('');
+    var seen = {}; $('uTopic').innerHTML = '<option value="">' + L({ vi: 'Mọi chủ đề', en: 'Any topic' }) + '</option>' + REG.filter(function (s) { return (filter === 'all' || s.subject === filter) && !seen[s.topic.vi] && (seen[s.topic.vi] = 1); }).map(function (s) { return '<option value="' + s.topic.vi + '"' + (tp === s.topic.vi ? ' selected' : '') + '>' + L(s.topic) + '</option>'; }).join('');
+    $('uLevel').setAttribute('aria-label', L({ vi: 'Độ khó', en: 'Difficulty' })); $('uTopic').setAttribute('aria-label', L({ vi: 'Chủ đề', en: 'Topic' }));
     renderList(); renderPaths();
   }
   function renderList() {
@@ -59,15 +63,16 @@
       .catch(function () { $('uMount').innerHTML = '<p style="color:#fb7185">Không tải được mô phỏng. / Could not load the simulation.</p>'; });
   }
   function close() { if (live) { live.dispose(); live = null; } $('uView').hidden = true; $('uMain').hidden = false; renderStatic(); }
-  function route() { var m = /sim=([\w-]+)/.exec(location.hash); if (m) open(m[1]); else close(); }
+  function route() { var m = /sim=([\w-]+)/.exec(location.hash); if (m) return open(m[1]); var k = /mon=(math|physics|chemistry|biology)/.exec(location.hash); if (k) { filter = k[1]; tp = ''; } close(); }
 
   document.addEventListener('click', function (e) {
     var lb = e.target.closest('.u-lang button'); if (lb) { EduLang.set(lb.dataset.l); return; }
-    var ch = e.target.closest('.u-chip'); if (ch) { filter = ch.dataset.f; renderStatic(); return; }
+    var ch = e.target.closest('.u-chip'); if (ch) { filter = ch.dataset.f; tp = ''; renderStatic(); return; }
     var go = e.target.closest('[data-go]'); if (go) { var s = byId[go.dataset.go]; location.hash = s && s.existing ? '' : 'sim=' + go.dataset.go; if (s && s.existing) location.href = s.href; }
   });
   $('uList').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('u-item')) { e.preventDefault(); e.target.click(); } });
   $('uSearch').addEventListener('input', function () { q = this.value.trim(); renderList(); });
+  $('uLevel').addEventListener('change', function () { lv = +this.value; renderList(); }); $('uTopic').addEventListener('change', function () { tp = this.value; renderList(); });
   $('uBack').addEventListener('click', function () { history.pushState('', '', location.pathname + location.search); route(); });
   window.addEventListener('hashchange', route);
   EduLang.onChange(function () { if ($('uView').hidden) renderStatic(); else { document.querySelectorAll('.u-lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === EduLang.mode); }); $('uBack').textContent = t('back'); document.querySelectorAll('[data-i]').forEach(function (el) { var k = el.dataset.i; if (TXT[k]) el.innerHTML = L(TXT[k], k !== 'h1'); }); } });
@@ -81,7 +86,7 @@
       var W = cv.clientWidth, H = cv.clientHeight; g.clearRect(0, 0, W, H);
       pts.forEach(function (p) { p[0] = (p[0] + p[2] + W) % W; p[1] = (p[1] + p[3] + H) % H; });
       for (var i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) { var dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1], d = dx * dx + dy * dy; if (d < 12000) { g.strokeStyle = 'rgba(244,234,216,' + (.12 * (1 - d / 12000)) + ')'; g.beginPath(); g.moveTo(pts[i][0], pts[i][1]); g.lineTo(pts[j][0], pts[j][1]); g.stroke(); } }
-      pts.forEach(function (p, i) { g.fillStyle = i % 9 ? 'rgba(244,234,216,.5)' : '#ff7a1a'; g.fillRect(p[0], p[1], 1.6, 1.6); });
+      pts.forEach(function (p, i) { g.fillStyle = i % 9 ? 'rgba(244,234,216,.5)' : '#f2b866'; g.fillRect(p[0], p[1], 1.6, 1.6); });
       if (!rm && vis && !document.hidden && !$('uMain').hidden) raf = requestAnimationFrame(frame); else raf = 0;
     }
     size(); frame(); window.addEventListener('resize', size);

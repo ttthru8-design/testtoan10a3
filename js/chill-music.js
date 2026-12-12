@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Nhạc nền chill (lo-fi) tự sinh bằng Web Audio (v10)
+   Heliora — Nhạc nền chill (lo-fi) tự sinh bằng Web Audio (v10)
    - Không dùng file nhạc nào: hợp âm, bass, trống, giai điệu đều được
      tổng hợp trực tiếp trong trình duyệt → không vướng bản quyền, 0 KB tải.
    - 3 "phòng nghe": Chiều hè · Mưa đêm · Thư viện. Có tiếng mưa, tiếng đĩa than.
@@ -180,7 +180,7 @@
   function css() {
     var st = document.createElement('style'); st.id = 'eduMusicCss';
     st.textContent = [
-      '#eduMusic{position:fixed;left:14px;bottom:14px;z-index:60;font-family:"Supreme","Be Vietnam Pro",system-ui,sans-serif;color:#2a2342}',
+      '#eduMusic{position:fixed;left:calc(14px + var(--rail,0px));bottom:calc(14px + var(--botbar,0px));z-index:60;font-family:"Supreme","Be Vietnam Pro",system-ui,sans-serif;color:#2a2342}',
       '#eduMusic .em-pill{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:999px;border:1px solid rgba(124,92,255,.25);background:rgba(255,252,246,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px -10px rgba(76,52,160,.45);cursor:pointer;font:700 12px/1 inherit;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}',
       '#eduMusic .em-pill:hover{transform:translateY(-2px) scale(1.03)}#eduMusic .em-pill:active{transform:scale(.95)}',
       '#eduMusic .em-ico{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#efeaff,#ffe9f0)}#eduMusic .em-ico svg{width:18px;height:18px}',
@@ -199,7 +199,7 @@
       'html[data-theme="dark"] #eduMusic{color:#ece8ff}html[data-theme="dark"] #eduMusic .em-pill,html[data-theme="dark"] #eduMusic .em-panel{background:rgba(30,26,58,.92);border-color:rgba(196,181,253,.25)}',
       'html[data-theme="dark"] #eduMusic .em-mood{background:#2a2550;color:#ece8ff;border-color:rgba(196,181,253,.2)}html[data-theme="dark"] #eduMusic .em-mood.sel{background:#3d3480}html[data-theme="dark"] #eduMusic .em-ico{background:#3a3270}',
       'body.in-exam #eduMusic .em-lbl{display:none}',
-      '@media (max-width:640px){#eduMusic{left:10px;bottom:10px}#eduMusic .em-lbl{display:none}}',
+      '@media (max-width:640px){#eduMusic{left:10px;bottom:calc(10px + var(--botbar,0px))}#eduMusic .em-lbl{display:none}}',
       '@media print{#eduMusic{display:none}}'
     ].join('\n');
     document.head.appendChild(st);

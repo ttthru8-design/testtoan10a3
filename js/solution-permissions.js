@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Solution Library Access & Permission Control
+ * Heliora — Solution Library Access & Permission Control
  * Rules (Phần E):
  * - NEVER trust URL ?submitted=true or localStorage flags (isSubmitted=true) to unlock closed exams!
  * - Server-verified exam submissions (`exam_submissions` table / synced cloud `exam_history`) unlock closed exams.

@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Independent Solution Library Controller
+ * Heliora — Independent Solution Library Controller
  * Coordinates URL routing (?id=XXXXXX), debounced paginated search,
  * on-demand single-subject loading, permissions, feedback, and Admin CMS.
  */
@@ -282,7 +282,7 @@
         srv.code === 'UNPUBLISHED' ? '📝' : (srv.code === 'SUBMISSION_REQUIRED' ? '🔒' : '🔍'),
         srv.code === 'NOT_FOUND' ? 'Không tìm thấy câu hỏi' : (srv.code === 'UNPUBLISHED' ? 'Lời giải chưa xuất bản' : 'Cần hoàn thành bài thi'),
         srv.message,
-        srv.code === 'SUBMISSION_REQUIRED' ? `<a href="index.html" class="sol-btn sol-btn--primary">Về phòng thi để nộp bài</a>` : ''
+        srv.code === 'SUBMISSION_REQUIRED' ? `<a href="luyen-tap.html" class="sol-btn sol-btn--primary">Về phòng thi để nộp bài</a>` : ''
       );
       return;
     }
@@ -290,7 +290,7 @@
     // 2) Resolve question metadata from server OR lightweight manifest
     let qMeta = (srv && srv.ok && srv.question) ? srv.question : root.SolutionSearch.findManifestById(id);
     if (!qMeta) {
-      renderErrorState(main, '🔍', 'Không tìm thấy mã #' + id, 'Mã câu hỏi 6 chữ số này chưa tồn tại trong thư viện EduStudio 10.');
+      renderErrorState(main, '🔍', 'Không tìm thấy mã #' + id, 'Mã câu hỏi 6 chữ số này chưa tồn tại trong thư viện Heliora.');
       return;
     }
 
@@ -306,7 +306,7 @@
         access.message,
         access.code === 'AUTH_REQUIRED'
           ? `<button type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('login','Mở lời giải đề kín')" class="sol-btn sol-btn--primary">🔑 Đăng nhập tài khoản</button>`
-          : (access.code === 'SUBMISSION_REQUIRED' ? `<a href="index.html" class="sol-btn sol-btn--primary">Làm bài &amp; Nộp bài trên EduStudio</a>` : '')
+          : (access.code === 'SUBMISSION_REQUIRED' ? `<a href="luyen-tap.html" class="sol-btn sol-btn--primary">Làm bài &amp; Nộp bài trên Heliora</a>` : '')
       );
       return;
     }
@@ -470,7 +470,7 @@
       const res = root.SolutionAdmin.createNewQuestionWithCentralId({
         subject: document.getElementById('solNewSubj').value,
         examCode: document.getElementById('solNewExamCode').value,
-        examName: 'Câu hỏi biên soạn EduStudio',
+        examName: 'Câu hỏi biên soạn Heliora',
         topic: document.getElementById('solNewTopic').value,
         difficulty: document.getElementById('solNewDiff').value,
         excerpt: document.getElementById('solNewQuestion').value,

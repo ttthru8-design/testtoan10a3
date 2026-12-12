@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Deep Pedagogical English 10 Solutions (600 items)
+ * Heliora — Deep Pedagogical English 10 Solutions (600 items)
  * Complete Vietnamese translations, sibling context excerpts, A/B/C/D glosses, and grammar traps.
  */
 (function (root) {

@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Chế độ nhẹ cho máy yếu (v19)
+   Heliora — Chế độ nhẹ cho máy yếu (v19)
    - Nạp sớm trong <head>: quyết định trước khi vẽ khung hình đầu tiên.
    - Tự động: RAM ≤ 4 GB, CPU ≤ 4 luồng, hoặc trình duyệt bật Tiết kiệm dữ liệu.
    - Máy trông mạnh nhưng vẫn giật: đo khung hình ở sảnh, chậm liên tục thì tự chuyển và nhớ cho lần sau.

@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Danh mục 7 môn học (metadata, chỉ đọc)
+   Heliora — Danh mục 7 môn học (metadata, chỉ đọc)
    - AVAILABLE: môn đang chạy thật — mọi hành vi do app.js (switchSubject) xử lý.
    - PREPARING: chỉ có không gian giới thiệu. KHÔNG có đề, bài tập, lời giải.
    Khi có PDF học liệu chính thức, bổ sung vào `resources` (chapters/lessons…)

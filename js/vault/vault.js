@@ -47,12 +47,9 @@
     navLearn: { vi: 'Học tập Vật Lí', en: 'Physics Learning' },
 
     heroKicker: 'DARK ARTS OF SCHOOL SCIENCE',
-    heroTitle: { vi: 'KHO CÔNG THỨC VÀ KỸ THUẬT BÍ TRUYỀN', en: 'THE FORBIDDEN FORMULA VAULT' },
+    heroTitle: { vi: 'Dark Arts of School Science', en: 'Dark Arts of School Science' },
     slogan: 'DISCOVER THE CONNECTION · UNDERSTAND THE METHOD · MASTER THE PROBLEM',
-    heroDesc: {
-      vi: 'Kho lưu trữ những công thức, mối liên hệ, kỹ thuật và phương pháp giải bài ít được khai thác nhưng có thể thay đổi cách tiếp cận những bài toán và vấn đề khoa học phổ thông.',
-      en: 'A verified vault of non-obvious formulas, cross-concept identities, recognition clues, conditions, and proofs across School Mathematics, Chemistry, and Biology — built to clarify when, why, and when NOT to apply each technique.'
-    },
+    heroDesc: { vi: 'Công thức và kỹ thuật giải ít người để ý của Toán, Hóa học và Sinh học. Mỗi kỹ thuật có công thức, chứng minh, điều kiện dùng, ví dụ và bài luyện.', en: 'Overlooked formulas and solving techniques for mathematics, chemistry and biology. Each one has its formula, a proof, conditions, worked examples and practice.' },
 
     tabCatalog: { vi: 'Thư viện kỹ thuật', en: 'Technique Library' },
     tabFinder: { vi: 'Nên dùng kỹ thuật nào?', en: 'Which Technique Should I Use?' },
@@ -230,12 +227,9 @@
       '<div class="v-hero-head">' +
         '<div>' +
           '<p class="u-kicker" style="margin:0 0 4px">' + TXT.heroKicker + '</p>' +
-          '<h1 style="margin:0;font:600 clamp(24px,3.6vw,34px)/1.12 var(--u-serif)">' +
-            (Lang && Lang.mode === 'bi'
-              ? (TXT.heroTitle.en + ' <span style="display:block;font-size:.66em;color:var(--u-mute);font-weight:500;margin-top:4px">' + TXT.heroTitle.vi + '</span>')
-              : L(TXT.heroTitle)) +
+          '<h1 style="margin:0;font:500 clamp(34px,4.6vw,60px)/1.04 var(--u-serif)">' +
+            L(TXT.heroTitle) +
           '</h1>' +
-          '<p class="v-slogan" style="margin-top:8px">' + TXT.slogan + '</p>' +
           '<p class="v-hero-desc">' + L(TXT.heroDesc, true) + '</p>' +
         '</div>' +
         '<div class="v-kpi-strip">' +

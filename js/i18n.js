@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Content localization (VI · EN · Song ngữ / Bilingual)
+   Heliora — Content localization (VI · EN · Song ngữ / Bilingual)
    - Nội dung là đối tượng {vi, en} viết tay (KHÔNG dịch máy realtime).
    - Chế độ 'bi': tiếng Anh là chính, nghĩa tiếng Việt hiện kèm (bật/tắt được).
    - Glossary: thuật ngữ khoa học EN ↔ VI dùng chung cho mọi module.

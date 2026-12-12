@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 - Teacher Studio & Classroom Management
+ * Heliora - Teacher Studio & Classroom Management
  * Dành riêng cho tài khoản Giáo viên (và Admin):
  * - Tạo & quản lý Lớp học (Mã mời CL-XXXX, danh sách học sinh)
  * - Giao bài kiểm tra cho từng lớp
@@ -283,7 +283,7 @@
       const origin = (window.location && window.location.origin && window.location.origin !== 'null')
         ? window.location.origin
         : 'https://testtoan10a3.pages.dev';
-      const path = (window.location && window.location.pathname) ? window.location.pathname : '/index.html';
+      const path = (window.location && window.location.pathname) ? window.location.pathname : '/luyen-tap.html';
       const meta = encodeShareMeta(cls);
       return `${origin}${path}?joinClass=${encodeURIComponent(cls.code)}${meta ? '&cinfo=' + encodeURIComponent(meta) : ''}`;
     } catch (e) {

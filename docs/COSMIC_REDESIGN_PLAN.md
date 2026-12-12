@@ -20,7 +20,7 @@ Nhánh làm việc: `cosmic-redesign`, tách từ `main` (`1b25daf`). Không pus
 | 1 | Trang chủ là phòng thi | `index.html` gánh cả giới thiệu, sảnh, phòng thi, giám thị (2.483 dòng, ~1,4 MB) | Tách: `index.html` mới rất nhẹ; phòng thi nguyên vẹn chuyển sang `luyen-tap.html` |
 | 2 | Người mới không biết bắt đầu | Không có lời giới thiệu, mở ra là biểu mẫu họ tên + OMR | Hero một câu, 3 hướng, gợi ý 3 bước |
 | 3 | Menu mỗi trang một kiểu | 4 bộ header khác nhau, danh sách link lệch nhau | Một nguồn điều hướng duy nhất `js/shell.js`, 5 nhóm |
-| 4 | Dark Arts, SAT, Toán song ngữ, Từ vựng không có lối vào từ trang chủ | Trang chủ cũ không liên kết tới | Có mặt trong nhóm Explore / Learn |
+| 4 | Dark Arts, SAT, Toán song ngữ, Từ vựng khó tìm | Lối vào nằm cuối cột phụ, dưới nhiều thẻ khác | Có mặt trong nhóm Explore / Learn |
 | 5 | Nút trùng lặp | Casio/Vẽ hình/MathNote xuất hiện ở menu, ở bento, ở nút nổi | Giữ chức năng, gom lối vào ở nhóm Công cụ |
 | 6 | Giao diện 3 phong cách | cam–ngà (trang con), tím–xanh (phòng thi), xanh đậm (thư viện) | Một bộ token Heliora áp lên cả ba |
 | 7 | Chuyển trang giật trắng | Điều hướng cứng | View Transitions liên trang (trình duyệt hỗ trợ), prefetch khi rê chuột |

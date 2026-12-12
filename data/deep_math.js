@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Deep Pedagogical Math 10 Solutions (272 items)
+ * Heliora — Deep Pedagogical Math 10 Solutions (272 items)
  * Auto-verified calculations, specific distractor traps, and Casio 580/880 guides.
  */
 (function (root) {

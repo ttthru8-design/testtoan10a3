@@ -1,4 +1,4 @@
-/* EduStudio 10 — Simulation Registry (mỗi mục trỏ tới MỘT module riêng) */
+/* Heliora — Simulation Registry (mỗi mục trỏ tới MỘT module riêng) */
 (function () {
   'use strict';
   var S = 'js/sim/sims/';

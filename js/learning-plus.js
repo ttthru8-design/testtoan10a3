@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Learning Plus (3 tính năng MVP, CHỈ dùng dữ liệu thật)
+   Heliora — Learning Plus (3 tính năng MVP, CHỈ dùng dữ liệu thật)
    1. Lịch ôn lặp lại cho Sổ Ôn Tập (Leitner: 1-2-4-7-15-30 ngày)
    2. Nhật ký lỗi: học sinh TỰ gắn loại lỗi + ghi chú cho từng câu sai
       (hệ thống không tự đoán loại lỗi vì không có dữ liệu bước làm bài)

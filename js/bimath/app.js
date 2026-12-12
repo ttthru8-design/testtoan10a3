@@ -27,7 +27,7 @@
     tfRule: { vi: 'Câu đúng/sai chấm như đề thi tốt nghiệp: đúng 1 ý 0,1 · 2 ý 0,25 · 3 ý 0,5 · 4 ý 1 điểm. Câu khác: 1 điểm.', en: 'True/false items are marked like the Vietnamese national exam: 1 correct 0.1 · 2 → 0.25 · 3 → 0.5 · 4 → 1 point. Other items: 1 point.' },
     hist: { vi: 'Lịch sử', en: 'History' }, emptyLog: { vi: 'Sổ lỗi trống. Câu làm sai sẽ xuất hiện ở đây để bạn làm lại.', en: 'No mistakes yet. Questions you miss appear here to retry.' }, retry: { vi: 'Làm lại', en: 'Retry' }, removed: { vi: 'Đã làm đúng — xoá khỏi sổ lỗi.', en: 'Solved — removed from the log.' },
     leave: { vi: 'Bài kiểm tra đang diễn ra. Rời trang sẽ mất bài làm.', en: 'A test is in progress. Leaving will lose your answers.' },
-    foot: { vi: 'Câu hỏi do EduStudio soạn theo mẫu, không sao chép đề có bản quyền. Tiến độ chỉ lưu trên trình duyệt này.', en: 'Questions are EduStudio originals built from templates; no copyrighted questions are used. Progress is stored only in this browser.' },
+    foot: { vi: 'Câu hỏi do Heliora soạn theo mẫu, không sao chép đề có bản quyền. Tiến độ chỉ lưu trên trình duyệt này.', en: 'Questions are Heliora originals built from templates; no copyrighted questions are used. Progress is stored only in this browser.' },
     typ_mc: { vi: 'Trắc nghiệm', en: 'Multiple choice' }, typ_tf: { vi: 'Đúng / Sai', en: 'True / False' }, typ_sa: { vi: 'Trả lời ngắn', en: 'Short answer' }, typ_fr: { vi: 'Tự luận', en: 'Free response' }
   };
   function T(k, h) { return L(TX[k], h); }

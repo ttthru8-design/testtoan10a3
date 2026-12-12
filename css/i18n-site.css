@@ -1,8 +1,8 @@
 /* Công tắc ngôn ngữ toàn site + chế độ song ngữ cho tiêu đề */
-.edu-langsw { position: fixed; left: 14px; bottom: 14px; z-index: 60; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(7,10,28,.88); border: 1px solid rgba(244,234,216,.22); box-shadow: 0 6px 20px -8px rgba(0,0,0,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.edu-langsw { position: fixed; left: 14px; bottom: 14px; z-index: 60; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(7,10,28,.88); border: 1px solid rgba(206,216,245,.22); box-shadow: 0 6px 20px -8px rgba(0,0,0,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .edu-langsw[hidden] { display: none; }
-.edu-langsw button { border: 0; background: transparent; color: rgba(244,234,216,.7); font: 600 11px/1 "JetBrains Mono", ui-monospace, monospace; padding: 7px 9px; border-radius: 7px; cursor: pointer; }
-.edu-langsw button:hover { color: #f4ead8; }
-.edu-langsw button[aria-pressed="true"] { background: #ff7a1a; color: #1a0d02; }
+.edu-langsw button { border: 0; background: transparent; color: rgba(206,216,245,.7); font: 600 11px/1 "JetBrains Mono", ui-monospace, monospace; padding: 7px 9px; border-radius: 7px; cursor: pointer; }
+.edu-langsw button:hover { color: #edf0fa; }
+.edu-langsw button[aria-pressed="true"] { background: #f2b866; color: #1a0d02; }
 html[data-lang="bi"] h1[data-vi]::after, html[data-lang="bi"] h2[data-vi]::after, html[data-lang="bi"] h3[data-vi]::after, html[data-lang="bi"] h4[data-vi]::after { content: attr(data-vi); display: block; margin-top: 2px; font-size: .62em; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: .62; }
 @media print { .edu-langsw { display: none !important; } }

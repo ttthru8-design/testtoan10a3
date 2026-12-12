@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — Language Coverage Dashboard
+   Heliora — Language Coverage Dashboard
    Mọi con số được TÍNH khi mở trang từ chính mã nguồn và dữ liệu của site:
    1) Chữ giao diện: tải HTML + JS của từng route, tách chuỗi tiếng Việt, tra từ điển dịch tay.
    2) Module song ngữ gốc (mô phỏng, kho công thức, SAT): duyệt mọi trường {vi, en}.
@@ -11,7 +11,8 @@
   var L = EduLang.L, esc = EduLang.esc || function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var VI = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
   var ROUTES = [
-    { id: 'home', name: { vi: 'Trang chủ & Phòng thi (index.html)', en: 'Home & Exam room (index.html)' }, html: 'index.html', js: ['js/app.js', 'js/proctor.js', 'js/cloud-auth.js', 'js/study-hub.js', 'js/learning-plus.js', 'js/literature-grader.js', 'js/chill-music.js', 'js/motion/hero-scene.js', 'js/motion/worlds.js', 'js/subject-registry.js', 'js/motion/genesis-intro.js'] },
+    { id: 'home', name: { vi: 'Trang chủ, môn học, Của tôi, Cosmic Academy', en: 'Home, subjects, My space, Cosmic Academy' }, html: 'index.html', js: ['js/home.js', 'js/subject.js', 'js/space.js', 'js/academy.js', 'js/cosmos-data.js', 'js/shell.js'] },
+    { id: 'exam', name: { vi: 'Phòng luyện đề (luyen-tap.html)', en: 'Practice exams (luyen-tap.html)' }, html: 'luyen-tap.html', js: ['js/app.js', 'js/proctor.js', 'js/cloud-auth.js', 'js/study-hub.js', 'js/learning-plus.js', 'js/literature-grader.js', 'js/chill-music.js', 'js/motion/hero-scene.js', 'js/motion/worlds.js', 'js/subject-registry.js', 'js/motion/genesis-intro.js'] },
     { id: 'learn', name: { vi: 'Cổng học Vật Lí (hoc-tap.html)', en: 'Physics portal (hoc-tap.html)' }, html: 'hoc-tap.html', js: ['learn/js/learn-app.js', 'learn/js/sim-s1.js', 'learn/js/sim-s2.js', 'learn/js/sim-s3.js', 'learn/js/sim-s4.js', 'learn/js/sim-s5.js', 'learn/js/sim-s6.js', 'learn/js/sim-s7.js'] },
     { id: 'lib', name: { vi: 'Thư viện lời giải (solution-library.html)', en: 'Solution library (solution-library.html)' }, html: 'solution-library.html', js: ['js/solution-library.js', 'js/solution-renderer.js', 'js/solution-search.js', 'js/solution-permissions.js'] },
     { id: 'staff', name: { vi: 'Bảng Admin & Giáo viên', en: 'Admin & Teacher boards' }, html: null, js: ['js/admin-studio.js', 'js/teacher-studio.js'] }
@@ -54,13 +55,19 @@
     jsStrings(src).forEach(function (str) { if (VI.test(str)) textSegments(str).forEach(function (x) { if (!looksLikeCode(x)) out.push(x); }); });
     return out;
   }
+  // Chuỗi viết sẵn thành cặp { vi: …, en: … } ngay trong mã (trang mới của Heliora) đã là song ngữ
+  function pairs(src) {
+    var out = [], re = /\bvi:\s*([\s\S]{1,900}?),\s*en:\s*(?=['"`]|[A-Za-z(])/g, m;
+    while ((m = re.exec(src))) if (m[1].indexOf('vi:') < 0) fromJS(m[1]).forEach(function (x) { out.push(x); });
+    return out;
+  }
   function uniq(a) { var s = {}; return a.filter(function (x) { if (s[x]) return false; s[x] = 1; return true; }); }
   function get(url) { return fetch(url + '?cv=' + Date.now()).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return r.text(); }); }
   function routeCoverage(rt) {
-    var jobs = (rt.html ? [get(rt.html).then(fromHTML)] : []).concat(rt.js.map(function (f) { return get(f).then(fromJS).catch(function () { return []; }); }));
+    var nat = {}, jobs = (rt.html ? [get(rt.html).then(fromHTML)] : []).concat(rt.js.map(function (f) { return get(f).then(function (src) { pairs(src).forEach(function (x) { nat[x] = 1; }); return fromJS(src); }).catch(function () { return []; }); }));
     return Promise.all(jobs).then(function (parts) {
       var all = uniq([].concat.apply([], parts)), ok = [], miss = [];
-      all.forEach(function (s) { (window.EduSiteLang && EduSiteLang.lookup(s) != null ? ok : miss).push(s); });
+      all.forEach(function (s) { (nat[s] || (window.EduSiteLang && EduSiteLang.lookup(s) != null) ? ok : miss).push(s); });
       return { rt: rt, total: all.length, ok: ok.length, miss: miss };
     });
   }

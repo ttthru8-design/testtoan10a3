@@ -1,4 +1,4 @@
-/* EduStudio 10 — Chế độ nhẹ (html.edu-lite do js/lite.js đặt). Chỉ tắt trang trí; giữ đồng hồ, cảnh báo, spinner. */
+/* Heliora — Chế độ nhẹ (html.edu-lite do js/lite.js đặt). Chỉ tắt trang trí; giữ đồng hồ, cảnh báo, spinner. */
 html.edu-lite *, html.edu-lite *::before, html.edu-lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.edu-lite body::before { animation: none !important; filter: none !important; will-change: auto !important; }
 html.edu-lite body::after { -webkit-mask-image: none; mask-image: none; opacity: .5; }

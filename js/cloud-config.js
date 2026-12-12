@@ -1,12 +1,12 @@
 /**
- * EduStudio 10 — Cloud Sync Configuration
+ * Heliora — Cloud Sync Configuration
  */
 (function () {
   'use strict';
 
   try { localStorage.removeItem('edustudio_cloud_cfg'); } catch (e) {}
 
-  window.EDUSTUDIO_CLOUD_CONFIG = {
+  window.HELIORA_CLOUD_CONFIG = {
     supabaseUrl: 'https://alfudbcptdonpkamdqgu.supabase.co',
     supabaseAnonKey: 'sb_publishable_uKK35ed0lhyMyQkqCm-9ZA_iotnRWgz'
   };
@@ -39,9 +39,9 @@
     return { valid: true, url, key, reason: '' };
   }
 
-  window.EDUSTUDIO_CLOUD_HELPER = {
+  window.HELIORA_CLOUD_HELPER = {
     getEffectiveConfig: function () {
-      const base = window.EDUSTUDIO_CLOUD_CONFIG || {};
+      const base = window.HELIORA_CLOUD_CONFIG || {};
       const url = (base.supabaseUrl || '').trim();
       const key = (base.supabaseAnonKey || '').trim();
       const checked = sanitizeConfig(url, key);

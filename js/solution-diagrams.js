@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Parametric & Subject-Adaptive SVG Solution Diagrams
+ * Heliora — Parametric & Subject-Adaptive SVG Solution Diagrams
  * Generates responsive, math/physics-accurate explanatory SVG figures directly
  * from verified question parameters to help students visualize each solution.
  */

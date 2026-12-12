@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Solution Library Admin Content Management & Moderation (Phần F)
+ * Heliora — Solution Library Admin Content Management & Moderation (Phần F)
  * - Strictly restricted to Admin (`SolutionPermissions.isAdmin()`).
  * - Creates questions via centralized 6-digit allocator (`admin_create_solution_question` / `EduIdAllocator`).
  * - Public ID is strictly locked and NEVER editable after allocation.
@@ -184,7 +184,7 @@
       sk: sourceKey,
       s: form.subject || 'math',
       ec: form.examCode || 'CUSTOM',
-      en: form.examName || 'Ngân hàng bổ sung EduStudio',
+      en: form.examName || 'Ngân hàng bổ sung Heliora',
       p: form.part || 'part1',
       qn: Number(form.questionNumber || 1),
       tp: form.topic || 'Chuyên đề mới',

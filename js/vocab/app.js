@@ -18,7 +18,7 @@
     flip: { vi: 'Bấm thẻ để lật', en: 'Tap the card to flip' }, again: { vi: 'Chưa nhớ', en: 'Again' }, good: { vi: 'Nhớ', en: 'Got it' }, easy: { vi: 'Rất dễ', en: 'Easy' },
     box: { vi: 'Hộp', en: 'Box' }, front: { vi: 'Mặt trước', en: 'Front' }, enFirst: { vi: 'Tiếng Anh → nghĩa', en: 'English → meaning' }, viFirst: { vi: 'Tiếng Việt → tiếng Anh', en: 'Vietnamese → English' },
     leit: { vi: 'Hộp Leitner: nhớ → lên hộp trên (ôn thưa dần: 1, 3, 7, 14 ngày); chưa nhớ → về hộp 1 (ôn lại ngay).', en: 'Leitner boxes: remembered → move up (reviews spread out: 1, 3, 7, 14 days); forgotten → back to box 1 (review again now).' },
-    foot: { vi: 'Định nghĩa do EduStudio biên soạn cho học sinh lớp 10. Phát âm dùng giọng đọc có sẵn của trình duyệt.', en: 'Definitions written by EduStudio for Grade 10 students. Pronunciation uses your browser’s built-in voice.' }
+    foot: { vi: 'Định nghĩa do Heliora biên soạn cho học sinh lớp 10. Phát âm dùng giọng đọc có sẵn của trình duyệt.', en: 'Definitions written by Heliora for Grade 10 students. Pronunciation uses your browser’s built-in voice.' }
   };
   function T(k, h) { return L(TX[k], h); }
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) { s.nb = s.nb || {}; s.box = s.box || {}; return s; } } catch (e) { } return { nb: {}, box: {} }; }

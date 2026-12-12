@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Solution Library Search Engine
+ * Heliora — Solution Library Search Engine
  * Supports:
  *  - Exact 6-digit numeric ID lookup (validated against /^[1-9][0-9]{5}$/)
  *  - Server-side Postgres FTS via RPC `search_solution_questions` when DB tables are deployed

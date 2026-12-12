@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio — Bộ biểu tượng "Studio đêm" (v11)
+   Heliora — Bộ biểu tượng "Studio đêm" (v11)
    Vẽ tay bằng SVG, lưới 24px, nét 1.7px bo tròn, mỗi icon có MỘT điểm nhấn
    màu (lớp .ac, tô bằng --acc). Không dùng thư viện ngoài.
    - <i class="edi" data-edi="library"></i>  → tự thay bằng SVG

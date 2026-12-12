@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Deep Pedagogical Literature Solutions (12 items)
+ * Heliora — Deep Pedagogical Literature Solutions (12 items)
  * Loaded lazily when viewing Literature questions on solution-library.html
  */
 (function (root) {

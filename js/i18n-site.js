@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — lớp song ngữ cho TOÀN SITE (trang thi, Học tập Vật Lí, Thư viện lời giải)
+   Heliora — lớp song ngữ cho TOÀN SITE (trang thi, Học tập Vật Lí, Thư viện lời giải)
    - Dùng chung lựa chọn VI / EN / VI+EN với EduLang (localStorage edu_lang).
    - Chỉ đổi CHỮ của nút, nhãn, tiêu đề, thông báo… theo từ điển dịch tay (EDU_SITE_DICT).
      Không dịch máy, không đụng nội dung đề thi / bài đọc / công thức.

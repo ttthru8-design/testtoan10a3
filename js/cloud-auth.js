@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Cloud Authentication & Multi-Device Sync (Supabase)
+ * Heliora — Cloud Authentication & Multi-Device Sync (Supabase)
  * Handles Email/Password Registration, Sign In, Password Reset (Recovery),
  * Profile & Role (Student/Teacher) management, and automatic Cloud sync.
  */
@@ -69,10 +69,10 @@
   }
 
   function getConfig() {
-    if (window.EDUSTUDIO_CLOUD_HELPER && typeof window.EDUSTUDIO_CLOUD_HELPER.getEffectiveConfig === 'function') {
-      return window.EDUSTUDIO_CLOUD_HELPER.getEffectiveConfig();
+    if (window.HELIORA_CLOUD_HELPER && typeof window.HELIORA_CLOUD_HELPER.getEffectiveConfig === 'function') {
+      return window.HELIORA_CLOUD_HELPER.getEffectiveConfig();
     }
-    const base = window.EDUSTUDIO_CLOUD_CONFIG || {};
+    const base = window.HELIORA_CLOUD_CONFIG || {};
     const valid = Boolean(base.supabaseUrl && base.supabaseAnonKey);
     return { valid, url: base.supabaseUrl || '', key: base.supabaseAnonKey || '', reason: valid ? '' : 'missing', source: 'file' };
   }

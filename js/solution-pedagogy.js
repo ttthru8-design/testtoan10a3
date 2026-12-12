@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Deep Pedagogical Solution Analyzer
+ * Heliora — Deep Pedagogical Solution Analyzer
  * Decomposes verified question data, calculations, physics taxonomy/hints,
  * English syntax/vocab rules, and option distractors into rich, step-by-step
  * "Tại sao?" explanations without modifying or fabricating answers.

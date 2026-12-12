@@ -1,5 +1,5 @@
 /**
- * EduStudio 10 — Centralized 6-Digit Numeric Question ID Allocator
+ * Heliora — Centralized 6-Digit Numeric Question ID Allocator
  * Strictly enforces 100000-999999, collision checking, non-reuse of retired IDs, and immutability.
  */
 (function (root, factory) {

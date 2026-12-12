@@ -1,5 +1,5 @@
 /* =====================================================================
-   EduStudio 10 — SimKit: khung dùng chung cho mọi mô phỏng
+   Heliora — SimKit: khung dùng chung cho mọi mô phỏng
    Mỗi mô phỏng là MỘT module riêng (js/sim/sims/<id>.js) gọi SimKit.define(def).
    SimKit cung cấp: bố cục (canvas · tham số · số đo · đồ thị · công thức · giải thích
    · giả thiết · thử thách), vòng lặp bước cố định (Play / Pause / Step / Reset),
