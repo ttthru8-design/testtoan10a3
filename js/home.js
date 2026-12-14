@@ -21,16 +21,7 @@
   function esc(s) { return E.esc(String(s == null ? '' : s)); }
 
   // ---------- Hệ hành tinh ----------
-  // Một bộ biểu tượng chung: lưới 24, nét 1,6, đầu tròn; nằm trên thiên thể được mặt trời chiếu sáng.
-  var GL = {
-    math: '<path d="M2.8 13.2h2.6l3.2 6.6L12.8 4.2h8.4"/><path d="m14 10 5.4 7M19.4 10 14 17"/>',
-    physics: '<ellipse cx="12" cy="12" rx="10" ry="3.9"/><ellipse cx="12" cy="12" rx="10" ry="3.9" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="3.9" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.7" class="s"/>',
-    chemistry: '<path class="f" d="M7.6 14.2h8.8l2.5 4.4a1.6 1.6 0 0 1-1.4 2.4h-11a1.6 1.6 0 0 1-1.4-2.4z"/><path d="M8.6 3h6.8M9.9 3v6.6l-4.8 8.9A1.7 1.7 0 0 0 6.6 21h10.8a1.7 1.7 0 0 0 1.5-2.5l-4.8-8.9V3M7.5 14.2h9"/>',
-    biology: '<path d="M7 2c0 5.2 10 6 10 10S7 16.8 7 22M17 2c0 5.2-10 6-10 10s10 4.8 10 10"/><path d="M7.8 4.6h8.4M7.8 19.4h8.4M7.5 10.6h9M7.5 13.4h9" opacity=".75"/>',
-    english: '<path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.6 3.8V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m9.2 13.6 2.8-6.4 2.8 6.4M10.2 11.5h3.6"/>',
-    literature: '<path d="M12 6.6C9.9 5 6.9 4.4 3 4.7v13.4c3.9-.3 6.9.3 9 1.9 2.1-1.6 5.1-2.2 9-1.9V4.7c-3.9-.3-6.9.3-9 1.9zM12 6.6V20"/><path d="M6 9c1.2 0 2.2.2 3.2.6M6 12.4c1.2 0 2.2.2 3.2.6M18 9c-1.2 0-2.2.2-3.2.6M18 12.4c-1.2 0-2.2.2-3.2.6" opacity=".75"/>',
-    history: '<path d="M3.5 8.8 12 3.8l8.5 5zM3.5 20.5h17M5 17.6h14M6.8 11.2v4M12 11.2v4M17.2 11.2v4"/>'
-  };
+  var GL = C.glyph;
   $('planets').innerHTML = C.subjects.map(function (s) {
     return '<a class="pl" href="mon-hoc.html#' + s.id + '" style="--c:' + s.c + '"><span class="orb"><i class="sh"></i><svg viewBox="0 0 24 24" aria-hidden="true">' + GL[s.id] + '</svg></span><b>' + L(s.t) + '</b></a>';
   }).join('');

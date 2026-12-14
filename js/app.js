@@ -162,9 +162,9 @@
         bannerIcon.innerHTML = `<i data-lucide="feather" class="w-6 h-6"></i>`;
       }
       if (termBadge) termBadge.innerText = "NGỮ VĂN 10 • BAREM KTTX 4";
-      if (bannerTitle) bannerTitle.innerText = "LUYỆN VIẾT ĐOẠN VĂN NGỮ VĂN 10 - KTTX 4";
-      if (bannerDesc) bannerDesc.innerText = "6 mã đề chuẩn Ma trận KTTX 4 (45 Phút) • Chẩn đoán lỗi diễn đạt & chấm điểm real-time theo barem Bộ GD&ĐT.";
-      if (formatTitle) formatTitle.innerText = "📋 CẤU TRÚC ĐỀ KTTX 4 NGỮ VĂN 10 (THỜI GIAN 45 PHÚT)";
+      if (bannerTitle) bannerTitle.innerText = "Viết đoạn văn Ngữ Văn 10";
+      if (bannerDesc) bannerDesc.innerText = "6 mã đề KTTX 4, 45 phút. Vừa viết vừa thấy lỗi diễn đạt và điểm theo barem.";
+      if (formatTitle) formatTitle.innerText = "Cấu trúc đề Ngữ Văn 10 (45 phút)";
       if (p1Count) p1Count.innerText = "Viết 1: Cảm nhận đoạn thơ Trữ tình (~150 chữ, 5.0đ)";
       if (p2Count) p2Count.innerText = "Viết 2: Nghị luận xã hội (~150 chữ, 5.0đ)";
       if (p3Count) p3Count.innerText = "Chẩn đoán câu què, lặp từ & chấm điểm real-time";
@@ -174,7 +174,7 @@
       if (practice3012Box) practice3012Box.classList.add('hidden');
       if (physicsLearnBox) physicsLearnBox.classList.add('hidden');
       if (bannerLearnCallout) bannerLearnCallout.classList.add('hidden');
-      if (startBtnText) startBtnText.innerText = "VÀO THI & BỐC MÃ ĐỀ VĂN NGẪU NHIÊN";
+      if (startBtnText) startBtnText.innerText = "Bốc đề Văn ngẫu nhiên";
     } else if (subject === 'english') {
       if (tabEnglish) {
         tabEnglish.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow-md cursor-pointer";
@@ -191,9 +191,9 @@
         bannerIcon.innerHTML = `<i data-lucide="book-open" class="w-6 h-6"></i>`;
       }
       if (termBadge) termBadge.innerText = "TIẾNG ANH 10 • UNIT 4 & 5";
-      if (bannerTitle) bannerTitle.innerText = "ÔN TẬP TIẾNG ANH 10 - UNIT 4 & 5";
-      if (bannerDesc) bannerDesc.innerText = "Đề chuẩn Unit 4 & 5 + Bộ 4 đề trọng tâm SBT (3012–3015) • 40 câu trắc nghiệm có giải thích chi tiết.";
-      if (formatTitle) formatTitle.innerText = "📋 CẤU TRÚC ĐỀ THI TIẾNG ANH 10 (THỜI GIAN 40 PHÚT)";
+      if (bannerTitle) bannerTitle.innerText = "Tiếng Anh 10, Unit 4 và 5";
+      if (bannerDesc) bannerDesc.innerText = "Mỗi đề 40 câu trắc nghiệm, câu nào cũng có giải thích. Thêm 4 đề theo sách bài tập.";
+      if (formatTitle) formatTitle.innerText = "Cấu trúc đề Tiếng Anh 10 (40 phút)";
       if (p1Count) p1Count.innerText = "40 câu trắc nghiệm ABCD (10.0đ - 0.25đ/câu)";
       if (p2Count) p2Count.innerText = "Lời giải chi tiết từng câu";
       if (p3Count) p3Count.innerText = "Tổng hợp Từ vựng & Ngữ pháp Unit 4-5";
@@ -203,7 +203,7 @@
       if (practice3012Box) practice3012Box.classList.remove('hidden');
       if (physicsLearnBox) physicsLearnBox.classList.add('hidden');
       if (bannerLearnCallout) bannerLearnCallout.classList.add('hidden');
-      if (startBtnText) startBtnText.innerText = "VÀO THI & BỐC MÃ ĐỀ ANH NGẪU NHIÊN";
+      if (startBtnText) startBtnText.innerText = "Bốc đề Anh ngẫu nhiên";
     } else if (subject === 'physics') {
       if (tabPhysics) {
         tabPhysics.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-md cursor-pointer";
@@ -220,9 +220,9 @@
         bannerIcon.innerHTML = `<i data-lucide="zap" class="w-6 h-6"></i>`;
       }
       if (termBadge) termBadge.innerText = "VẬT LÍ 10 • ÔN TẬP CUỐI HỌC KÌ I";
-      if (bannerTitle) bannerTitle.innerText = "ÔN TẬP CUỐI HỌC KÌ I – VẬT LÍ 10";
-      if (bannerDesc) bannerDesc.innerText = "10 mã đề 2001–2010 chuẩn ma trận 4 phần (Trắc nghiệm • Đúng/Sai • Trả lời ngắn • Tự luận) • Kèm Đề 2020 & 7 mô phỏng trực quan.";
-      if (formatTitle) formatTitle.innerText = "📋 CẤU TRÚC ĐỀ THI VẬT LÍ 10 (THỜI GIAN 45 PHÚT)";
+      if (bannerTitle) bannerTitle.innerText = "Ôn cuối học kì\u00a0I môn Vật Lí 10";
+      if (bannerDesc) bannerDesc.innerText = "10 mã đề 2001–2010: trắc nghiệm, đúng/sai, trả lời ngắn và tự luận. Làm xong xem ngay lời giải.";
+      if (formatTitle) formatTitle.innerText = "Cấu trúc đề Vật Lí 10 (45 phút)";
       if (p1Count) p1Count.innerText = "16 câu trắc nghiệm (4,0đ) + 2 câu tự luận (2,0đ)";
       if (p2Count) p2Count.innerText = "3 câu Đúng/Sai (3,0đ)";
       if (p3Count) p3Count.innerText = "4 câu trả lời ngắn (1,0đ)";
@@ -232,7 +232,7 @@
       if (practice3012Box) practice3012Box.classList.add('hidden');
       if (physicsLearnBox) physicsLearnBox.classList.remove('hidden');
       if (bannerLearnCallout) bannerLearnCallout.classList.remove('hidden');
-      if (startBtnText) startBtnText.innerText = "VÀO THI & BỐC MÃ ĐỀ LÝ NGẪU NHIÊN";
+      if (startBtnText) startBtnText.innerText = "Bốc đề Vật Lí ngẫu nhiên";
     } else {
       if (tabMath) {
         tabMath.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-blue-600 text-white shadow-md cursor-pointer";
@@ -249,9 +249,9 @@
         bannerIcon.innerHTML = `<span style="background:#ffffff;" class="w-full h-full rounded-[14px] p-1 flex items-center justify-center overflow-hidden"><img src="images/brand/heliora-mark.svg" alt="Heliora Logo" class="w-full h-full object-contain"></span>`;
       }
       if (termBadge) termBadge.innerText = "TOÁN HỌC 10 • ÔN TẬP CUỐI HỌC KÌ I";
-      if (bannerTitle) bannerTitle.innerText = "ÔN TẬP CUỐI HỌC KÌ I – TOÁN 10";
-      if (bannerDesc) bannerDesc.innerText = "10 mã đề 1001–1010 chuẩn ma trận 4 phần • Tô mã đề OMR → làm bài → chấm tự động → lời giải chi tiết. Kèm Casio 580, Vẽ hình & MathNote.";
-      if (formatTitle) formatTitle.innerText = "📋 CẤU TRÚC ĐỀ THI TOÁN 10 (THỜI GIAN 90 PHÚT)";
+      if (bannerTitle) bannerTitle.innerText = "Ôn cuối học kì\u00a0I môn Toán 10";
+      if (bannerDesc) bannerDesc.innerText = "10 mã đề 1001–1010 theo ma trận 4 phần. Tô phiếu như thi thật, nộp là có điểm và lời giải.";
+      if (formatTitle) formatTitle.innerText = "Cấu trúc đề Toán 10 (90 phút)";
       if (p1Count) p1Count.innerText = "12 câu trắc nghiệm (3,0đ) + 3 câu tự luận (3,0đ)";
       if (p2Count) p2Count.innerText = "2 câu Đúng/Sai (2,0đ)";
       if (p3Count) p3Count.innerText = "4 câu trả lời ngắn (2,0đ)";
@@ -261,7 +261,7 @@
       if (practice3012Box) practice3012Box.classList.add('hidden');
       if (physicsLearnBox) physicsLearnBox.classList.add('hidden');
       if (bannerLearnCallout) bannerLearnCallout.classList.add('hidden');
-      if (startBtnText) startBtnText.innerText = "VÀO THI & BỐC MÃ ĐỀ TOÁN NGẪU NHIÊN";
+      if (startBtnText) startBtnText.innerText = "Bốc đề Toán ngẫu nhiên";
     }
 
     if (bannerWrapper && bannerWrapper.classList) {
@@ -439,19 +439,6 @@
     const isEng = state.currentSubject === 'english';
     const isLit = state.currentSubject === 'literature';
 
-    let accentCard = 'bg-blue-50/70 hover:bg-blue-50 border-blue-200/80 text-blue-900';
-    let pillClass = 'text-blue-700 bg-blue-100/80';
-    if (isPhys) {
-      accentCard = 'bg-indigo-50/70 hover:bg-indigo-50 border-indigo-200/80 text-indigo-900';
-      pillClass = 'text-indigo-700 bg-indigo-100/80';
-    } else if (isEng) {
-      accentCard = 'bg-emerald-50/70 hover:bg-emerald-50 border-emerald-200/80 text-emerald-900';
-      pillClass = 'text-emerald-700 bg-emerald-100/80';
-    } else if (isLit) {
-      accentCard = 'bg-rose-50/70 hover:bg-rose-50 border-rose-200/80 text-rose-900';
-      pillClass = 'text-rose-700 bg-rose-100/80';
-    }
-
     const bestMap = (window.StudyHub && typeof window.StudyHub.getExamBestMap === 'function')
       ? window.StudyHub.getExamBestMap()
       : {};
@@ -461,25 +448,18 @@
       const mins = e.timeMinutes || (isPhys || isLit ? 45 : (isEng ? 40 : 90));
       const best = bestMap[e.code];
       const bestHtml = best !== undefined
-        ? `<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">${Number(best).toFixed(1)}đ</span>`
-        : `<span class="text-[10px] font-semibold text-slate-400">Chưa làm</span>`;
+        ? `<span class="sc ok">${Number(best).toFixed(1)}đ</span>`
+        : `<span class="sc">Chưa làm</span>`;
       const subBadge = e.number
-        ? `<span class="text-[10px] font-bold text-slate-500">Đề ${String(e.number).padStart(2, '0')}</span>`
-        : (['1011', '1012'].includes(String(e.code)) ? `<span class="text-[10px] font-semibold text-slate-400">Tuần 22</span>` : '');
+        ? `<span class="no">Đề ${String(e.number).padStart(2, '0')}</span>`
+        : (['1011', '1012'].includes(String(e.code)) ? `<span class="no">Tuần 22</span>` : '<span class="no"></span>');
 
       return `
-        <button type="button" data-pick-code="${e.code}"
-                class="exam-code-card flex flex-col items-start gap-1.5 p-2.5 rounded-xl border text-left cursor-pointer ${accentCard}">
-          <div class="w-full flex items-center justify-between gap-1.5">
-            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-black ${pillClass}">Mã ${e.code}</span>
-            ${subBadge}
-            ${bestHtml}
-          </div>
-          <div class="text-[11px] font-medium text-slate-500 flex items-center gap-1.5">
-            <span>${qCount} ${isLit ? 'bài viết' : 'câu'}</span>
-            <span>•</span>
-            <span>${mins} phút</span>
-          </div>
+        <button type="button" data-pick-code="${e.code}" class="exam-code-card">
+          <span class="cd">${e.code}</span>
+          ${subBadge}
+          <span class="inf"><span>${qCount} ${isLit ? 'bài viết' : 'câu'}</span><span>${mins} phút</span></span>
+          ${bestHtml}
         </button>
       `;
     }).join('');

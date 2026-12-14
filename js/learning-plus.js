@@ -34,7 +34,7 @@
     var when = !r ? 'Chưa ôn lần nào — nên ôn hôm nay' : (r.due < t ? 'Quá hạn ôn (từ ' + vnDate(r.due) + ')' : r.due === t ? 'Đến hạn ôn hôm nay' : 'Lần ôn tới: ' + vnDate(r.due));
     var tags = (r && r.tags) || [];
     return '<div class="lp-box' + (due ? ' lp-due' : '') + '">' +
-      '<div class="lp-line"><span class="lp-when">⏰ ' + esc(when) + (r ? ' · đã ôn ' + r.reviews + ' lần' : '') + '</span>' +
+      '<div class="lp-line"><span class="lp-when">' + esc(when) + (r ? ' · đã ôn ' + r.reviews + ' lần' : '') + '</span>' +
       '<span class="lp-acts"><button type="button" data-lp="ok">✓ Nhớ rồi</button><button type="button" data-lp="again">↺ Chưa nhớ</button></span></div>' +
       '<div class="lp-tagline"><span class="lp-cap">Mình sai vì:</span>' + TAGS.map(function (tg) {
         var on = tags.indexOf(tg[0]) >= 0;
@@ -47,7 +47,7 @@
     var due = dueCount(list), counts = {};
     list.forEach(function (x) { var r = rec(x.key); if (r) r.tags.forEach(function (t) { counts[t] = (counts[t] || 0) + 1; }); });
     var top = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 3);
-    return '<div class="lp-top"><b>⏰ Đến hạn ôn hôm nay: ' + due + '/' + list.length + ' câu</b>' +
+    return '<div class="lp-top"><b>Đến hạn ôn hôm nay: ' + due + '/' + list.length + ' câu</b>' +
       (top.length ? '<span>· Lỗi bạn hay gặp nhất: ' + top.map(function (t) { return esc(TAGNAME[t]) + ' (' + counts[t] + ')'; }).join(', ') + '</span>' : '<span>· Gắn nhãn "Mình sai vì…" để biết lỗi hay gặp.</span>') +
       '</div>';
   }
@@ -111,7 +111,7 @@
       '<div class="lp-sm">Chưa có nhãn lỗi. Trong Sổ Ôn Tập, chọn "Mình sai vì…" cho từng câu để thấy bức tranh lỗi của bạn.</div>';
     return '<div class="lp-grid">' + cards + '</div>' +
       '<div class="lp-sec"><div class="lp-ch">Loại lỗi bạn tự ghi nhận</div>' + tagsHtml + '</div>' +
-      '<div class="lp-foot"><button type="button" class="lp-btn" data-lpd="review">⏰ Ôn các câu đến hạn (' + dueCount(nb) + ')</button>' +
+      '<div class="lp-foot"><button type="button" class="lp-btn" data-lpd="review">Ôn các câu đến hạn (' + dueCount(nb) + ')</button>' +
       '<span class="lp-sm">Số liệu lấy từ lịch sử làm bài & Sổ Ôn Tập trên thiết bị này. Không ước đoán năng lực hay xác suất.</span></div>';
   }
   var modal;
@@ -119,7 +119,7 @@
     if (!modal) {
       modal = document.createElement('div');
       modal.className = 'lp-modal'; modal.hidden = true;
-      modal.innerHTML = '<div class="lp-dialog" role="dialog" aria-modal="true" aria-labelledby="lpDashTitle"><div class="lp-head"><h2 id="lpDashTitle">📊 Tiến độ học tập</h2><button type="button" class="lp-x" aria-label="Đóng">✕</button></div><div class="lp-body"></div></div>';
+      modal.innerHTML = '<div class="lp-dialog" role="dialog" aria-modal="true" aria-labelledby="lpDashTitle"><div class="lp-head"><h2 id="lpDashTitle">Tiến độ học tập</h2><button type="button" class="lp-x" aria-label="Đóng">✕</button></div><div class="lp-body"></div></div>';
       document.body.appendChild(modal);
       modal.addEventListener('click', function (e) {
         if (e.target === modal || e.target.closest('.lp-x')) closeDash();
@@ -138,7 +138,7 @@
     if (!hb || document.getElementById('lpDashBtn')) return;
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'lpDashBtn'; b.className = hb.className; b.title = 'Tiến độ học tập theo môn, câu cần ôn, loại lỗi';
-    b.innerHTML = '<span aria-hidden="true">📊</span><span>Tiến độ</span>';
+    b.innerHTML = '<span aria-hidden="true"></span><span>Tiến độ</span>';
     b.addEventListener('click', openDash);
     hb.parentNode.insertBefore(b, hb.nextSibling);
   }

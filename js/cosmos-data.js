@@ -17,6 +17,16 @@
     literature: '<path class="f" d="M84 20V184"/><path d="M104 42H246M104 66H214M104 90H262M104 114H190M104 138H238M104 162H206" opacity=".55"/><g class="t"><text x="52" y="84" style="font-size:88px">“</text></g><path class="k" d="M104 97H262"/>',
     history: '<path d="M20 132H300"/><path class="f" d="M40 124V140M80 124V140M120 124V140M160 124V140M200 124V140M240 124V140M280 124V140"/><path d="M132 112V58M148 112V58M172 112V58M188 112V58M122 112H198M122 58H198M118 50 160 30 202 50Z"/><circle cx="80" cy="132" r="5" class="s"/><circle cx="240" cy="132" r="5" class="s"/><path class="k" d="M160 132V166"/>'
   };
+  // Một bộ biểu tượng chung: lưới 24, nét 1,6, đầu tròn; nằm trên thiên thể được mặt trời chiếu sáng.
+  var GLYPH = {
+    math: '<path d="M2.8 13.2h2.6l3.2 6.6L12.8 4.2h8.4"/><path d="m14 10 5.4 7M19.4 10 14 17"/>',
+    physics: '<ellipse cx="12" cy="12" rx="10" ry="3.9"/><ellipse cx="12" cy="12" rx="10" ry="3.9" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="3.9" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.7" class="s"/>',
+    chemistry: '<path class="f" d="M7.6 14.2h8.8l2.5 4.4a1.6 1.6 0 0 1-1.4 2.4h-11a1.6 1.6 0 0 1-1.4-2.4z"/><path d="M8.6 3h6.8M9.9 3v6.6l-4.8 8.9A1.7 1.7 0 0 0 6.6 21h10.8a1.7 1.7 0 0 0 1.5-2.5l-4.8-8.9V3M7.5 14.2h9"/>',
+    biology: '<path d="M7 2c0 5.2 10 6 10 10S7 16.8 7 22M17 2c0 5.2-10 6-10 10s10 4.8 10 10"/><path d="M7.8 4.6h8.4M7.8 19.4h8.4M7.5 10.6h9M7.5 13.4h9" opacity=".75"/>',
+    english: '<path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.6 3.8V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m9.2 13.6 2.8-6.4 2.8 6.4M10.2 11.5h3.6"/>',
+    literature: '<path d="M12 6.6C9.9 5 6.9 4.4 3 4.7v13.4c3.9-.3 6.9.3 9 1.9 2.1-1.6 5.1-2.2 9-1.9V4.7c-3.9-.3-6.9.3-9 1.9zM12 6.6V20"/><path d="M6 9c1.2 0 2.2.2 3.2.6M6 12.4c1.2 0 2.2.2 3.2.6M18 9c-1.2 0-2.2.2-3.2.6M18 12.4c-1.2 0-2.2.2-3.2.6" opacity=".75"/>',
+    history: '<path d="M3.5 8.8 12 3.8l8.5 5zM3.5 20.5h17M5 17.6h14M6.8 11.2v4M12 11.2v4M17.2 11.2v4"/>'
+  };
   var S = [
     { id: 'math', c: '#8f9cff', t: { vi: 'Toán', en: 'Mathematics' }, exams: 13, sims: 8, arts: 40, q: { vi: 'Nhìn thấy cấu trúc trước khi tính.', en: 'See the structure before you calculate.' } },
     { id: 'physics', c: '#7cc7ff', t: { vi: 'Vật Lí', en: 'Physics' }, exams: 12, sims: 9, arts: 0, q: { vi: 'Mọi chuyển động đều có phương trình.', en: 'Every motion has an equation.' } },
@@ -52,5 +62,5 @@
     P.any = !!(ex.length || P.simOpened.length || satN || P.biTests || P.vocab || P.vaultSaved || P.vaultKnown || P.phys || P.mistakes);
     return P;
   }
-  window.Cosmos = { subjects: S, by: function (id) { return S.filter(function (s) { return s.id === id; })[0]; }, facts: facts, progress: progress, go: go };
+  window.Cosmos = { subjects: S, glyph: GLYPH, by: function (id) { return S.filter(function (s) { return s.id === id; })[0]; }, facts: facts, progress: progress, go: go };
 })();

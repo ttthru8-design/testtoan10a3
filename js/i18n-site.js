@@ -18,7 +18,7 @@
   /* mẫu có số: "Câu 5", "45 phút"… */
   var RULES = [
     [/^Câu (\d+)$/, 'Question $1'], [/^Câu (\d+):$/, 'Question $1:'], [/^CÂU (\d+)$/, 'QUESTION $1'],
-    [/^(\d+) phút$/, '$1 min'], [/^(\d+) câu$/, '$1 questions'], [/^(\d+) ngày$/, '$1 days'], [/^(\d+) lần$/, '$1 times'],
+    [/^(\d+) phút$/, '$1 min'], [/^(\d+) đề$/, '$1 papers'], [/^(\d+) bài viết$/, '$1 written tasks'], [/^Đến hạn ôn \((\d+)\)$/, 'Due ($1)'], [/^Đến hạn ôn hôm nay: (\d+)\/(\d+) câu$/, 'Due today: $1/$2 questions'], [/^Ôn các câu đến hạn \((\d+)\)$/, 'Review due questions ($1)'], [/^(\d+) câu$/, '$1 questions'], [/^(\d+) ngày$/, '$1 days'], [/^(\d+) lần$/, '$1 times'],
     [/^(\d+) lớp học$/, '$1 classes'], [/^Mã đề:? ?(\d+)$/, 'Paper code: $1'], [/^MÃ ĐỀ (\d+)$/, 'PAPER $1'], [/^Đề (\d+)$/, 'Paper $1'],
     [/^Bài (\d+)$/, 'Lesson $1'], [/^Bài (\d+) & (\d+)$/, 'Lessons $1 & $2'], [/^Hộp (\d+)$/, 'Box $1'], [/^Lab (\d+)$/, 'Lab $1'],
     [/^([\d.,]+) điểm$/, '$1 points'], [/^([\d.,]+)đ$/, '$1 pts'], [/^(\d+)\/(\d+) câu \((\d+)%\)$/, '$1/$2 questions ($3%)'],

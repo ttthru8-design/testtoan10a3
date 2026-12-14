@@ -89,13 +89,13 @@
 
   function getSubjectLabel(sub) {
     const map = {
-      math: '📐 Toán 10',
-      physics: '⚡ Vật Lí 10',
-      english: '🇬🇧 Tiếng Anh 10',
-      literature: '✍️ Ngữ Văn 10',
-      all: '📚 Tổng hợp'
+      math: 'Toán 10',
+      physics: 'Vật Lí 10',
+      english: 'Tiếng Anh 10',
+      literature: 'Ngữ Văn 10',
+      all: 'Tổng hợp'
     };
-    return map[sub] || '📚 Tổng hợp';
+    return map[sub] || 'Tổng hợp';
   }
 
   function readSharedRegistry() {
@@ -999,9 +999,9 @@
       <div class="ed-card bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] overflow-hidden">
         <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-gradient-to-r from-purple-950 via-indigo-900 to-slate-900 text-white shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-400 text-slate-950 flex items-center justify-center text-lg sm:text-xl shadow-md shrink-0">👩‍🏫</span>
+            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-400 text-slate-950 flex items-center justify-center text-lg sm:text-xl shadow-md shrink-0"></span>
             <div class="min-w-0">
-              <h3 class="text-sm sm:text-base font-black tracking-tight truncate">BẢNG GIÁO VIÊN &amp; QUẢN LÝ LỚP HỌC</h3>
+              <h3 class="text-sm sm:text-base font-black tracking-tight truncate">Không gian giáo viên</h3>
               <p class="text-[10px] sm:text-[11px] text-purple-200 truncate">Tạo lớp, phát mã mời, giao bài tập, mở phòng thi &amp; sổ điểm lớp</p>
             </div>
           </div>
@@ -1033,16 +1033,16 @@
         <!-- Create Class Form -->
         <div class="p-3.5 sm:p-4 rounded-2xl border border-purple-200 bg-purple-50/60 space-y-3">
           <div class="font-extrabold text-purple-950 uppercase text-[11px] flex items-center gap-1.5">
-            <span>➕ TẠO LỚP HỌC MỚI</span>
+            <span>Tạo lớp học mới</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
             <input id="tsNewClassName" type="text" placeholder="Tên lớp (VD: 10A3 Lý)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-purple-200 bg-white font-semibold" />
             <select id="tsNewClassSubject" class="px-3 py-2 rounded-xl border border-purple-200 bg-white font-semibold">
-              <option value="math">📐 Toán 10</option>
-              <option value="physics">⚡ Vật Lí 10</option>
-              <option value="english">🇬🇧 Tiếng Anh 10</option>
-              <option value="literature">✍️ Ngữ Văn 10</option>
-              <option value="all">📚 Tất cả môn</option>
+              <option value="math">Toán 10</option>
+              <option value="physics">Vật Lí 10</option>
+              <option value="english">Tiếng Anh 10</option>
+              <option value="literature">Ngữ Văn 10</option>
+              <option value="all">Tất cả môn</option>
             </select>
             <button type="button" id="tsCreateClassBtn" onclick="window.TeacherStudio && window.TeacherStudio.createClass()"
                     class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold cursor-pointer shadow-xs">
@@ -1095,15 +1095,15 @@
                   <div class="flex flex-wrap gap-1.5">
                     <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.copyClassInvite('${esc(selectedCls.id)}')"
                             class="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold cursor-pointer">
-                      🔗 Copy link mời
+                      Copy link mời
                     </button>
                     <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.launchClassProctorRoom('${esc(selectedCls.id)}')"
                             class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
-                      🚀 Mở phòng thi cho lớp
+                      Mở phòng thi cho lớp
                     </button>
                     <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.deleteClass('${esc(selectedCls.id)}')"
                             class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">
-                      🗑️
+                      
                     </button>
                   </div>
                 </div>
@@ -1114,12 +1114,12 @@
                   ${(window.CloudAuth && typeof window.CloudAuth.isAdmin === 'function' && window.CloudAuth.isAdmin() && state.cloudAccounts.length > 0) ? `
                     <div class="flex flex-wrap gap-1.5 pb-1.5 border-b border-slate-200/80">
                       <select id="tsPickAccountSelect" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white font-semibold text-[11px]">
-                        <option value="">-- ⚡ Chọn nhanh tài khoản đã đăng ký --</option>
+                        <option value="">-- Chọn nhanh tài khoản đã đăng ký --</option>
                         ${state.cloudAccounts.filter(a => a.role !== 'admin').map(a => `<option value="${esc(a.id)}">${esc(a.full_name || 'Chưa đặt tên')} (${esc(a.email || '')}) • ${esc(a.class_name || '10A')}</option>`).join('')}
                       </select>
                       <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.addSelectedAccountToClass('${esc(selectedCls.id)}')"
                               class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] cursor-pointer shrink-0">
-                        ⚡ Thêm tài khoản này
+                        Thêm tài khoản này
                       </button>
                     </div>
                   ` : ''}
@@ -1187,21 +1187,21 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="tsAssignTitle" type="text" placeholder="Tên bài kiểm tra (VD: Ôn tập Chương 3)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-indigo-200 bg-white font-semibold" />
             <select id="tsAssignSubject" class="px-3 py-2 rounded-xl border border-indigo-200 bg-white font-semibold">
-              <option value="math">📐 Toán 10</option>
-              <option value="physics">⚡ Vật Lí 10</option>
-              <option value="english">🇬🇧 Tiếng Anh 10</option>
-              <option value="literature">✍️ Ngữ Văn 10</option>
+              <option value="math">Toán 10</option>
+              <option value="physics">Vật Lí 10</option>
+              <option value="english">Tiếng Anh 10</option>
+              <option value="literature">Ngữ Văn 10</option>
             </select>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <select id="tsAssignCode" onchange="window.TeacherStudio && window.TeacherStudio.onAssignCodeChanged(this.value)" class="px-3 py-2 rounded-xl border border-indigo-200 bg-white font-mono font-bold">
-              <option value="random">🎲 Bốc đề ngẫu nhiên</option>
+              <option value="random">Bốc đề ngẫu nhiên</option>
               ${allExams.map(ex => `<option value="${esc(ex.code)}">${esc(ex.code)} • [${getSubjectLabel(ex.subject)}] ${esc(ex.title.slice(0, 22))}</option>`).join('')}
             </select>
             <input id="tsAssignDue" type="text" placeholder="Hạn nộp (VD: Thứ 6 20:00)" class="px-3 py-2 rounded-xl border border-indigo-200 bg-white" />
             <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.addAssignment('${esc(selectedCls.id)}')"
                     class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold cursor-pointer">
-              📤 Giao Bài Ngay
+              Giao Bài Ngay
             </button>
           </div>
           <input id="tsAssignNote" type="text" placeholder="Lời dặn của thầy/cô cho lớp (tuỳ chọn)..." class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-[11px]" />
@@ -1218,7 +1218,7 @@
                 <div class="text-[11px] text-slate-500 mt-0.5">
                   ${getSubjectLabel(a.subject)} • Mã đề: <b class="font-mono text-indigo-700">${esc(a.examCode)}</b> • Hạn: <b>${esc(a.dueDate)}</b>
                 </div>
-                ${a.note ? `<div class="text-[11px] text-slate-600 italic mt-0.5">💬 ${esc(a.note)}</div>` : ''}
+                ${a.note ? `<div class="text-[11px] text-slate-600 italic mt-0.5">${esc(a.note)}</div>` : ''}
               </div>
               <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.removeAssignment('${esc(selectedCls.id)}', '${esc(a.id)}')"
                       class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold cursor-pointer">
@@ -1257,7 +1257,7 @@
             </button>
             <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.exportClassGradebookCsv('${esc(selectedCls.id)}')"
                     class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold cursor-pointer">
-              📥 Xuất Sổ Điểm (.csv)
+              Xuất Sổ Điểm (.csv)
             </button>
           </div>
         </div>
@@ -1308,10 +1308,10 @@
           <div class="font-extrabold text-slate-800">Kho đề chuẩn toàn hệ thống (${filtered.length} / ${all.length} mã đề)</div>
           <select onchange="window.TeacherStudio && window.TeacherStudio.setBankFilter(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 font-bold bg-white">
             <option value="all" ${state.bankFilterSubject === 'all' ? 'selected' : ''}>Tất cả các môn</option>
-            <option value="math" ${state.bankFilterSubject === 'math' ? 'selected' : ''}>📐 Toán 10</option>
-            <option value="physics" ${state.bankFilterSubject === 'physics' ? 'selected' : ''}>⚡ Vật Lí 10</option>
-            <option value="english" ${state.bankFilterSubject === 'english' ? 'selected' : ''}>🇬🇧 Tiếng Anh 10</option>
-            <option value="literature" ${state.bankFilterSubject === 'literature' ? 'selected' : ''}>✍️ Ngữ Văn 10</option>
+            <option value="math" ${state.bankFilterSubject === 'math' ? 'selected' : ''}>Toán 10</option>
+            <option value="physics" ${state.bankFilterSubject === 'physics' ? 'selected' : ''}>Vật Lí 10</option>
+            <option value="english" ${state.bankFilterSubject === 'english' ? 'selected' : ''}>Tiếng Anh 10</option>
+            <option value="literature" ${state.bankFilterSubject === 'literature' ? 'selected' : ''}>Ngữ Văn 10</option>
           </select>
         </div>
 
@@ -1329,11 +1329,11 @@
               <div class="flex items-center gap-1.5 pt-1">
                 <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.hostSpecificExam('${esc(item.code)}', '${esc(item.subject)}', ${item.timeMinutes})"
                         class="flex-1 py-1.5 px-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold cursor-pointer">
-                  🛡️ Phát phòng thi
+                  Phát phòng thi
                 </button>
                 <button type="button" onclick="window.TeacherStudio && window.TeacherStudio.previewExamAsTeacher('${esc(item.code)}', '${esc(item.subject)}')"
                         class="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">
-                  👁️ Xem đề
+                  Xem đề
                 </button>
               </div>
             </div>
@@ -1383,10 +1383,10 @@
     loadLocalClasses();
     const selectedCls = state.teacherClasses.find(c => c.id === state.selectedClassId) || state.teacherClasses[0] || null;
     const tabs = [
-      ['classes', '🏫 Lớp học của tôi'],
-      ['assignments', '📝 Giao bài cho Lớp'],
-      ['gradebook', '📊 Sổ điểm Lớp'],
-      ['bank', '📚 Kho Đề & Đáp án']
+      ['classes', 'Lớp học của tôi'],
+      ['assignments', 'Giao bài cho Lớp'],
+      ['gradebook', 'Sổ điểm Lớp'],
+      ['bank', 'Kho Đề & Đáp án']
     ];
     const navHtml = `
       <div class="flex overflow-x-auto sm:flex-wrap gap-1.5 p-1 rounded-2xl bg-slate-100 border border-slate-200 mb-4 text-xs font-bold scrollbar-none">
@@ -1441,9 +1441,9 @@
       <div class="ed-card bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden">
         <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-gradient-to-r from-sky-700 to-indigo-700 text-white shrink-0">
           <div class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg">🏫</span>
+            <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg"></span>
             <div>
-              <h3 class="text-sm sm:text-base font-black">LỚP HỌC CỦA EM &amp; BÀI TẬP ĐƯỢC GIAO</h3>
+              <h3 class="text-sm sm:text-base font-black">Lớp học của em</h3>
               <p class="text-[10px] sm:text-[11px] text-sky-100">Nhập Mã lớp do thầy/cô cung cấp để vào lớp &amp; nhận đề kiểm tra</p>
             </div>
           </div>
@@ -1496,13 +1496,13 @@
               </button>
             </div>
             <div class="space-y-1.5 pt-2 border-t border-slate-100">
-              <div class="text-[11px] font-bold text-slate-600">📝 Bài tập giáo viên giao (${(jc.assignments || []).length}):</div>
+              <div class="text-[11px] font-bold text-slate-600">Bài tập giáo viên giao (${(jc.assignments || []).length}):</div>
               ${(jc.assignments || []).length === 0 ? '<div class="text-[11px] text-slate-400 italic">Chưa có bài kiểm tra nào được giao.</div>' : (jc.assignments || []).map(a => {
                 const myList = Array.isArray(jc.myScores) ? jc.myScores : [];
                 const hit = myList.find(sc => (sc.assignId && sc.assignId === a.id) || (a.examCode && a.examCode !== 'random' && String(sc.examCode) === String(a.examCode)));
                 const doneBadge = hit
-                  ? `<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black mt-1">✅ Đã nộp: ${Number(hit.score || 0).toFixed(2)}đ</span>`
-                  : `<span class="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold mt-1">⏳ Chưa làm</span>`;
+                  ? `<span class="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black mt-1">Đã nộp: ${Number(hit.score || 0).toFixed(2)}đ</span>`
+                  : `<span class="inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold mt-1">Chưa làm</span>`;
                 return `
                 <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-between gap-2">
                   <div class="min-w-0">
@@ -1519,7 +1519,7 @@
             </div>
             ${Array.isArray(jc.myScores) && jc.myScores.length > 0 ? `
               <div class="pt-2 border-t border-slate-100 space-y-1">
-                <div class="text-[11px] font-bold text-emerald-800">📊 Điểm đã nộp của em trong lớp (${jc.myScores.length}):</div>
+                <div class="text-[11px] font-bold text-emerald-800">Điểm đã nộp của em trong lớp (${jc.myScores.length}):</div>
                 <div class="flex flex-wrap gap-1.5">
                   ${jc.myScores.slice(0, 8).map(sc => `
                     <span class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-bold">

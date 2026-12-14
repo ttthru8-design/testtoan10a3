@@ -179,18 +179,11 @@
     const recentBox = document.getElementById('lobbyRecentList');
     if (recentBox) {
       if (!hist.length) {
-        recentBox.innerHTML = '<div class="text-xs text-slate-400 italic py-2">Chưa có bài thi nào. Chọn một mã đề hoặc thử Luyện nhanh 10 câu ngay!</div>';
+        recentBox.innerHTML = '<div class="lb-empty">Chưa có bài thi nào. Chọn một mã đề ở trên để bắt đầu.</div>';
       } else {
-        recentBox.innerHTML = hist.slice(0, 3).map(item => `
-          <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-xs">
-            <div class="min-w-0 pr-2">
-              <div class="font-bold text-slate-800 truncate">${esc(item.subject || 'Toán')} • Mã ${esc(item.code)}</div>
-              <div class="text-[10px] text-slate-400">${esc(item.date || '')}</div>
-            </div>
-            <span class="px-2 py-0.5 rounded-lg font-mono font-extrabold text-xs shrink-0 ${Number(item.score) >= 8 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : (Number(item.score) >= 5 ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-rose-50 text-rose-700 border border-rose-200')}">
-              ${Number(item.score || 0).toFixed(2)}đ
-            </span>
-          </div>
+        recentBox.innerHTML = hist.slice(0, 4).map(item => `
+          <div class="lb-rc"><b>${esc(item.subject || 'Toán')} • Mã ${esc(item.code)}</b><small>${esc(item.date || '')}</small>
+            <em class="${Number(item.score) >= 8 ? 'hi' : (Number(item.score) >= 5 ? '' : 'lo')}">${Number(item.score || 0).toFixed(2)}</em></div>
         `).join('');
       }
     }
@@ -310,11 +303,11 @@
 
     const filterBtns = [
       ['all', `Tất cả (${totalCount})`],
-      ['flagged', '🚩 Đánh dấu'],
-      ['math', '📐 Toán'],
-      ['physics', '⚡ Vật Lí'],
-      ['english', '🇬🇧 Anh']
-    ].concat(window.LearningPlus ? [['due', `⏰ Đến hạn ôn (${window.LearningPlus.dueCount(getNotebook())})`]] : []).map(([k, lbl]) => `
+      ['flagged', 'Đánh dấu'],
+      ['math', 'Toán'],
+      ['physics', 'Vật Lí'],
+      ['english', 'Anh']
+    ].concat(window.LearningPlus ? [['due', `Đến hạn ôn (${window.LearningPlus.dueCount(getNotebook())})`]] : []).map(([k, lbl]) => `
       <button type="button" onclick="window.StudyHub.setNotebookFilter('${k}')"
               class="px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${nbFilter === k ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
         ${lbl}
@@ -330,13 +323,13 @@
       body.innerHTML = `
         <div class="space-y-4">
           <div class="flex items-center justify-between text-xs border-b border-slate-200 pb-2">
-            <span class="font-extrabold text-indigo-700">🎯 ÔN TẬP TƯƠNG TÁC • Câu ${nbQuizState.idx + 1}/${nbQuizState.list.length}</span>
+            <span class="font-extrabold text-indigo-700">ÔN TẬP TƯƠNG TÁC • Câu ${nbQuizState.idx + 1}/${nbQuizState.list.length}</span>
             <button type="button" onclick="window.StudyHub.exitNotebookQuiz()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">← Quay lại danh sách</button>
           </div>
           <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
             <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
               <span class="flex flex-wrap items-center gap-1.5">${esc(q.subjectLabel || 'Câu hỏi')} • Mã đề ${esc(q.examCode)} (Câu ${esc(q.qid)}) ${q.libraryId ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-extrabold">#${esc(q.libraryId)}</span>` : ''}</span>
-              ${q.flagged ? '<span class="text-amber-600">🚩 Đã đánh dấu</span>' : ''}
+              ${q.flagged ? '<span class="text-amber-600">Đã đánh dấu</span>' : ''}
             </div>
             <div class="text-sm font-medium text-slate-800 leading-relaxed">${typeof window.formatEnglishQuestion === 'function' && q.subject === 'english' ? window.formatEnglishQuestion(q.question) : q.question}</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -358,9 +351,9 @@
             </div>
             ${picked ? `
               <div class="p-3 rounded-xl bg-amber-50 border-l-4 border-amber-400 text-xs text-slate-700 leading-relaxed">
-                <div class="font-bold text-amber-900 mb-1">${picked === q.answer ? '✅ Chính xác!' : `❌ Chưa đúng (Đáp án: ${esc(q.answer)})`}</div>
+                <div class="font-bold text-amber-900 mb-1">${picked === q.answer ? 'Chính xác!' : `Chưa đúng (Đáp án: ${esc(q.answer)})`}</div>
                 <div>${q.solution || 'Không có giải thích thêm.'}</div>
-                ${q.libraryId ? `<div class="mt-2"><a href="solution-library.html?id=${encodeURIComponent(q.libraryId)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">📚 Xem lời giải chi tiết + Vẽ hình #${esc(q.libraryId)} →</a></div>` : ''}
+                ${q.libraryId ? `<div class="mt-2"><a href="solution-library.html?id=${encodeURIComponent(q.libraryId)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">Xem lời giải chi tiết + Vẽ hình #${esc(q.libraryId)} →</a></div>` : ''}
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button type="button" onclick="window.StudyHub.markNotebookMastered('${esc(q.key)}', true)"
@@ -394,9 +387,9 @@
         <div id="lpNotebookTop"></div>
         ${items.length === 0 ? `
           <div class="p-10 text-center text-slate-400 text-xs space-y-2 border border-dashed border-slate-200 rounded-2xl">
-            <div class="text-3xl">📒</div>
+            <div class="text-3xl"></div>
             <div class="font-bold text-slate-600">Chưa có câu hỏi nào trong mục này</div>
-            <p>Khi làm bài, hãy bấm nút <b>🚩 Đánh dấu</b> ở góc câu hỏi hoặc lưu câu làm sai sau khi nộp bài để ôn tập lại tại đây.</p>
+            <p>Khi làm bài, hãy bấm nút <b>Đánh dấu</b> ở góc câu hỏi hoặc lưu câu làm sai sau khi nộp bài để ôn tập lại tại đây.</p>
           </div>
         ` : `
           <div class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1">
@@ -407,7 +400,7 @@
                     <span class="px-2 py-0.5 rounded-md font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${esc(it.subjectLabel || 'Câu hỏi')}</span>
                     <span class="font-mono font-bold text-slate-600">Mã ${esc(it.examCode)} • Câu ${esc(it.qid)}</span>
                     ${it.libraryId ? `<a href="solution-library.html?id=${encodeURIComponent(it.libraryId)}" target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-extrabold hover:bg-blue-700" title="Mở lời giải chi tiết + vẽ hình">#${esc(it.libraryId)}</a>` : ''}
-                    ${it.flagged ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-bold">🚩 Đánh dấu</span>' : ''}
+                    ${it.flagged ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-bold">Đánh dấu</span>' : ''}
                     ${it.wrongCount ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">Sai ${it.wrongCount} lần</span>` : ''}
                   </div>
                   <button type="button" onclick="window.StudyHub.removeNotebookItem('${esc(it.key)}')"
@@ -566,9 +559,9 @@
 
     const tabs = [
       ['all', 'Tổng hợp'],
-      ['math', '📐 Toán 10'],
-      ['physics', '⚡ Vật Lí 10'],
-      ['english', '🇬🇧 Tiếng Anh 10']
+      ['math', 'Toán 10'],
+      ['physics', 'Vật Lí 10'],
+      ['english', 'Tiếng Anh 10']
     ].map(([k, l]) => `
       <button type="button" onclick="window.StudyHub.openQuickSprint('${k}')"
               class="px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${sprintState.subject === k ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
@@ -586,10 +579,10 @@
       const pct = Math.round((sprintState.correct / sprintState.items.length) * 100);
       body.innerHTML = `
         <div class="space-y-4 text-center py-3">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-500 text-white flex items-center justify-center text-3xl shadow-lg">🎯</div>
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-500 text-white flex items-center justify-center text-3xl shadow-lg"></div>
           <div>
             <h4 class="text-xl font-black text-slate-900">HOÀN THÀNH LUYỆN NHANH!</h4>
-            <p class="text-xs text-slate-500 mt-1">Thời gian: <b class="font-mono">${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}</b> • Chuỗi đúng dài nhất: <b class="text-amber-600">🔥 ${sprintState.maxCombo}</b></p>
+            <p class="text-xs text-slate-500 mt-1">Thời gian: <b class="font-mono">${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}</b> • Chuỗi đúng dài nhất: <b class="text-amber-600">${sprintState.maxCombo}</b></p>
           </div>
           <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto">
             <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
@@ -609,7 +602,7 @@
             ${sprintState.wrongItems.length ? `
               <button type="button" id="sprintSaveWrongBtn" onclick="const c=window.StudyHub.addWrongQuestions(window.StudyHub._getSprintWrong()); this.disabled=true; this.textContent='✓ Đã lưu '+c+' câu vào Sổ Ôn Tập';"
                       class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">
-                📒 Lưu ${sprintState.wrongItems.length} câu sai vào Sổ Ôn Tập
+                Lưu ${sprintState.wrongItems.length} câu sai vào Sổ Ôn Tập
               </button>
             ` : ''}
             <button type="button" onclick="window.StudyHub.openQuickSprint('${esc(sprintState.subject)}')"
@@ -630,7 +623,7 @@
           <div class="flex flex-wrap gap-1.5">${tabs}</div>
           <div class="flex items-center gap-2 text-xs font-mono font-bold">
             <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700">Câu ${sprintState.idx + 1}/${sprintState.items.length}</span>
-            <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">🔥 x${sprintState.combo}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">x${sprintState.combo}</span>
           </div>
         </div>
 
@@ -659,9 +652,9 @@
           </div>
           ${picked ? `
             <div class="p-3 rounded-xl bg-amber-50 border-l-4 border-amber-400 text-xs text-slate-700 leading-relaxed">
-              <div class="font-bold text-amber-900 mb-1">${picked === q.answer ? '✅ Chính xác! Tuyệt vời!' : `❌ Chưa đúng • Đáp án đúng: ${esc(q.answer)}`}</div>
+              <div class="font-bold text-amber-900 mb-1">${picked === q.answer ? 'Chính xác! Tuyệt vời!' : `Chưa đúng • Đáp án đúng: ${esc(q.answer)}`}</div>
               <div>${q.solution || ''}</div>
-              ${q.libraryId ? `<div class="mt-2"><a href="solution-library.html?id=${encodeURIComponent(q.libraryId)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">📚 Xem lời giải chi tiết + Vẽ hình #${esc(q.libraryId)} →</a></div>` : ''}
+              ${q.libraryId ? `<div class="mt-2"><a href="solution-library.html?id=${encodeURIComponent(q.libraryId)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">Xem lời giải chi tiết + Vẽ hình #${esc(q.libraryId)} →</a></div>` : ''}
             </div>
             <div class="flex justify-end">
               <button type="button" onclick="window.StudyHub.nextSprintQuestion()"
@@ -728,10 +721,10 @@
     const body = document.getElementById('handbookBody');
     if (!body) return;
     const tabs = [
-      ['math', '📐 Toán 10'],
-      ['physics', '⚡ Vật Lí 10'],
-      ['english', '🇬🇧 Tiếng Anh 10'],
-      ['literature', '✍️ Ngữ Văn 10']
+      ['math', 'Toán 10'],
+      ['physics', 'Vật Lí 10'],
+      ['english', 'Tiếng Anh 10'],
+      ['literature', 'Ngữ Văn 10']
     ].map(([k, l]) => `
       <button type="button" onclick="window.StudyHub.setHandbookSubj('${k}')"
               class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${handbookSubj === k ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">

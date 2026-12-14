@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="css/tw-learn.css?v=1">
   <link rel="stylesheet" href="css/lite.css?v=2">
   <link rel="stylesheet" href="css/heliora.css?v=1">
+  <link rel="stylesheet" href="css/windows.css?v=1">
 </head>
 <body data-subject="physics" class="bg-slate-50 min-h-screen flex flex-col font-sans antialiased">
 <script src="js/shell.js?v=1"></script>
@@ -114,23 +115,7 @@
   </footer>
 
   <!-- Auth Modal for Cloud Sync inside Learning Portal -->
-  <div id="authModal" class="fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) window.CloudAuth && window.CloudAuth.closeModal()">
-    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg">☁️</span>
-          <div>
-            <h3 class="text-base font-black text-slate-900">Tài khoản &amp; Đồng bộ Cloud</h3>
-            <p class="text-[11px] text-slate-500">Đồng bộ tiến trình học &amp; Sổ lỗi sai Leitner đa thiết bị</p>
-          </div>
-        </div>
-        <button type="button" onclick="window.CloudAuth && window.CloudAuth.closeModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div id="authModalBody" class="p-4 sm:p-5 overflow-y-auto flex-1"></div>
-    </div>
-  </div>
+  <div id="authModal" class="hidden au"><div id="authModalBody"></div></div>
 
   <!-- Scripts (Relative paths with anti-cache query) -->
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
@@ -138,9 +123,9 @@
   <script src="js/vendor/lucide-mini.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="js/cloud-config.js?v=5"></script>
-  <script src="js/cloud-auth.js?v=12"></script>
-  <script src="js/admin-studio.js?v=6"></script>
-  <script src="js/teacher-studio.js?v=5"></script>
+  <script src="js/cloud-auth.js?v=13"></script>
+  <script src="js/admin-studio.js?v=7"></script>
+  <script src="js/teacher-studio.js?v=6"></script>
   <script src="data/physics_exams.js?v=hk4-id2"></script>
   <script src="data/physics_kttt_learn.js?v=2"></script>
   <script src="data/physics_tags.js?v=5"></script>
@@ -162,7 +147,7 @@
   <script src="js/edu-icons.js?v=12"></script>
   <script src="js/studio-night.js?v=5"></script>
   <script src="js/chill-music.js?v=2"></script>
-  <script src="js/i18n-site-dict.js?v=11"></script>
-  <script src="js/i18n-site.js?v=8"></script>
+  <script src="js/i18n-site-dict.js?v=12"></script>
+  <script src="js/i18n-site.js?v=9"></script>
 </body>
 </html>

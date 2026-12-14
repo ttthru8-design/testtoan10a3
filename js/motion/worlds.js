@@ -74,9 +74,9 @@
   }
 
   var NOTES = {
-    chemistry: 'Không gian 3D đại diện: mô hình phân tử, liên kết và mạng tinh thể (chỉ minh hoạ hình học).',
-    biology: 'Không gian 3D đại diện: chuỗi xoắn kép và mô hình tế bào (chỉ minh hoạ hình học).',
-    history: 'Không gian 3D đại diện: phòng trưng bày, cột bảo tàng và trục thời gian chưa gắn mốc.'
+    chemistry: 'Phòng luyện đề chưa có đề Hóa. Bạn vẫn học được bằng mô phỏng và kỹ thuật Dark Arts ở trang Các môn học.',
+    biology: 'Phòng luyện đề chưa có đề Sinh. Bạn vẫn học được bằng mô phỏng và kỹ thuật Dark Arts ở trang Các môn học.',
+    history: 'Môn Lịch sử chưa có đề, bài học hay mô phỏng.'
   };
 
   function openPrep(id) {
@@ -87,7 +87,7 @@
     prep = id;
     html.setAttribute('data-mo-world', id);
     panel.style.setProperty('--wt-acc', s.accent);
-    panel.querySelector('.mo-prep-title').textContent = s.name + ' — Không gian học tập đang được chuẩn bị.';
+    panel.querySelector('.mo-prep-title').textContent = s.name + ' đang được soạn';
     panel.querySelector('.mo-prep-desc').textContent = NOTES[id] || '';
     panel.querySelector('.mo-prep-list').innerHTML =
       '<li>Chưa có đề thi, bài tập hay lời giải cho môn này.</li>' +

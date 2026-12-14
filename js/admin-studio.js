@@ -182,7 +182,8 @@
 
     const merged = {
       branding: {
-        siteTitle: String(b.siteTitle || '').trim() || DEFAULT_CONFIG.branding.siteTitle,
+        // Tên mặc định của bản cũ còn lưu trên đám mây được hiểu là thương hiệu hiện tại; tên do quản trị tự đặt vẫn giữ nguyên
+        siteTitle: String(b.siteTitle || '').trim().replace(/^EduStudio(\s*10)?$/i, '') || DEFAULT_CONFIG.branding.siteTitle,
         siteBadge: String(b.siteBadge != null ? b.siteBadge : DEFAULT_CONFIG.branding.siteBadge).trim(),
         siteSubtitle: String(b.siteSubtitle != null ? b.siteSubtitle : DEFAULT_CONFIG.branding.siteSubtitle).trim(),
         heroOverrideTitle: String(b.heroOverrideTitle || '').trim(),
@@ -567,7 +568,7 @@
     ovEl.classList.add('flex');
     ovEl.innerHTML = `
       <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-2 border-rose-500 space-y-4">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl">🚫</div>
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl"></div>
         <h2 class="text-lg font-black text-rose-700">TÀI KHOẢN ĐÃ BỊ TẠM KHÓA</h2>
         <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-rose-50 p-3 rounded-xl border border-rose-200">
           ${esc(ov.banReason || 'Quản trị viên đã tạm khóa quyền truy cập của tài khoản này.')}
@@ -596,7 +597,7 @@
     wall.classList.add('flex');
     wall.innerHTML = `
       <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 text-center shadow-2xl border border-indigo-200 space-y-4">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-3xl">🔒</div>
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-3xl"></div>
         <h2 class="text-lg font-black text-slate-900">CHỈ DÀNH CHO THÀNH VIÊN</h2>
         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
           Quản trị viên đã bật chế độ <b>bắt buộc đăng nhập tài khoản</b> mới được truy cập hệ thống thi &amp; học tập.
@@ -604,7 +605,7 @@
         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
           <button type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('login')"
                   class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-md cursor-pointer">
-            🔑 Đăng nhập ngay
+            Đăng nhập ngay
           </button>
           <button type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('register')"
                   class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer">
@@ -734,7 +735,7 @@
       ov.classList.remove('flex');
       strip.classList.remove('hidden');
       strip.innerHTML = `
-        <span>🛠️ Chế độ Bảo trì đang BẬT (Khách &amp; Học sinh tạm thời không thể truy cập)</span>
+        <span>Chế độ Bảo trì đang BẬT (Khách &amp; Học sinh tạm thời không thể truy cập)</span>
         <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.openModal('design')" class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-bold cursor-pointer hover:bg-slate-800">
           Tắt trong Admin
         </button>
@@ -746,7 +747,7 @@
       ov.innerHTML = `
         <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 text-center shadow-2xl border border-slate-200 space-y-4">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl shadow-xs">
-            🛠️
+            
           </div>
           <h2 class="text-lg font-black text-slate-900">HỆ THỐNG ĐANG BẢO TRÌ</h2>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${esc(m.message)}</p>
@@ -755,7 +756,7 @@
               ↻ Tải lại trang
             </button>
             <button type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('login')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer transition">
-              🔑 Đăng nhập Quản trị viên
+              Đăng nhập Quản trị viên
             </button>
           </div>
         </div>
@@ -779,7 +780,7 @@
       row.className = 'p-3.5 rounded-2xl bg-gradient-to-r from-violet-50 to-indigo-50 border border-violet-200 flex items-center justify-between gap-3 text-xs';
       row.innerHTML = `
         <div>
-          <div class="font-extrabold text-violet-950">🛡️ Quản trị Website (Admin)</div>
+          <div class="font-extrabold text-violet-950">Quản trị Website (Admin)</div>
           <div class="text-[11px] text-violet-700">Tùy chỉnh giao diện, thông báo, tính năng &amp; phân quyền</div>
         </div>
         <button type="button" onclick="const m=document.getElementById('appSettingsModal');if(m){m.classList.add('hidden');m.classList.remove('flex');} window.SiteAdmin && window.SiteAdmin.openModal();"
@@ -1172,9 +1173,9 @@
       <div class="ed-card bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-gradient-to-r from-violet-950 via-indigo-900 to-slate-900 text-white shrink-0">
           <div class="flex items-center gap-3">
-            <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center text-xl shadow-md">🛡️</span>
+            <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center text-xl shadow-md"></span>
             <div>
-              <h3 class="text-base font-black tracking-tight">BẢNG ĐIỀU KHIỂN QUẢN TRỊ VIÊN (ADMIN STUDIO)</h3>
+              <h3 class="text-base font-black tracking-tight">Bảng quản trị</h3>
               <p class="text-[11px] text-indigo-200">Tùy chỉnh giao diện, tính năng, đề thi &amp; phân quyền thành viên toàn trang</p>
             </div>
           </div>
@@ -1414,10 +1415,10 @@
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Kiểu màu:</label>
               <select id="admAnnTone" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold bg-white">
-                <option value="info" ${d.announcement.tone === 'info' ? 'selected' : ''}>🔵 Thông báo (Xanh)</option>
-                <option value="warning" ${d.announcement.tone === 'warning' ? 'selected' : ''}>🟡 Lưu ý (Vàng)</option>
-                <option value="success" ${d.announcement.tone === 'success' ? 'selected' : ''}>🟢 Tin vui (Lục)</option>
-                <option value="urgent" ${d.announcement.tone === 'urgent' ? 'selected' : ''}>🔴 Khẩn cấp (Đỏ)</option>
+                <option value="info" ${d.announcement.tone === 'info' ? 'selected' : ''}>Thông báo (Xanh)</option>
+                <option value="warning" ${d.announcement.tone === 'warning' ? 'selected' : ''}>Lưu ý (Vàng)</option>
+                <option value="success" ${d.announcement.tone === 'success' ? 'selected' : ''}>Tin vui (Lục)</option>
+                <option value="urgent" ${d.announcement.tone === 'urgent' ? 'selected' : ''}>Khẩn cấp (Đỏ)</option>
               </select>
             </div>
             <div class="sm:col-span-3">
@@ -1495,10 +1496,10 @@
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            ${toggleBox('admSubjMath', d.features.subjects.math, '📐 Toán 10')}
-            ${toggleBox('admSubjPhysics', d.features.subjects.physics, '⚡ Vật Lí 10')}
-            ${toggleBox('admSubjEnglish', d.features.subjects.english, '🇬🇧 Anh 10')}
-            ${toggleBox('admSubjLiterature', d.features.subjects.literature, '✍️ Văn 10')}
+            ${toggleBox('admSubjMath', d.features.subjects.math, 'Toán 10')}
+            ${toggleBox('admSubjPhysics', d.features.subjects.physics, 'Vật Lí 10')}
+            ${toggleBox('admSubjEnglish', d.features.subjects.english, 'Anh 10')}
+            ${toggleBox('admSubjLiterature', d.features.subjects.literature, 'Văn 10')}
           </div>
         </div>
 
@@ -1511,21 +1512,21 @@
             ${toggleBox('admModeLearn', d.features.modes.learnPhysics, 'Học tập Vật Lí 10')}
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-            ${toggleBox('admToolCasio', d.features.tools.casio, '🧮 Casio fx-580VN X')}
-            ${toggleBox('admToolGeo', d.features.tools.geo, '📐 Vẽ hình 2D/3D')}
-            ${toggleBox('admToolNote', d.features.tools.note, '📓 MathNote Studio')}
-            ${toggleBox('admToolSprint', d.features.tools.quickSprint, '⚡ Luyện Nhanh 10 Câu')}
-            ${toggleBox('admToolHandbook', d.features.tools.handbook, '📖 Sổ Công Thức')}
-            ${toggleBox('admToolNotebook', d.features.tools.reviewNotebook, '📒 Sổ Ôn Tập')}
+            ${toggleBox('admToolCasio', d.features.tools.casio, 'Casio fx-580VN X')}
+            ${toggleBox('admToolGeo', d.features.tools.geo, 'Vẽ hình 2D/3D')}
+            ${toggleBox('admToolNote', d.features.tools.note, 'MathNote Studio')}
+            ${toggleBox('admToolSprint', d.features.tools.quickSprint, 'Luyện Nhanh 10 Câu')}
+            ${toggleBox('admToolHandbook', d.features.tools.handbook, 'Sổ Công Thức')}
+            ${toggleBox('admToolNotebook', d.features.tools.reviewNotebook, 'Sổ Ôn Tập')}
           </div>
         </div>
 
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
           <div class="font-extrabold text-slate-800 uppercase text-[11px]">3. Quy chế làm bài thi</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            ${toggleBox('admRuleLogin', d.examRules.requireLoginForExam, '🔒 Bắt buộc đăng nhập mới được làm đề')}
-            ${toggleBox('admRuleInstant', d.examRules.instantFeedbackDefault, '📖 Mặc định bật Ôn tập tức thì')}
-            ${toggleBox('admRuleAnticheat', d.examRules.anticheatEnabled, '🛡️ Bật giám sát chống chuyển tab')}
+            ${toggleBox('admRuleLogin', d.examRules.requireLoginForExam, 'Bắt buộc đăng nhập mới được làm đề')}
+            ${toggleBox('admRuleInstant', d.examRules.instantFeedbackDefault, 'Mặc định bật Ôn tập tức thì')}
+            ${toggleBox('admRuleAnticheat', d.examRules.anticheatEnabled, 'Bật giám sát chống chuyển tab')}
           </div>
         </div>
 
@@ -1550,14 +1551,14 @@
         <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50/60 space-y-2.5">
           <div class="font-extrabold text-amber-950 uppercase text-[11px]">5. Khóa tính năng đối với Khách (Chỉ tài khoản đăng nhập mới dùng được)</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${toggleBox('admGateProctor', d.features.memberOnly.proctorRooms, '🔒 Tạo & Vào Phòng thi trực tuyến')}
-            ${toggleBox('admGateAdvTools', d.features.memberOnly.advancedTools, '🔒 Vẽ hình 2D/3D & MathNote (AutoFig)')}
-            ${toggleBox('admGateCasio', d.features.memberOnly.casioTool, '🔒 Máy tính Casio fx-580VN X')}
-            ${toggleBox('admGateStudy', d.features.memberOnly.studyTools, '🔒 Luyện Nhanh, Sổ Công Thức & Sổ Ôn Tập')}
-            ${toggleBox('admGateSolutions', d.features.memberOnly.viewSolutionsAndExport, '🔒 Xem Lời Giải Chi Tiết & Xuất CSV')}
-            ${toggleBox('admGateSpecialExams', d.features.memberOnly.specialExams, '🔒 Bộ đề Trọng tâm (1013, 2020, 3012–3015)')}
-            ${toggleBox('admGatePhysicsLab', d.features.memberOnly.physicsPortalLab, '🔒 7 Mô phỏng, 29 Dạng & Sổ Leitner (Vật Lí)')}
-            ${toggleBox('admGateLockAll', d.features.memberOnly.lockAllGuests, '⛔ Đóng băng toàn Web đối với Khách')}
+            ${toggleBox('admGateProctor', d.features.memberOnly.proctorRooms, 'Tạo & Vào Phòng thi trực tuyến')}
+            ${toggleBox('admGateAdvTools', d.features.memberOnly.advancedTools, 'Vẽ hình 2D/3D & MathNote (AutoFig)')}
+            ${toggleBox('admGateCasio', d.features.memberOnly.casioTool, 'Máy tính Casio fx-580VN X')}
+            ${toggleBox('admGateStudy', d.features.memberOnly.studyTools, 'Luyện Nhanh, Sổ Công Thức & Sổ Ôn Tập')}
+            ${toggleBox('admGateSolutions', d.features.memberOnly.viewSolutionsAndExport, 'Xem Lời Giải Chi Tiết & Xuất CSV')}
+            ${toggleBox('admGateSpecialExams', d.features.memberOnly.specialExams, 'Bộ đề Trọng tâm (1013, 2020, 3012–3015)')}
+            ${toggleBox('admGatePhysicsLab', d.features.memberOnly.physicsPortalLab, '7 Mô phỏng, 29 Dạng & Sổ Leitner (Vật Lí)')}
+            ${toggleBox('admGateLockAll', d.features.memberOnly.lockAllGuests, 'Đóng băng toàn Web đối với Khách')}
           </div>
         </div>
       </div>
@@ -1581,21 +1582,21 @@
         <div class="p-4 rounded-2xl bg-gradient-to-br from-violet-950 via-indigo-950 to-slate-900 text-white border border-violet-500/40 space-y-3 shadow-lg">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="font-black text-sm text-amber-300 flex items-center gap-1.5">⚡ QUYỀN LỰC TỐI THƯỢNG ADMIN (GOD MODE)</div>
+              <div class="font-black text-sm text-amber-300 flex items-center gap-1.5">Quyền quản trị đặc biệt</div>
               <div class="text-[11px] text-indigo-200 mt-0.5">Các đặc quyền trực tiếp áp đặt lên phòng thi, hệ thống và khách truy cập</div>
             </div>
             <div class="flex flex-wrap gap-1.5">
               <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.quickTogglePower('spy')"
                       class="px-3 py-1.5 rounded-xl font-extrabold cursor-pointer transition ${ac.spyModeEnabled ? 'bg-amber-400 text-slate-950' : 'bg-white/15 hover:bg-white/25 text-white'}">
-                ${ac.spyModeEnabled ? '👁️ X-Ray: ĐANG BẬT' : '👁️ Bật X-Ray ngay'}
+                ${ac.spyModeEnabled ? 'X-Ray: ĐANG BẬT' : 'Bật X-Ray ngay'}
               </button>
               <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.quickTogglePower('lockGuests')"
                       class="px-3 py-1.5 rounded-xl font-extrabold cursor-pointer transition ${mo.lockAllGuests ? 'bg-rose-500 text-white' : 'bg-white/15 hover:bg-white/25 text-white'}">
-                ${mo.lockAllGuests ? '⛔ Đang khóa Khách' : '🔒 Khóa hết Khách'}
+                ${mo.lockAllGuests ? 'Đang khóa Khách' : 'Khóa hết Khách'}
               </button>
               <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.quickTogglePower('maintenance')"
                       class="px-3 py-1.5 rounded-xl font-extrabold cursor-pointer transition ${d.maintenance.enabled ? 'bg-amber-500 text-slate-950' : 'bg-rose-600/80 hover:bg-rose-600 text-white'}">
-                ${d.maintenance.enabled ? '🛠️ Tắt Bảo Trì' : '🚨 Bảo Trì Khẩn'}
+                ${d.maintenance.enabled ? 'Tắt Bảo Trì' : 'Bảo Trì Khẩn'}
               </button>
             </div>
           </div>
@@ -1604,13 +1605,13 @@
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
           <div class="font-extrabold text-slate-800 uppercase text-[11px]">1. Đặc quyền Admin &amp; Áp đặt Luật thi toàn Server</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${toggleBox('admPowerSpy', ac.spyModeEnabled, '👁️ Admin X-Ray: Hiện sẵn Đáp án & Lời giải khi Admin xem đề')}
-            ${toggleBox('admPowerBypassPin', ac.bypassPrivatePins, '🔓 God-Pass: Admin mở mọi Đề Kín (2999) không cần PIN')}
-            ${toggleBox('admPowerAutoUnlock', ac.godModeAutoUnlock, '⚡ Auto-Unlock OMR: Admin vào thi tự mở đề không cần tô mã')}
-            ${toggleBox('admPowerLockAllGuests', mo.lockAllGuests, '⛔ Đóng băng Khách: Bắt buộc đăng nhập mới được dùng Web')}
-            ${toggleBox('admPowerLockInstant', d.examRules.lockInstantModeForUsers, '⏱️ Cấm học sinh bật Ôn tập tức thì (Ép thi thật 100%)')}
+            ${toggleBox('admPowerSpy', ac.spyModeEnabled, 'Admin X-Ray: Hiện sẵn Đáp án & Lời giải khi Admin xem đề')}
+            ${toggleBox('admPowerBypassPin', ac.bypassPrivatePins, 'God-Pass: Admin mở mọi Đề Kín (2999) không cần PIN')}
+            ${toggleBox('admPowerAutoUnlock', ac.godModeAutoUnlock, 'Auto-Unlock OMR: Admin vào thi tự mở đề không cần tô mã')}
+            ${toggleBox('admPowerLockAllGuests', mo.lockAllGuests, 'Đóng băng Khách: Bắt buộc đăng nhập mới được dùng Web')}
+            ${toggleBox('admPowerLockInstant', d.examRules.lockInstantModeForUsers, 'Cấm học sinh bật Ôn tập tức thì (Ép thi thật 100%)')}
             <div class="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-800">⏳ Tốc độ / Thời gian thi:</span>
+              <span class="font-bold text-slate-800">Tốc độ / Thời gian thi:</span>
               <select id="admPowerTimeScale" class="px-2.5 py-1 rounded-lg border border-slate-300 font-mono font-bold bg-slate-50">
                 <option value="0.5" ${d.examRules.timeScale === 0.5 ? 'selected' : ''}>0.5x (Gắt - Giảm 50%)</option>
                 <option value="0.75" ${d.examRules.timeScale === 0.75 ? 'selected' : ''}>0.75x (Giảm 25%)</option>
@@ -1630,23 +1631,23 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="admBroadcastTitle" type="text" value="${esc(gb.title || '')}" placeholder="Tiêu đề (VD: LỆNH TỪ ADMIN)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-indigo-200 bg-white font-bold" />
             <select id="admBroadcastTone" class="px-3 py-2 rounded-xl border border-indigo-200 bg-white font-semibold">
-              <option value="info" ${gb.tone === 'info' ? 'selected' : ''}>🔵 Thông báo chung</option>
-              <option value="warning" ${gb.tone === 'warning' ? 'selected' : ''}>🟡 Cảnh báo</option>
-              <option value="urgent" ${gb.tone === 'urgent' ? 'selected' : ''}>🔴 Khẩn cấp tối mật</option>
-              <option value="success" ${gb.tone === 'success' ? 'selected' : ''}>🟢 Vinh danh / Tin vui</option>
+              <option value="info" ${gb.tone === 'info' ? 'selected' : ''}>Thông báo chung</option>
+              <option value="warning" ${gb.tone === 'warning' ? 'selected' : ''}>Cảnh báo</option>
+              <option value="urgent" ${gb.tone === 'urgent' ? 'selected' : ''}>Khẩn cấp tối mật</option>
+              <option value="success" ${gb.tone === 'success' ? 'selected' : ''}>Vinh danh / Tin vui</option>
             </select>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="admBroadcastMsg" type="text" value="${esc(gb.message || '')}" placeholder="Nhập nội dung thông báo nổi bật lên toàn màn hình học sinh..." class="flex-1 px-3 py-2 rounded-xl border border-indigo-200 bg-white" />
             <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.publishGlobalBroadcast()"
                     class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold cursor-pointer shrink-0">
-              📢 Phát Popup Toàn Web
+              Phát Popup Toàn Web
             </button>
           </div>
         </div>
 
         <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-900 text-slate-200 space-y-2">
-          <div class="font-extrabold text-amber-300 uppercase text-[10px]">📜 Nhật ký Lạm Quyền Admin gần nhất</div>
+          <div class="font-extrabold text-amber-300 uppercase text-[10px]">Nhật ký Lạm Quyền Admin gần nhất</div>
           <div class="max-h-28 overflow-y-auto space-y-1 font-mono text-[11px]">
             ${logs.length ? logs.map(l => `<div class="text-emerald-300">${esc(l)}</div>`).join('') : '<div class="text-slate-400 italic">Chưa có thao tác đặc biệt nào được ghi nhận.</div>'}
           </div>
@@ -1845,7 +1846,7 @@
     if (!state.appsLoaded && !state.appsLoading && !state.appsError) setTimeout(() => loadTeacherApplications(false), 0);
     return `
       <div class="space-y-3 text-xs">
-        <p class="text-[11px] text-slate-500 m-0">Học sinh gửi đơn trong mục <b>Tài khoản</b>. Bấm <b>Duyệt</b> để cấp quyền Giáo viên; thao tác do máy chủ thực hiện qua RPC và danh sách tự tải lại sau mỗi lần xử lý. Muốn thu hồi quyền, vào tab <b>👥 Thành viên</b>.</p>
+        <p class="text-[11px] text-slate-500 m-0">Học sinh gửi đơn trong mục <b>Tài khoản</b>. Bấm <b>Duyệt</b> để cấp quyền Giáo viên; thao tác do máy chủ thực hiện qua RPC và danh sách tự tải lại sau mỗi lần xử lý. Muốn thu hồi quyền, vào tab <b>Thành viên</b>.</p>
         ${renderTeacherAppsSection()}
       </div>`;
   }
@@ -1872,7 +1873,7 @@
     return `
       <div class="space-y-3 text-xs">
         <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.switchTab('apps')" class="adm-shortcut">
-          <span>📝 Đơn xin làm giáo viên: <b class="font-mono">${state.appsLoaded ? nPending : '…'}</b> đơn đang chờ duyệt</span>
+          <span>Đơn xin làm giáo viên: <b class="font-mono">${state.appsLoaded ? nPending : '…'}</b> đơn đang chờ duyệt</span>
           <span aria-hidden="true">Mở →</span>
         </button>
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1899,7 +1900,7 @@
           </select>
         </div>
 
-        ${state.usersLoading ? '<div class="p-8 text-center text-slate-500 font-semibold">⏳ Đang tải danh sách thành viên...</div>' : ''}
+        ${state.usersLoading ? '<div class="p-8 text-center text-slate-500 font-semibold">Đang tải danh sách thành viên...</div>' : ''}
         ${state.usersError ? `<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold">${esc(state.usersError)}</div>` : ''}
 
         ${!state.usersLoading && !state.usersError ? `
@@ -1910,12 +1911,12 @@
               const ov = getDraftOrLiveOverride(u.id) || {};
               const isOpen = state.editingUserId === u.id;
               const roleBadge = isRowAdmin
-                ? '<span class="px-2 py-0.5 rounded-md bg-amber-300 text-slate-950 font-black text-[10px]">🛡️ ADMIN</span>'
+                ? '<span class="px-2 py-0.5 rounded-md bg-amber-300 text-slate-950 font-black text-[10px]">ADMIN</span>'
                 : (u.role === 'teacher'
-                    ? '<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold text-[10px]">👩‍🏫 GV</span>'
-                    : '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px]">🎓 HS</span>');
+                    ? '<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold text-[10px]">GV</span>'
+                    : '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px]">HS</span>');
               const statusTags = [
-                ov.banned ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-black text-[9px]">🚫 ĐÃ KHÓA</span>' : '',
+                ov.banned ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-black text-[9px]">ĐÃ KHÓA</span>' : '',
                 ov.blockExams ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[9px]">Cấm thi</span>' : '',
                 ov.customBadge ? `<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 font-bold text-[9px]">${esc(ov.customBadge)}</span>` : ''
               ].filter(Boolean).join(' ');
@@ -1937,7 +1938,7 @@
                         ${u.role === 'teacher' ? `<button type="button" ${state.busyAction ? 'disabled' : ''} onclick="window.SiteAdmin && window.SiteAdmin.revokeTeacher('${esc(u.id)}', this.dataset.name)" data-name="${esc(u.full_name || u.email || '')}" class="adm-btn adm-btn--bad">${state.busyAction === 'revoke:' + u.id ? 'Đang thu hồi...' : 'Thu hồi quyền GV'}</button>` : ''}
                         <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.toggleUserControl('${esc(u.id)}')"
                                 class="px-2.5 py-1.5 rounded-xl ${isOpen ? 'bg-violet-700 text-white' : 'bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200'} font-extrabold text-xs cursor-pointer transition">
-                          ⚡ Điều khiển
+                          Điều khiển
                         </button>
                       </div>
                     `}
@@ -1967,15 +1968,15 @@
                       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <label class="flex items-center gap-1.5 p-2 rounded-lg bg-white border border-rose-200 text-rose-800 font-bold cursor-pointer">
                           <input id="admUBanChk_${esc(u.id)}" type="checkbox" ${ov.banned ? 'checked' : ''} class="w-4 h-4 accent-rose-600" />
-                          <span>🚫 Phong sát / Khóa tài khoản</span>
+                          <span>Phong sát / Khóa tài khoản</span>
                         </label>
                         <label class="flex items-center gap-1.5 p-2 rounded-lg bg-white border border-amber-200 text-amber-900 font-bold cursor-pointer">
                           <input id="admUBlockExams_${esc(u.id)}" type="checkbox" ${ov.blockExams ? 'checked' : ''} class="w-4 h-4 accent-amber-600" />
-                          <span>🔒 Cấm làm đề thi</span>
+                          <span>Cấm làm đề thi</span>
                         </label>
                         <label class="flex items-center gap-1.5 p-2 rounded-lg bg-white border border-slate-200 text-slate-800 font-bold cursor-pointer">
                           <input id="admUBlockProctor_${esc(u.id)}" type="checkbox" ${ov.blockProctor ? 'checked' : ''} class="w-4 h-4 accent-indigo-600" />
-                          <span>📵 Cấm phòng Giám thị</span>
+                          <span>Cấm phòng Giám thị</span>
                         </label>
                       </div>
 
@@ -1984,19 +1985,19 @@
                       <div class="flex flex-wrap gap-1.5 pt-1">
                         <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.updateUserDbFields('${esc(u.id)}', '${esc(u.email || '')}')"
                                 class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold cursor-pointer">
-                          💾 Lưu áp đặt lên tài khoản này
+                          Lưu áp đặt lên tài khoản này
                         </button>
                         <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.buffOrResetUserScore('${esc(u.id)}', '${esc(u.email || '')}', 'buff10')"
                                 class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
-                          💯 Buff +1 bài 10.0đ
+                          Buff +1 bài 10.0đ
                         </button>
                         <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.buffOrResetUserScore('${esc(u.id)}', '${esc(u.email || '')}', 'reset')"
                                 class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">
-                          🗑️ Xóa hết lịch sử thi
+                          Xóa hết lịch sử thi
                         </button>
                         <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.forceLogoutUser('${esc(u.id)}', '${esc(u.email || '')}')"
                                 class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold cursor-pointer">
-                          🔄 Ép đăng xuất từ xa
+                          Ép đăng xuất từ xa
                         </button>
                       </div>
 
@@ -2004,7 +2005,7 @@
                         <input id="admUPrivMsg_${esc(u.id)}" type="text" placeholder="Gửi popup nhắc nhở riêng chỉ hiện trên màn hình người này..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
                         <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.sendPrivateUserNotice('${esc(u.id)}', '${esc(u.email || '')}')"
                                 class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold cursor-pointer">
-                          💌 Gửi riêng
+                          Gửi riêng
                         </button>
                       </div>
                     </div>
@@ -2029,7 +2030,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.exportConfigJson()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
-              📥 Tải JSON
+              Tải JSON
             </button>
             <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.reloadFromServer()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer">
               ↻ Tải từ máy chủ
@@ -2045,7 +2046,7 @@
           <textarea id="admJsonEditor" rows="12" class="w-full p-3 rounded-2xl border border-slate-300 font-mono text-[11px] bg-slate-900 text-emerald-300">${esc(jsonText)}</textarea>
           <div class="flex justify-end">
             <button type="button" onclick="window.SiteAdmin && window.SiteAdmin.applyJsonEditor()" class="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-extrabold cursor-pointer">
-              📤 Áp dụng JSON &amp; Lưu toàn Web
+              Áp dụng JSON &amp; Lưu toàn Web
             </button>
           </div>
         </div>
@@ -2063,12 +2064,12 @@
     const d = state.draft || clone(state.config);
     const nPend = pendingAppsCount();
     const tabs = [
-      ['apps', '📝 Đơn GV' + (state.appsLoaded && nPend ? ` <span class="adm-tabbadge">${nPend}</span>` : '')],
-      ['design', '🎨 Giao diện'],
-      ['features', '🎛️ Khóa & Tính năng'],
-      ['powers', '⚡ Quyền Lực'],
-      ['users', '👥 Thành viên'],
-      ['system', '💾 Hệ thống']
+      ['apps', 'Đơn GV' + (state.appsLoaded && nPend ? ` <span class="adm-tabbadge">${nPend}</span>` : '')],
+      ['design', 'Giao diện'],
+      ['features', 'Khóa & Tính năng'],
+      ['powers', 'Quyền Lực'],
+      ['users', 'Thành viên'],
+      ['system', 'Hệ thống']
     ];
     const navHtml = `
       <div class="flex overflow-x-auto sm:flex-wrap gap-1.5 p-1 rounded-2xl bg-slate-100 border border-slate-200 mb-4 text-xs font-bold scrollbar-none">
@@ -2098,7 +2099,7 @@
           </button>
           <button type="button" id="admSaveBtn" ${state.saving ? 'disabled' : ''} onclick="window.SiteAdmin && window.SiteAdmin.saveToCloud()"
                   class="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-extrabold text-xs shadow-md cursor-pointer disabled:opacity-60">
-            ${state.saving ? '⏳ Đang lưu...' : '💾 Lưu & Áp dụng toàn Web'}
+            ${state.saving ? 'Đang lưu...' : 'Lưu & Áp dụng toàn Web'}
           </button>
         </div>
       </div>
