@@ -1,0 +1,177 @@
+{
+  "note": "Sửa câu hỏi ở đây. answer = số thứ tự đáp án đúng, đếm từ 1. Viết số mũ là ^{2}, chỉ số dưới là _{2}. Giữ nguyên id nếu chỉ sửa chữ; đổi id nếu thay bằng câu khác. Sửa xong chạy: node tools/quest-table.node.js",
+  "chapters": [
+    {
+      "id": "toan",
+      "title": { "vi": "Toán", "en": "Maths" },
+      "intro": { "vi": "Tầng dưới cùng của cây, cũng là tầng rộng nhất.", "en": "The lowest branches, and the widest." },
+      "badge": { "vi": "Người dẫn đường", "en": "The Navigator" },
+      "questions": [
+        {
+          "id": "t1", "topic": "Tập hợp",
+          "q": { "vi": "Lớp 10A có 40 bạn. 25 bạn thích bánh khúc cây, 22 bạn thích sô-cô-la nóng, 12 bạn thích cả hai. Có bao nhiêu bạn không thích món nào?", "en": "Class 10A has 40 students. 25 like yule log cake, 22 like hot chocolate, and 12 like both. How many like neither?" },
+          "options": [ { "vi": "3", "en": "3" }, { "vi": "5", "en": "5" }, { "vi": "7", "en": "7" }, { "vi": "12", "en": "12" } ],
+          "answer": 2,
+          "explain": { "vi": "Số bạn thích ít nhất một món: 25 + 22 − 12 = 35. Phải trừ 12 vì các bạn thích cả hai đã bị đếm hai lần. Còn lại 40 − 35 = 5 bạn.", "en": "Students who like at least one: 25 + 22 − 12 = 35. We subtract 12 because those who like both were counted twice. That leaves 40 − 35 = 5." }
+        },
+        {
+          "id": "t2", "topic": "Hệ thức lượng trong tam giác",
+          "q": { "vi": "Từ kho quà A, nhà B cách 5 km, nhà C cách 8 km và góc BAC bằng 60°. Hai nhà B và C cách nhau bao xa theo đường thẳng?", "en": "From the gift store A, house B is 5 km away, house C is 8 km away, and angle BAC is 60°. How far apart are B and C in a straight line?" },
+          "options": [ { "vi": "13 km", "en": "13 km" }, { "vi": "khoảng 11,4 km", "en": "about 11.4 km" }, { "vi": "khoảng 9,4 km", "en": "about 9.4 km" }, { "vi": "7 km", "en": "7 km" } ],
+          "answer": 4,
+          "explain": { "vi": "Định lí côsin: BC^{2} = 5^{2} + 8^{2} − 2·5·8·cos 60° = 25 + 64 − 40 = 49, nên BC = 7 km. Nếu ra khoảng 9,4 km thì bạn đã coi góc A là góc vuông.", "en": "Law of cosines: BC^{2} = 5^{2} + 8^{2} − 2·5·8·cos 60° = 25 + 64 − 40 = 49, so BC = 7 km. If you got about 9.4 km, you treated angle A as a right angle." }
+        },
+        {
+          "id": "t3", "topic": "Vectơ và toạ độ",
+          "q": { "vi": "Xe trượt tuyết bay theo vectơ (3; 4), rồi bay tiếp theo vectơ (5; −10), đơn vị km. Lúc này xe cách điểm xuất phát bao xa?", "en": "A sleigh flies along the vector (3, 4) and then along (5, −10), in kilometres. How far is it from its starting point now?" },
+          "options": [ { "vi": "10 km", "en": "10 km" }, { "vi": "14 km", "en": "14 km" }, { "vi": "khoảng 16,2 km", "en": "about 16.2 km" }, { "vi": "2 km", "en": "2 km" } ],
+          "answer": 1,
+          "explain": { "vi": "Cộng hai vectơ: (3 + 5; 4 − 10) = (8; −6). Độ dài bằng √(8^{2} + 6^{2}) = √100 = 10 km. Khoảng 16,2 km là tổng quãng đường đã bay, không phải khoảng cách tới điểm xuất phát.", "en": "Add the vectors: (3 + 5, 4 − 10) = (8, −6). Its length is √(8^{2} + 6^{2}) = √100 = 10 km. About 16.2 km is the total path flown, not the distance from the start." }
+        },
+        {
+          "id": "t4", "topic": "Thống kê",
+          "q": { "vi": "Số quà bảy bạn nhận được là 2, 3, 3, 4, 5, 6, 19. Muốn mô tả số quà của một bạn điển hình trong nhóm, nên dùng số nào?", "en": "Seven friends received 2, 3, 3, 4, 5, 6 and 19 presents. Which number best describes a typical friend in the group?" },
+          "options": [ { "vi": "Số trung bình, bằng 6, vì dùng đủ mọi số liệu", "en": "The mean, 6, because it uses every value" }, { "vi": "Số lớn nhất, bằng 19", "en": "The maximum, 19" }, { "vi": "Trung vị, bằng 4, vì 19 là giá trị bất thường", "en": "The median, 4, because 19 is an outlier" }, { "vi": "Khoảng biến thiên, bằng 17", "en": "The range, 17" } ],
+          "answer": 3,
+          "explain": { "vi": "Số 19 kéo trung bình lên 42 : 7 = 6, dù năm trong bảy bạn nhận ít hơn 6 món. Trung vị là số đứng giữa khi đã xếp thứ tự, bằng 4, nên ít bị một giá trị quá lớn làm lệch.", "en": "The 19 pulls the mean up to 42 ÷ 7 = 6, although five of the seven friends received fewer than 6. The median is the middle value in order, 4, so one huge value barely affects it." }
+        },
+        {
+          "id": "t5", "topic": "Tính tổng",
+          "q": { "vi": "Trong bài hát The Twelve Days of Christmas, ngày thứ n nhận n món loại mới và nhận lại đủ quà của những ngày trước: ngày 1 có 1 món, ngày 2 có 1 + 2 món, ngày 3 có 1 + 2 + 3 món. Sau 12 ngày, tổng cộng có bao nhiêu món?", "en": "In The Twelve Days of Christmas, day n brings n gifts of a new kind plus everything from earlier days again: day 1 brings 1 gift, day 2 brings 1 + 2, day 3 brings 1 + 2 + 3. How many gifts arrive in all 12 days?" },
+          "options": [ { "vi": "78", "en": "78" }, { "vi": "364", "en": "364" }, { "vi": "144", "en": "144" }, { "vi": "650", "en": "650" } ],
+          "answer": 2,
+          "explain": { "vi": "Cộng số quà từng ngày: 1 + 3 + 6 + 10 + 15 + 21 + 28 + 36 + 45 + 55 + 66 + 78 = 364. Số 78 mới chỉ là quà của riêng ngày thứ 12. Tổng này vừa đúng mỗi ngày một món trong một năm, trừ đi một ngày.", "en": "Add up each day: 1 + 3 + 6 + 10 + 15 + 21 + 28 + 36 + 45 + 55 + 66 + 78 = 364. The number 78 is only day 12 on its own. The total is one gift for every day of the year, minus one day." }
+        }
+      ]
+    },
+    {
+      "id": "ly",
+      "title": { "vi": "Vật lí", "en": "Physics" },
+      "intro": { "vi": "Tuyết rơi, quà rơi và một chiếc xe trượt.", "en": "Falling snow, falling presents and one sleigh." },
+      "badge": { "vi": "Người lái xe trượt", "en": "The Sleigh Driver" },
+      "questions": [
+        {
+          "id": "l1", "topic": "Rơi tự do",
+          "q": { "vi": "Một quả châu tuột khỏi cành cao 1,8 m và rơi tự do. Lấy g = 10 m/s^{2}. Bạn có bao lâu để kịp đỡ trước khi nó chạm sàn?", "en": "A bauble slips from a branch 1.8 m high and falls freely. Take g = 10 m/s^{2}. How long do you have to catch it before it hits the floor?" },
+          "options": [ { "vi": "0,36 s", "en": "0.36 s" }, { "vi": "1,8 s", "en": "1.8 s" }, { "vi": "0,6 s", "en": "0.6 s" }, { "vi": "0,18 s", "en": "0.18 s" } ],
+          "answer": 3,
+          "explain": { "vi": "Từ h = g·t^{2}/2 suy ra t = √(2h/g) = √(3,6/10) = √0,36 = 0,6 s. Nếu chọn 0,36 s thì bạn đã quên lấy căn.", "en": "From h = g·t^{2}/2 we get t = √(2h/g) = √(3.6/10) = √0.36 = 0.6 s. If you chose 0.36 s, you forgot the square root." }
+        },
+        {
+          "id": "l2", "topic": "Chuyển động ném ngang",
+          "q": { "vi": "Xe trượt bay ngang với tốc độ 20 m/s ở độ cao 45 m thì một hộp quà rơi ra. Bỏ qua lực cản, lấy g = 10 m/s^{2}. Hộp quà chạm đất cách vị trí rơi bao xa theo phương ngang?", "en": "A sleigh flies horizontally at 20 m/s, 45 m above the ground, when a present falls out. Ignore air resistance and take g = 10 m/s^{2}. How far does the present travel horizontally before landing?" },
+          "options": [ { "vi": "60 m", "en": "60 m" }, { "vi": "0 m, rơi thẳng xuống", "en": "0 m, it drops straight down" }, { "vi": "45 m", "en": "45 m" }, { "vi": "90 m", "en": "90 m" } ],
+          "answer": 1,
+          "explain": { "vi": "Theo phương thẳng đứng: t = √(2·45/10) = 3 s. Theo phương ngang hộp quà giữ nguyên tốc độ 20 m/s của xe, nên đi được 20·3 = 60 m. Quán tính khiến nó không rơi thẳng xuống.", "en": "Vertically: t = √(2·45/10) = 3 s. Horizontally the present keeps the sleigh’s 20 m/s, so it covers 20·3 = 60 m. Inertia is why it does not drop straight down." }
+        },
+        {
+          "id": "l3", "topic": "Định luật 2 Newton",
+          "q": { "vi": "Xe trượt chở quà nặng 50 kg được kéo bằng lực nằm ngang 100 N trên mặt tuyết phẳng. Lực ma sát là 40 N. Gia tốc của xe bằng bao nhiêu?", "en": "A 50 kg loaded sled is pulled across level snow by a horizontal force of 100 N. Friction is 40 N. What is its acceleration?" },
+          "options": [ { "vi": "2,8 m/s^{2}", "en": "2.8 m/s^{2}" }, { "vi": "2 m/s^{2}", "en": "2 m/s^{2}" }, { "vi": "0,8 m/s^{2}", "en": "0.8 m/s^{2}" }, { "vi": "1,2 m/s^{2}", "en": "1.2 m/s^{2}" } ],
+          "answer": 4,
+          "explain": { "vi": "Hợp lực theo phương ngang là 100 − 40 = 60 N. Gia tốc a = F/m = 60/50 = 1,2 m/s^{2}. Con số 2 m/s^{2} là khi quên lực ma sát.", "en": "The net horizontal force is 100 − 40 = 60 N, so a = F/m = 60/50 = 1.2 m/s^{2}. You get 2 m/s^{2} only if you forget friction." }
+        },
+        {
+          "id": "l4", "topic": "Lực cản và chuyển động rơi",
+          "q": { "vi": "Rơi từ đám mây cao hàng nghìn mét, bông tuyết vẫn chạm tay bạn rất nhẹ. Vì sao nó không rơi càng lúc càng nhanh?", "en": "A snowflake falls from a cloud thousands of metres up, yet lands gently on your hand. Why does it not keep getting faster?" },
+          "options": [ { "vi": "Vì bông tuyết không chịu trọng lực", "en": "Because gravity does not act on a snowflake" }, { "vi": "Vì lực cản không khí tăng đến khi cân bằng trọng lực, sau đó nó rơi đều", "en": "Because air resistance grows until it balances the weight, after which the speed stays constant" }, { "vi": "Vì càng gần mặt đất, trọng lực càng yếu", "en": "Because gravity gets weaker closer to the ground" }, { "vi": "Vì không khí lạnh đẩy nó lên mạnh hơn trọng lực", "en": "Because cold air pushes it up harder than gravity pulls it down" } ],
+          "answer": 2,
+          "explain": { "vi": "Tốc độ tăng thì lực cản cũng tăng. Khi lực cản và trọng lực cân bằng, hợp lực bằng 0 nên bông tuyết chuyển động thẳng đều, chỉ khoảng 1 đến 2 m/s. Nếu lực đẩy lên mạnh hơn trọng lực thì bông tuyết sẽ chậm lại rồi bay lên.", "en": "As speed grows, so does drag. Once drag balances weight, the net force is zero and the flake falls at a constant speed, only about 1 to 2 m/s. If the upward push were stronger than gravity, the flake would slow down and then rise." }
+        },
+        {
+          "id": "l5", "topic": "Tổng hợp vận tốc",
+          "q": { "vi": "Trong không khí lặng gió, bông tuyết rơi đều 1,5 m/s. Gió thổi ngang 2 m/s cuốn nó theo. So với mặt đất, bông tuyết bay với tốc độ bao nhiêu?", "en": "In still air a snowflake falls steadily at 1.5 m/s. A horizontal wind of 2 m/s carries it along. How fast does it move relative to the ground?" },
+          "options": [ { "vi": "3,5 m/s", "en": "3.5 m/s" }, { "vi": "0,5 m/s", "en": "0.5 m/s" }, { "vi": "2,5 m/s", "en": "2.5 m/s" }, { "vi": "2 m/s", "en": "2 m/s" } ],
+          "answer": 3,
+          "explain": { "vi": "Hai vận tốc vuông góc với nhau nên cộng theo quy tắc vectơ: √(1,5^{2} + 2^{2}) = √6,25 = 2,5 m/s. Chỉ cộng thẳng thành 3,5 m/s khi hai vận tốc cùng hướng.", "en": "The two velocities are perpendicular, so add them as vectors: √(1.5^{2} + 2^{2}) = √6.25 = 2.5 m/s. Adding straight to 3.5 m/s works only when they point the same way." }
+        }
+      ]
+    },
+    {
+      "id": "hoa",
+      "title": { "vi": "Hóa học", "en": "Chemistry" },
+      "intro": { "vi": "Nến, đèn neon và sáu cánh của bông tuyết.", "en": "Candles, neon lights and the six arms of a snowflake." },
+      "badge": { "vi": "Người thắp nến", "en": "The Candle Lighter" },
+      "questions": [
+        {
+          "id": "h1", "topic": "Liên kết hydrogen",
+          "q": { "vi": "Bông tuyết có dạng sáu cánh vì trong nước đá, các phân tử H_{2}O xếp thành mạng lục giác. Lực nào giữa các phân tử tạo ra kiểu sắp xếp đó?", "en": "Snowflakes have six-fold symmetry because H_{2}O molecules in ice form a hexagonal lattice. Which force between the molecules creates that arrangement?" },
+          "options": [ { "vi": "Liên kết hydrogen", "en": "Hydrogen bonds" }, { "vi": "Liên kết ion", "en": "Ionic bonds" }, { "vi": "Liên kết kim loại", "en": "Metallic bonds" }, { "vi": "Liên kết cộng hoá trị không cực", "en": "Non-polar covalent bonds" } ],
+          "answer": 1,
+          "explain": { "vi": "Nguyên tử H của phân tử này bị hút về nguyên tử O của phân tử bên cạnh: đó là liên kết hydrogen. Trong nước đá, mỗi phân tử liên kết hydrogen với bốn phân tử khác, tạo mạng rỗng hình lục giác. Cũng vì mạng rỗng mà nước đá nổi trên nước.", "en": "An H atom of one molecule is attracted to the O atom of a neighbour: a hydrogen bond. In ice each molecule is hydrogen-bonded to four others, forming an open hexagonal lattice. That open structure is also why ice floats." }
+        },
+        {
+          "id": "h2", "topic": "Cân bằng phương trình hoá học",
+          "q": { "vi": "Nến làm từ paraffin, trong đó có C_{25}H_{52}. Khi cháy hoàn toàn: C_{25}H_{52} + x O_{2} → 25 CO_{2} + 26 H_{2}O. Giá trị của x là bao nhiêu?", "en": "Candles are made of paraffin, which contains C_{25}H_{52}. Complete combustion gives C_{25}H_{52} + x O_{2} → 25 CO_{2} + 26 H_{2}O. What is x?" },
+          "options": [ { "vi": "76", "en": "76" }, { "vi": "51", "en": "51" }, { "vi": "26", "en": "26" }, { "vi": "38", "en": "38" } ],
+          "answer": 4,
+          "explain": { "vi": "Đếm nguyên tử O ở vế phải: 25·2 + 26·1 = 76. Mỗi phân tử O_{2} có 2 nguyên tử nên x = 76 : 2 = 38.", "en": "Count O atoms on the right: 25·2 + 26·1 = 76. Each O_{2} molecule has 2 atoms, so x = 76 ÷ 2 = 38." }
+        },
+        {
+          "id": "h3", "topic": "Tính theo phương trình hoá học",
+          "q": { "vi": "Ánh sáng trắng của que pháo bông có phần nhờ magnesium cháy: 2Mg + O_{2} → 2MgO. Đốt hết 2,4 g Mg thì thu được bao nhiêu gam MgO? (Mg = 24, O = 16)", "en": "The white light of a sparkler comes partly from burning magnesium: 2Mg + O_{2} → 2MgO. How many grams of MgO form when 2.4 g of Mg burns completely? (Mg = 24, O = 16)" },
+          "options": [ { "vi": "2,4 g", "en": "2.4 g" }, { "vi": "4,0 g", "en": "4.0 g" }, { "vi": "3,2 g", "en": "3.2 g" }, { "vi": "8,0 g", "en": "8.0 g" } ],
+          "answer": 2,
+          "explain": { "vi": "Số mol Mg là 2,4 : 24 = 0,1 mol. Tỉ lệ Mg và MgO là 1 : 1 nên có 0,1 mol MgO, khối lượng 0,1·40 = 4,0 g. Phần tăng thêm 1,6 g chính là oxygen lấy từ không khí.", "en": "Moles of Mg: 2.4 ÷ 24 = 0.1 mol. The Mg to MgO ratio is 1 : 1, so there is 0.1 mol of MgO, with mass 0.1·40 = 4.0 g. The extra 1.6 g is oxygen taken from the air." }
+        },
+        {
+          "id": "h4", "topic": "Cấu hình electron",
+          "q": { "vi": "Biển đèn neon đỏ cam ở phố đêm Giáng sinh chứa khí neon (Z = 10). Vì sao neon hầu như không phản ứng với chất khác?", "en": "Red-orange neon signs on a Christmas street contain neon gas (Z = 10). Why does neon hardly react with anything?" },
+          "options": [ { "vi": "Vì nguyên tử neon không có electron", "en": "Because neon atoms have no electrons" }, { "vi": "Vì neon là kim loại rất bền", "en": "Because neon is a very stable metal" }, { "vi": "Vì lớp electron ngoài cùng đã đủ 8 electron", "en": "Because its outer electron shell already holds 8 electrons" }, { "vi": "Vì neon nặng hơn không khí", "en": "Because neon is heavier than air" } ],
+          "answer": 3,
+          "explain": { "vi": "Cấu hình electron của neon là 1s^{2}2s^{2}2p^{6}: lớp ngoài cùng có 2 + 6 = 8 electron, rất bền vững, nên nguyên tử không có xu hướng nhường, nhận hay góp chung electron.", "en": "Neon’s configuration is 1s^{2}2s^{2}2p^{6}: the outer shell holds 2 + 6 = 8 electrons, a very stable arrangement, so the atom has no tendency to give, take or share electrons." }
+        },
+        {
+          "id": "h5", "topic": "Phản ứng oxi hoá – khử",
+          "q": { "vi": "Túi sưởi tay ấm lên nhờ bột sắt phản ứng với oxygen, có thể viết gọn: 4Fe + 3O_{2} → 2Fe_{2}O_{3}. Trong phản ứng này, sắt đóng vai trò gì?", "en": "Hand warmers heat up because iron powder reacts with oxygen, simplified as 4Fe + 3O_{2} → 2Fe_{2}O_{3}. What is the role of iron here?" },
+          "options": [ { "vi": "Chất khử, vì mỗi nguyên tử Fe nhường 3 electron", "en": "Reducing agent, because each Fe atom gives away 3 electrons" }, { "vi": "Chất oxi hoá, vì Fe kết hợp với oxygen", "en": "Oxidising agent, because Fe combines with oxygen" }, { "vi": "Chất xúc tác, vì Fe chỉ làm phản ứng nhanh hơn", "en": "Catalyst, because Fe only speeds up the reaction" }, { "vi": "Không có vai trò gì, số oxi hoá của Fe không đổi", "en": "None, because the oxidation number of Fe does not change" } ],
+          "answer": 1,
+          "explain": { "vi": "Số oxi hoá của Fe tăng từ 0 lên +3, tức là mỗi nguyên tử nhường 3 electron, nên Fe là chất khử. Oxygen nhận electron nên là chất oxi hoá. Phản ứng toả nhiệt, vì vậy túi ấm lên.", "en": "The oxidation number of Fe rises from 0 to +3, so each atom gives away 3 electrons and Fe is the reducing agent. Oxygen gains them and is the oxidising agent. The reaction releases heat, which warms the pack." }
+        }
+      ]
+    },
+    {
+      "id": "chuyen",
+      "title": { "vi": "Chuyện Giáng sinh", "en": "Christmas stories" },
+      "intro": { "vi": "Lịch sử, Địa lí, tiếng Anh và một chút thiên văn.", "en": "History, geography, English and a little astronomy." },
+      "badge": { "vi": "Người kể chuyện", "en": "The Storyteller" },
+      "questions": [
+        {
+          "id": "c1", "topic": "Lịch sử, văn hoá",
+          "q": { "vi": "Tục trang trí cây thông trong nhà dịp Giáng sinh thường được cho là bắt nguồn từ vùng đất nay thuộc nước nào?", "en": "The custom of decorating a fir tree indoors at Christmas is usually traced back to lands that now belong to which country?" },
+          "options": [ { "vi": "Hoa Kỳ", "en": "The United States" }, { "vi": "Nga", "en": "Russia" }, { "vi": "Tây Ban Nha", "en": "Spain" }, { "vi": "Đức", "en": "Germany" } ],
+          "answer": 4,
+          "explain": { "vi": "Nhiều ghi chép về cây Giáng sinh trong nhà có từ thế kỉ 16 ở các vùng nói tiếng Đức. Đến thế kỉ 19, tục này lan rộng sang Anh và Hoa Kỳ.", "en": "Many records of indoor Christmas trees date from the 16th century in German-speaking lands. In the 19th century the custom spread widely to Britain and the United States." }
+        },
+        {
+          "id": "c2", "topic": "Lịch sử",
+          "q": { "vi": "Giáng sinh năm 1914, binh lính hai bên chiến tuyến ở nhiều nơi tự ngừng bắn, hát thánh ca và tặng quà cho nhau. Chuyện này xảy ra trong cuộc chiến nào?", "en": "At Christmas 1914, soldiers on opposing sides stopped fighting in many places, sang carols and swapped gifts. In which war did this happen?" },
+          "options": [ { "vi": "Chiến tranh thế giới thứ hai", "en": "The Second World War" }, { "vi": "Chiến tranh thế giới thứ nhất", "en": "The First World War" }, { "vi": "Chiến tranh Pháp – Phổ", "en": "The Franco-Prussian War" }, { "vi": "Nội chiến Hoa Kỳ", "en": "The American Civil War" } ],
+          "answer": 2,
+          "explain": { "vi": "Chiến tranh thế giới thứ nhất bắt đầu năm 1914. Cuộc ngừng bắn tự phát diễn ra ở nhiều đoạn thuộc Mặt trận phía Tây, chủ yếu giữa lính Anh và lính Đức. Nó không diễn ra trên toàn mặt trận.", "en": "The First World War began in 1914. The unofficial truce took place along many stretches of the Western Front, mostly between British and German troops. It did not cover the whole front." }
+        },
+        {
+          "id": "c3", "topic": "Địa lí, thiên văn",
+          "q": { "vi": "Dịp Giáng sinh ở Hà Nội trời mát và ngày ngắn, còn ở Sydney (Úc) lại là mùa hè. Nguyên nhân là gì?", "en": "At Christmas, Hanoi has cool weather and short days, while Sydney, Australia is in summer. Why?" },
+          "options": [ { "vi": "Trái Đất ở xa Mặt Trời nhất vào tháng 12", "en": "Earth is farthest from the Sun in December" }, { "vi": "Trái Đất quay quanh trục chậm hơn vào mùa đông", "en": "Earth spins more slowly in winter" }, { "vi": "Trục Trái Đất nghiêng, tháng 12 bán cầu Bắc ngả ra xa Mặt Trời", "en": "Earth’s axis is tilted, and in December the Northern Hemisphere leans away from the Sun" }, { "vi": "Mặt Trời toả ít nhiệt hơn vào tháng 12", "en": "The Sun gives off less heat in December" } ],
+          "answer": 3,
+          "explain": { "vi": "Trục Trái Đất nghiêng khoảng 23,5° so với phương vuông góc với mặt phẳng quỹ đạo, nên tháng 12 bán cầu Bắc nhận ít ánh sáng còn bán cầu Nam nhận nhiều. Thực ra Trái Đất ở gần Mặt Trời nhất vào đầu tháng 1.", "en": "Earth’s axis is tilted about 23.5° from the perpendicular to its orbital plane, so in December the north receives less sunlight and the south receives more. Earth is in fact closest to the Sun in early January." }
+        },
+        {
+          "id": "c4", "topic": "Địa lí: múi giờ",
+          "q": { "vi": "Hà Nội dùng múi giờ UTC+7, còn London vào mùa đông dùng UTC+0. Khi Hà Nội vừa sang 0 giờ ngày 25/12 thì ở London là mấy giờ?", "en": "Hanoi uses UTC+7 and London uses UTC+0 in winter. When it has just turned midnight at the start of 25 December in Hanoi, what time is it in London?" },
+          "options": [ { "vi": "17 giờ ngày 24/12", "en": "5 pm on 24 December" }, { "vi": "7 giờ ngày 25/12", "en": "7 am on 25 December" }, { "vi": "17 giờ ngày 25/12", "en": "5 pm on 25 December" }, { "vi": "7 giờ ngày 24/12", "en": "7 am on 24 December" } ],
+          "answer": 1,
+          "explain": { "vi": "London ở phía tây Hà Nội nên giờ muộn hơn 7 tiếng: 24 − 7 = 17 giờ, và vẫn là ngày 24/12. Đi về phía tây thì lùi giờ, đi về phía đông thì tiến giờ.", "en": "London is west of Hanoi, so its clocks are 7 hours behind: 24 − 7 = 17, which is 5 pm, still on 24 December. Go west and clocks go back; go east and they move forward." }
+        },
+        {
+          "id": "c5", "topic": "Tiếng Anh, văn học",
+          "q": { "vi": "Trong truyện A Christmas Carol của Charles Dickens có nhân vật Ebenezer Scrooge. Ngày nay, tiếng Anh gọi ai đó là “a Scrooge” nghĩa là gì?", "en": "Ebenezer Scrooge is a character in Charles Dickens’s A Christmas Carol. What does it mean today to call someone “a Scrooge”?" },
+          "options": [ { "vi": "Người hay tặng quà", "en": "Someone who loves giving presents" }, { "vi": "Người sợ ma", "en": "Someone afraid of ghosts" }, { "vi": "Người hay thức khuya", "en": "Someone who stays up late" }, { "vi": "Người keo kiệt", "en": "Someone who is mean with money" } ],
+          "answer": 4,
+          "explain": { "vi": "Trong truyện xuất bản năm 1843, Scrooge giàu nhưng keo kiệt và ghét Giáng sinh, cho đến khi ba hồn ma đến thăm và ông đổi tính. Tên nhân vật trở thành một từ tiếng Anh chỉ người bủn xỉn.", "en": "In the 1843 story, Scrooge is rich, stingy and hates Christmas until the visits of three spirits change him. His name became an English word for a miser." }
+        }
+      ]
+    }
+  ]
+}
