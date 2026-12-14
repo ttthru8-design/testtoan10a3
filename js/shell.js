@@ -56,7 +56,7 @@
       { h: go('admin'), t: { vi: 'Quản trị', en: 'Administration' }, d: { vi: 'Người dùng, duyệt giáo viên', en: 'Users and teacher approval' }, role: 'admin', sec: { vi: 'Quản trị', en: 'Admin' } },
       { h: 'do-phu-song-ngu.html', t: { vi: 'Độ phủ song ngữ', en: 'Language coverage' }, d: { vi: 'Nội dung nào đã có tiếng Anh', en: 'What has been translated so far' }, role: 'admin' }] }
   ];
-  var BELONG = { 'mon-hoc': 'explore', 'mo-phong': 'explore', 'kho-cong-thuc': 'explore', 'tu-vung': 'explore', 'hoc-tap': 'learn', 'toan-song-ngu': 'learn', sat: 'learn', 'cosmic-academy': 'learn', 'luyen-tap': 'practice', 'solution-library': 'practice', 'khong-gian': 'me', 'do-phu-song-ngu': 'me' };
+  var BELONG = { 'mon-hoc': 'explore', 'mo-phong': 'explore', 'kho-cong-thuc': 'explore', 'tu-vung': 'explore', 'giang-sinh': 'explore', 'hoc-tap': 'learn', 'toan-song-ngu': 'learn', sat: 'learn', 'cosmic-academy': 'learn', 'luyen-tap': 'practice', 'solution-library': 'practice', 'khong-gian': 'me', 'do-phu-song-ngu': 'me' };
   // Khách: báo trước mục nào sẽ hỏi đăng nhập (chỉ là nhãn; cổng quyền vẫn ở cloud-auth.js và máy chủ)
   var LOCK = /#go=(geo|note|sprint|handbook|notebook|class|join|teacher|proctor)$|hoc-tap\.html#sim=/;
   var guest = function () { return !hasSession(); };
@@ -74,7 +74,7 @@
 
   function langBtns() {
     return '<div class="hl-lang" role="group" aria-label="Ngôn ngữ / Language">' + [['vi', 'VI'], ['en', 'EN'], ['bi', 'VI+EN']].map(function (x) {
-      return '<button type="button" data-hl-lang="' + x[0] + '" aria-pressed="' + (EL && EL.mode === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      return '<button type="button" data-hl-lang="' + x[0] + '" aria-pressed="' + (EL && EL.mode === x[0]) + '">' + x[1] + '</button>'; }).join('') + (window.HelioraSeason ? HelioraSeason.button() : '') + '</div>'; // nút giao diện mùa (js/season.js), ngoài mùa là chuỗi rỗng
   }
   function paintRail() {
     rail.setAttribute('aria-label', L({ vi: 'Điều hướng chính', en: 'Main navigation' }));
@@ -164,5 +164,7 @@
     var noteRole = function () { var C = window.CloudAuth, r = C ? (C.isAdmin() ? 'admin' : C.isTeacher() ? 'teacher' : C.isLoggedIn() ? 'student' : '') : ''; if (r === '' && hasSession()) return; if (r !== role) { role = r; try { if (r) localStorage.setItem('hl_role', r); else localStorage.removeItem('hl_role'); } catch (e) { } if (open) paintPane(open); } };
     window.addEventListener('load', function () { var ar = doc.getElementById('headerAuthArea'); if (ar) new MutationObserver(noteRole).observe(ar, { childList: true }); setTimeout(noteRole, 1500); });
   }
-  window.HelioraShell = { open: setOpen, NAV: NAV, lock: LK, guest: guest, get role() { return role; } };
+  window.HelioraShell = { open: setOpen, repaint: function () { paintRail(); if (open) paintPane(open); }, NAV: NAV, lock: LK, guest: guest, get role() { return role; } };
+  // Giao diện theo mùa: một tệp riêng tự quyết định theo ngày. Trang Quest nạp trực tiếp vì cần biết ngày trước khi dựng.
+  if (page !== 'giang-sinh') { var ss = doc.createElement('script'); ss.src = 'js/season.js?v=1'; ss.async = true; doc.head.appendChild(ss); }
 })();

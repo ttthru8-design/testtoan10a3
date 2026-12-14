@@ -1,0 +1,35 @@
+/* Heliora — Christmas Edition. Chỉ được nạp trong mùa (js/season.js). Mọi quy tắc trang trí nằm dưới html.xm nên tắt là sạch. */
+:root { --x-pine: #12463f; --x-pine2: #0b2c2d; --x-gold: #ffdf9e; --x-snow: #eaf1ff; }
+.hl-lang button.hl-xm { display: inline-grid; place-items: center; line-height: 0; }
+.hl-lang button.hl-xm[aria-pressed="true"] { color: var(--x-gold); background: none; }
+.xm-scene { position: absolute; inset: 0; overflow: hidden; pointer-events: none; animation: xm-in 1.4s var(--ease) both; }
+.xm-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sj-top > .xm-snow { animation: xm-in 1.4s var(--ease) both; }
+.xm-wood { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(120px, 12.5vw, 200px); display: block; }
+.xm-wood .w1 { fill: #0c1c33; } .xm-wood .g1 { fill: #0b1a2f; } .xm-wood .w2 { fill: var(--x-pine2); } .xm-wood .w3 { fill: var(--x-pine); } .xm-wood .g2 { fill: #0a2229; stroke: rgba(234, 241, 255, .16); stroke-width: 1; }
+.xm-wood circle { fill: var(--x-gold); } .xm-wood .xm-top { fill: var(--x-gold); filter: drop-shadow(0 0 5px rgba(255, 214, 130, .9)); }
+.xm-tw { animation: xm-tw 4.2s ease-in-out var(--d, 0s) infinite; }
+.hp-intro .xm-scene { opacity: 0; animation: none; }
+@keyframes xm-in { from { opacity: 0; } }
+@keyframes xm-tw { 50% { opacity: .35; } }
+/* Dây đèn chạy dọc thanh điều hướng (điện thoại: dưới thanh trên cùng) */
+.xm .hl-rail::after, .xm .hl-top::after { content: ""; position: absolute; pointer-events: none; }
+.xm .hl-rail::after { top: 0; bottom: 0; right: -4px; width: 7px; background: radial-gradient(circle at 50% 22px, var(--x-gold) 0 1.8px, rgba(255, 214, 130, .22) 2.4px, transparent 3.5px), radial-gradient(circle at 50% 66px, #cfe0ff 0 1.5px, rgba(207, 224, 255, .18) 2.1px, transparent 3.5px), radial-gradient(circle at 50% 110px, #58b7a0 0 1.7px, rgba(88, 183, 160, .22) 2.3px, transparent 3.5px); background-size: 7px 132px; }
+.xm .hl-top { position: relative; }
+.xm .hl-top::after { left: 0; right: 0; bottom: -4px; height: 7px; background: radial-gradient(circle at 22px 50%, var(--x-gold) 0 1.8px, rgba(255, 214, 130, .22) 2.4px, transparent 3.5px), radial-gradient(circle at 66px 50%, #cfe0ff 0 1.5px, rgba(207, 224, 255, .18) 2.1px, transparent 3.5px), radial-gradient(circle at 110px 50%, #58b7a0 0 1.7px, rgba(88, 183, 160, .22) 2.3px, transparent 3.5px); background-size: 132px 7px; z-index: 2; }
+/* Trang chủ */
+.xm .hero { background: linear-gradient(#070b1a 55%, #0a1d2e); }
+.xm .hero-n { color: #b4bfd8; text-shadow: 0 0 6px #071420, 0 0 12px #071420; }
+.xm .b1:hover { box-shadow: 0 0 0 4px rgba(255, 223, 158, .16), 0 0 26px rgba(255, 214, 130, .28); }
+.xm .way, .xm .sub { transition: box-shadow var(--t2); }
+.xm .sub:hover { box-shadow: inset 0 2px 0 rgba(234, 241, 255, .7); }
+.xm-inv { display: flex; align-items: center; justify-content: space-between; gap: 28px 64px; padding: 44px 0; border-bottom: 1px solid var(--h-line); }
+.xm-inv h2 { font-size: clamp(30px, 3.2vw, 42px); } .xm-inv p { margin: 10px 0 0; max-width: 56ch; color: #c3cbe2; }
+.xm-go { flex: none; display: grid; gap: 16px; justify-items: start; } .xm-dots { display: grid; grid-template-columns: repeat(10, 10px); gap: 9px 12px; }
+.xm-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #3f7f72; } .xm-dots .on { background: var(--x-gold); border-color: var(--x-gold); box-shadow: 0 0 8px rgba(255, 214, 130, .7); }
+@media (max-width: 767px) { .xm-inv { flex-direction: column; align-items: stretch; padding: 32px 0; } .xm-go { justify-items: stretch; } .xm .hero .hero-in { padding-bottom: 148px; } }
+@media (max-width: 1023px) { .xm .hl-rail::after { display: none; } }
+@media (max-width: 420px) { .hl-top .hl-lang button { padding-inline: 6px; } }
+.edu-lite .xm-tw, .edu-lite .xm-scene { animation: none; }
+@media (prefers-reduced-motion: reduce) { .xm-tw, .xm-scene, .sj-top > .xm-snow { animation: none; } }
+@media print { .xm-scene, .xm-snow, .xm-inv { display: none !important; } }
