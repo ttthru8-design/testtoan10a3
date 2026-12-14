@@ -4,22 +4,22 @@
    - Hành tinh là 7 thẻ <a> thật, di chuyển bằng transform → bấm được, dùng bàn phím được.
    - Chu kì theo định luật Kepler III: T ∝ a^1,5 (bán kính và thời gian đã thu nhỏ).
    - Intro dùng CHÍNH camera này: bắt đầu ở sát mặt trời rồi lùi về vị trí của trang → không có lớp phủ phải gỡ.
-   - Dừng hẳn khi khuất màn hình / ẩn tab / chế độ nhẹ / giảm chuyển động.
+   - Dừng hẳn khi khuất màn hình / ẩn tab / giảm chuyển động. Chế độ nhẹ VẪN quay (chỉ 7 transform mỗi khung), nhưng canvas vẽ ở độ phân giải thấp hơn.
    ===================================================================== */
 (function () {
   'use strict';
-  var A = [0.27, 0.38, 0.5, 0.62, 0.75, 0.88, 1.0], PH = [0.5, 2.6, 4.4, 5.75, 1.4, 3.3, 6.1], T0 = 36;
+  var A = [0.27, 0.38, 0.5, 0.62, 0.75, 0.88, 1.0], PH = [0.5, 2.6, 4.4, 5.75, 1.4, 3.3, 6.1], T0 = 20;
   var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; }, seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
   var out = function (x) { return 1 - Math.pow(1 - x, 3); }, io = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   function create(o) {
-    var host = o.host, cv = host.querySelector('canvas'), g = cv.getContext('2d'), planets = [].slice.call(host.querySelectorAll('.pl')), logo = host.querySelector('.or-logo');
+    var host = o.host, cv = host.querySelector('canvas'), g = cv.getContext('2d'), planets = [].slice.call(host.querySelectorAll('.pl')), logo = host.querySelector('.or-logo'), shade = planets.map(function (p) { return p.querySelector('.sh'); });
     var W = 0, H = 0, D = 1, home = null, stars = [], cam = null, raf = 0, vis = true, still = !!o.still, T = 20, last = 0, intro = null, hover = -1, scrollK = 0, edge = 0;
     (function () { var s = 7; var r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; for (var i = 0; i < 230; i++) stars.push([r(), r(), Math.pow(r(), 3) * 1.25 + .35, r() * .55 + .2, r() * .8 + .2]); })();
     function size() {
-      W = host.clientWidth; H = host.clientHeight; D = Math.min(window.devicePixelRatio || 1, 1.75);
+      W = host.clientWidth; H = host.clientHeight; D = Math.min(window.devicePixelRatio || 1, window.EduLite && EduLite.on ? 1.25 : 1.75);
       cv.width = Math.round(W * D); cv.height = Math.round(H * D);
       var wide = W >= 900;
-      home = wide ? { x: W * .705, y: H * .5, r: Math.min(W * .325, H * .64), k: .47, rot: -.26 } : { x: W * .5, y: Math.min(H * .28, W * .52), r: Math.min(W * .53, H * .33), k: .5, rot: -.26 };
+      home = wide ? { x: W * .705, y: H * .5, r: Math.min(W * .325, H * .64), k: .54, rot: -.26 } : { x: W * .5, y: Math.min(H * .28, W * .52), r: Math.min(W * .53, H * .33), k: .5, rot: -.26 };
       // mép phải của khối chữ: hành tinh đi sau khối này thì mờ dần và không bắt chuột, để không đè lên nút
       edge = 0; if (wide && o.avoid) { var hr = host.getBoundingClientRect(); o.avoid().forEach(function (n) { edge = Math.max(edge, n.getBoundingClientRect().right - hr.left); }); }
       if (!intro) paint(1);
@@ -55,14 +55,20 @@
       place(p);
     }
     function place(p) {
+      var Q = [], gap = W < 900 ? 46 : 58;
       for (var i = 0; i < planets.length; i++) {
         var a = PH[i] - T / (T0 * Math.pow(A[i] / A[0], 1.5)) * Math.PI * 2, q = pos(i, a, cam), v = p < 1 ? out(seg(p, .6 + i * .03, .78 + i * .03)) : 1, e = planets[i];
         e.style.transform = 'translate3d(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px,0) scale(' + ((.9 + .16 * q[2]) * v).toFixed(3) + ')'; var fd = edge ? clamp((q[0] - edge - 26) / 60) : 1; e.style.opacity = v * fd; e.style.pointerEvents = fd < .3 ? 'none' : '';
+        // mặt sáng luôn quay về phía mặt trời
+        if (shade[i]) shade[i].style.transform = 'rotate(' + Math.atan2(cam.y - q[1], cam.x - q[0]).toFixed(2) + 'rad)';
+        Q.push(q); e.style.zIndex = 10 + Math.round(q[2] * 8);
       }
+      // hai môn lướt qua nhau: môn ở xa hơn tạm ẩn nhãn để chữ không chồng lên nhau
+      planets.forEach(function (e, i) { e.classList.toggle('near', Q.some(function (o, j) { return j !== i && Math.abs(o[0] - Q[i][0]) < gap && Math.abs(o[1] - Q[i][1]) < gap + 8 && (o[2] > Q[i][2] || (o[2] === Q[i][2] && j > i)); })); });
     }
     function frame(now) {
       raf = 0; var raw = Math.min(250, now - last) / 1000, dt = Math.min(.05, raw); last = now;
-      if (intro) { intro.t += raw; T += dt * .6; var p = Math.min(1, intro.t / intro.d); if (p >= .66 && !intro.ui) { intro.ui = 1; o.onReveal && o.onReveal(); } paint(p); if (p >= 1) end(); }
+      if (intro) { intro.t += raw; T += dt * .6; var p = Math.min(1, intro.t / intro.d); if (p >= .74 && !intro.ui) { intro.ui = 1; o.onReveal && o.onReveal(); } paint(p); if (p >= 1) end(); }
       else { if (hover < 0) T += dt; place(1); }
       kick();
     }
@@ -76,7 +82,6 @@
     addEventListener('scroll', function () { if (still || intro || !vis || sq) return; sq = requestAnimationFrame(function () { sq = 0; var k = clamp(scrollY / (H || 1)); if (Math.abs(k - scrollK) > .002) { scrollK = k; paint(1); } }); }, { passive: true });
     new IntersectionObserver(function (es) { vis = es[0].isIntersecting; last = 0; kick(); }).observe(host);
     document.addEventListener('visibilitychange', function () { last = 0; kick(); });
-    addEventListener('edu:lite', function () { still = true; });
     new ResizeObserver(size).observe(host); size(); kick();
     return { play: function (sec) { intro = { t: 0, d: sec }; last = 0; paint(0); kick(); }, skip: function () { if (intro) end(); }, get playing() { return !!intro; }, get still() { return still; }, _paint: paint };
   }

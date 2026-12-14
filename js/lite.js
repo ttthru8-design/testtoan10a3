@@ -12,8 +12,10 @@
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
   var mode = get(LS); if (mode !== 'on' && mode !== 'off') mode = 'auto';
+  // Cờ "máy chậm" chỉ có giá trị 3 ngày: một lần máy bận không được khóa hiệu ứng mãi mãi (giá trị '1' của bản cũ cũng bị bỏ)
+  function slowNow() { var t = +get(SLOW) || 0; if (t && Date.now() - t < 2592e5) return true; if (t) put(SLOW, null); return false; }
   var n = navigator, c = n.connection || {};
-  var weak = (n.deviceMemory && n.deviceMemory <= 4) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || c.saveData === true || get(SLOW) === '1';
+  var weak = (n.deviceMemory && n.deviceMemory <= 4) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || c.saveData === true || slowNow();
   var lite = mode === 'on' || (mode === 'auto' && !!weak);
   if (lite) root.classList.add('edu-lite');
 
@@ -45,7 +47,7 @@
     var bad = 0, round = 0;
     function run() {
       if (lite || mode !== 'auto' || examOpen()) return;
-      if (document.hidden || (window.EduGenesis && window.EduGenesis.playing)) { setTimeout(run, 3000); return; }
+      if (document.hidden || root.classList.contains('hp-intro')) { setTimeout(run, 3000); return; }
       var t0 = performance.now(), frames = 0, hid = false;
       (function f(t) {
         frames++; if (document.hidden) hid = true;
@@ -53,7 +55,7 @@
         if (hid) { setTimeout(run, 3000); return; }
         round++; if (frames / ((t - t0) / 1000) < 25) bad++;
         if (round < 2) { setTimeout(run, 1500); return; }
-        if (bad === 2) { put(SLOW, '1'); enable(); paint(); }
+        if (bad === 2) { put(SLOW, String(Date.now())); enable(); paint(); }
       })(t0);
     }
     setTimeout(run, 3000);

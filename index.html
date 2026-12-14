@@ -7,10 +7,10 @@
     (function (l) { if (/[?&](room|joinClass|cinfo|join|code|error|error_code)=/i.test(l.search) || /(access_token|refresh_token|type=|error)=?/i.test(l.hash) || /^#(quest|go=)/.test(l.hash)) l.replace('luyen-tap.html' + l.search + l.hash); })(location);
   </script>
   <script src="js/i18n.js?v=2"></script>
-  <script src="js/lite.js?v=2"></script>
+  <script src="js/lite.js?v=3"></script>
   <script>
-    /* Intro: một lần mỗi phiên; máy yếu hoặc người dùng giảm chuyển động thì bỏ qua. Có chốt an toàn: 5 giây sau nội dung chắc chắn hiện. */
-    (function (d) { try { if (!sessionStorage.getItem('hl_intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !(window.EduLite && EduLite.on) && !location.hash) { sessionStorage.setItem('hl_intro', '1'); d.classList.add('hp-intro'); setTimeout(function () { d.classList.remove('hp-intro'); }, 5000); } } catch (e) { } })(document.documentElement);
+    /* Intro: một lần mỗi phiên (home.js ghi nhớ khi intro THẬT SỰ chạy); chỉ bỏ qua khi hệ điều hành bật giảm chuyển động. Chốt an toàn: 7 giây sau nội dung chắc chắn hiện. */
+    (function (d) { try { if (!sessionStorage.getItem('hl_intro2') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash) { d.classList.add('hp-intro'); setTimeout(function () { d.classList.remove('hp-intro'); }, 7000); } } catch (e) { } })(document.documentElement);
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Heliora · Một vũ trụ để học, luyện và khám phá</title>
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
   <link rel="stylesheet" href="css/heliora.css?v=1">
-  <link rel="stylesheet" href="css/home.css?v=1">
+  <link rel="stylesheet" href="css/home.css?v=2">
 </head>
 <body class="hp">
 <script src="js/shell.js?v=1"></script>
@@ -35,6 +35,7 @@
       <div class="hero-a" id="heroA"><button type="button" class="b1" data-start data-t="cta">Tìm điểm bắt đầu</button><a class="b2" href="luyen-tap.html" data-t="cta2">Vào phòng luyện đề</a></div>
     </div>
     <p class="hero-n" data-t="orbit">Chọn một hành tinh để mở môn học. Chu kì quay theo định luật Kepler III, đã thu nhỏ.</p>
+    <button type="button" class="replay" id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg><span data-t="replay">Xem lại intro</span></button>
     <button type="button" class="skip" id="skip" data-t="skip">Bỏ qua</button>
   </section>
 
@@ -64,7 +65,7 @@
 <dialog class="ob" id="ob" aria-labelledby="obH"><form method="dialog"><div class="ob-b" id="obB"></div></form></dialog>
 
 <script src="js/cosmos-data.js?v=1"></script>
-<script src="js/orrery.js?v=1"></script>
-<script src="js/home.js?v=1"></script>
+<script src="js/orrery.js?v=2"></script>
+<script src="js/home.js?v=2"></script>
 </body>
 </html>

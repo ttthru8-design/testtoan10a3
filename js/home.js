@@ -7,7 +7,7 @@
   var T = {
     h1: { vi: 'Một vũ trụ để học, luyện và khám phá.', en: 'One universe to learn, practise and explore.' },
     lead: { vi: 'Làm đề lớp 10 và biết điểm ngay. Chạy mô phỏng bằng phương trình thật. Câu nào khó, tra lời giải bằng mã của câu đó.', en: 'Take Grade 10 papers and see your score at once. Run simulations driven by real equations. Stuck on a question? Look up its solution by ID.' },
-    cta: { vi: 'Tìm điểm bắt đầu', en: 'Find a starting point' }, cta2: { vi: 'Vào phòng luyện đề', en: 'Open practice exams' }, skip: { vi: 'Bỏ qua', en: 'Skip' },
+    cta: { vi: 'Tìm điểm bắt đầu', en: 'Find a starting point' }, cta2: { vi: 'Vào phòng luyện đề', en: 'Open practice exams' }, skip: { vi: 'Bỏ qua', en: 'Skip' }, replay: { vi: 'Xem lại intro', en: 'Replay intro' },
     orbit: { vi: 'Chọn một hành tinh để mở môn học. Chu kì quay theo định luật Kepler III, đã thu nhỏ.', en: 'Pick a planet to open a subject. Orbital periods follow Kepler’s third law, scaled down.' },
     ways: { vi: 'Bạn muốn làm gì hôm nay?', en: 'What would you like to do today?' }, subs: { vi: 'Bảy môn, bảy không gian', en: 'Seven subjects, seven spaces' },
     subsP: { vi: 'Mỗi môn có cách nhìn riêng. Con số dưới đây là nội dung đã có thật.', en: 'Each subject has its own way of seeing. The numbers below count what already exists.' },
@@ -21,27 +21,31 @@
   function esc(s) { return E.esc(String(s == null ? '' : s)); }
 
   // ---------- Hệ hành tinh ----------
-  var GL = { // mỗi môn một thiên thể khác hình, không phải một quả cầu đổi màu
-    math: '<path d="M23 4 40 23 23 42 6 23Z"/><path d="M6 23 23 29 40 23M23 4V29L23 42"/><path d="M6 23 23 17 40 23M23 4V17" opacity=".4"/>',
-    physics: '<circle cx="23" cy="23" r="11"/><path d="M39.5 18.5C43 23 32 31 20 33.5S2 33 5 27.5"/>',
-    chemistry: '<path d="M23 20 11 33M23 20 35 33" stroke-width="3"/><circle cx="23" cy="18" r="9"/><circle cx="10" cy="34" r="5.5"/><circle cx="36" cy="34" r="5.5"/>',
-    biology: '<path d="M23 6C34 5 41 13 40 23S32 41 22 40 5 32 6 22 13 7 23 6Z"/><circle cx="26" cy="22" r="6" class="s"/><path d="M12 27c3 1 3 4 6 4M14 17c2-2 4-1 5-3"/>',
-    english: '<circle cx="23" cy="23" r="15"/><path d="M16 31 23 13 30 31M18.6 25H27.4"/>',
-    literature: '<path d="M11 8H30L37 15V39H11Z"/><path d="M30 8V15H37M17 21H31M17 27H31M17 33H26"/>',
-    history: '<path d="M7 18 23 7 39 18ZM10 40H36M14 18V36M23 18V36M32 18V36"/>'
+  // Một bộ biểu tượng chung: lưới 24, nét 1,6, đầu tròn; nằm trên thiên thể được mặt trời chiếu sáng.
+  var GL = {
+    math: '<path d="M2.8 13.2h2.6l3.2 6.6L12.8 4.2h8.4"/><path d="m14 10 5.4 7M19.4 10 14 17"/>',
+    physics: '<ellipse cx="12" cy="12" rx="10" ry="3.9"/><ellipse cx="12" cy="12" rx="10" ry="3.9" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="3.9" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.7" class="s"/>',
+    chemistry: '<path class="f" d="M7.6 14.2h8.8l2.5 4.4a1.6 1.6 0 0 1-1.4 2.4h-11a1.6 1.6 0 0 1-1.4-2.4z"/><path d="M8.6 3h6.8M9.9 3v6.6l-4.8 8.9A1.7 1.7 0 0 0 6.6 21h10.8a1.7 1.7 0 0 0 1.5-2.5l-4.8-8.9V3M7.5 14.2h9"/>',
+    biology: '<path d="M7 2c0 5.2 10 6 10 10S7 16.8 7 22M17 2c0 5.2-10 6-10 10s10 4.8 10 10"/><path d="M7.8 4.6h8.4M7.8 19.4h8.4M7.5 10.6h9M7.5 13.4h9" opacity=".75"/>',
+    english: '<path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.6 3.8V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m9.2 13.6 2.8-6.4 2.8 6.4M10.2 11.5h3.6"/>',
+    literature: '<path d="M12 6.6C9.9 5 6.9 4.4 3 4.7v13.4c3.9-.3 6.9.3 9 1.9 2.1-1.6 5.1-2.2 9-1.9V4.7c-3.9-.3-6.9.3-9 1.9zM12 6.6V20"/><path d="M6 9c1.2 0 2.2.2 3.2.6M6 12.4c1.2 0 2.2.2 3.2.6M18 9c-1.2 0-2.2.2-3.2.6M18 12.4c-1.2 0-2.2.2-3.2.6" opacity=".75"/>',
+    history: '<path d="M3.5 8.8 12 3.8l8.5 5zM3.5 20.5h17M5 17.6h14M6.8 11.2v4M12 11.2v4M17.2 11.2v4"/>'
   };
   $('planets').innerHTML = C.subjects.map(function (s) {
-    return '<a class="pl" href="mon-hoc.html#' + s.id + '" style="--c:' + s.c + '"><svg viewBox="0 0 46 46" aria-hidden="true" fill="#0b1124" stroke="' + s.c + '" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">' + GL[s.id].replace('class="s"', 'fill="' + s.c + '"') + '</svg><b>' + L(s.t) + '</b></a>';
+    return '<a class="pl" href="mon-hoc.html#' + s.id + '" style="--c:' + s.c + '"><span class="orb"><i class="sh"></i><svg viewBox="0 0 24 24" aria-hidden="true">' + GL[s.id] + '</svg></span><b>' + L(s.t) + '</b></a>';
   }).join('');
-  var introOn = root.classList.contains('hp-intro');
-  var orr = window.Orrery.create({ host: $('orrery'), still: calm, avoid: function () { var a = [].slice.call(document.querySelectorAll('#heroA > *')), rg = document.createRange(); rg.selectNodeContents($('hH1')); return a.concat([rg]); }, onReveal: function () { root.classList.remove('hp-intro'); } });
-  if (introOn && performance.now() > 2200) { introOn = false; root.classList.remove('hp-intro'); } // máy / mạng chậm: vào thẳng trang
-  if (introOn) {
-    var EV = ['wheel', 'touchmove', 'keydown'];
-    var skip = function () { orr.skip(); root.classList.remove('hp-intro'); EV.forEach(function (k) { removeEventListener(k, skip); }); };
-    $('skip').addEventListener('click', skip); EV.forEach(function (k) { addEventListener(k, skip, { passive: true }); });
-    orr.play(innerWidth < 900 ? 2.2 : 2.9);
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, EV = ['wheel', 'touchmove', 'keydown'];
+  var orr = window.Orrery.create({ host: $('orrery'), still: reduced, avoid: function () { var a = [].slice.call(document.querySelectorAll('#heroA > *')), rg = document.createRange(); rg.selectNodeContents($('hH1')); return a.concat([rg]); }, onReveal: function () { root.classList.remove('hp-intro'); }, onDone: function () { EV.forEach(function (k) { removeEventListener(k, skip); }); } });
+  function skip() { orr.skip(); root.classList.remove('hp-intro'); }
+  function intro() {
+    try { sessionStorage.setItem('hl_intro2', '1'); } catch (e) { }
+    root.classList.add('hp-intro'); EV.forEach(function (k) { addEventListener(k, skip, { passive: true }); });
+    orr.play(innerWidth < 900 ? 2.6 : 3.2);
   }
+  $('skip').addEventListener('click', skip);
+  $('replay').addEventListener('click', function () { scrollTo(0, 0); intro(); });
+  // chỉ bỏ intro khi trang đã mất quá 4 giây mới tải xong
+  if (root.classList.contains('hp-intro')) { if (performance.now() < 4000) intro(); else root.classList.remove('hp-intro'); }
 
   // ---------- Tiếp tục ----------
   var LAST = { 'hoc-tap': { vi: 'Vật Lí 10', en: 'Physics 10' }, 'mo-phong': { vi: 'Vũ trụ mô phỏng', en: 'Simulation Universe' }, 'kho-cong-thuc': { vi: 'Dark Arts', en: 'Dark Arts' }, sat: { vi: 'SAT Math', en: 'SAT Math' }, 'toan-song-ngu': { vi: 'Toán song ngữ', en: 'Bilingual maths' }, 'tu-vung': { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }, 'solution-library': { vi: 'Thư viện lời giải', en: 'Solution library' }, 'luyen-tap': { vi: 'Phòng luyện đề', en: 'Practice exams' } };
