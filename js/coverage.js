@@ -100,7 +100,7 @@
 
   // ---------- 3) nội dung học tập (đề thi) ----------
   function examCoverage() {
-    var SRC = [['data/exams.js', 'EXAM_DATA', { vi: 'Đề Toán 10', en: 'Math 10 papers' }], ['data/physics_exams.js', 'PHYSICS_EXAM_DATA', { vi: 'Đề Vật Lí 10', en: 'Physics 10 papers' }], ['data/english_exams.js', 'ENGLISH_EXAM_DATA', { vi: 'Đề Tiếng Anh 10', en: 'English 10 papers' }], ['data/literature_exams.js', 'LITERATURE_EXAM_DATA', { vi: 'Đề Ngữ Văn 10', en: 'Literature 10 papers' }]];
+    var SRC = [['data/exams.js', 'EXAM_DATA', { vi: 'Đề Toán 10', en: 'Math 10 papers' }], ['data/physics_exams.js', 'PHYSICS_EXAM_DATA', { vi: 'Đề Vật Lí 10', en: 'Physics 10 papers' }], ['data/chemistry_exams.js', 'CHEMISTRY_EXAM_DATA', { vi: 'Đề Hóa học 10', en: 'Chemistry 10 papers' }], ['data/english_exams.js', 'ENGLISH_EXAM_DATA', { vi: 'Đề Tiếng Anh 10', en: 'English 10 papers' }], ['data/literature_exams.js', 'LITERATURE_EXAM_DATA', { vi: 'Đề Ngữ Văn 10', en: 'Literature 10 papers' }]];
     return Promise.all(SRC.map(function (s) {
       return new Promise(function (res) {
         if (window[s[1]]) return res(); var el = document.createElement('script'); el.src = s[0]; el.onload = el.onerror = function () { res(); }; document.head.appendChild(el);

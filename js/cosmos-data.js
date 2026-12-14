@@ -30,7 +30,7 @@
   var S = [
     { id: 'math', c: '#8f9cff', t: { vi: 'Toán', en: 'Mathematics' }, exams: 13, sims: 8, arts: 40, q: { vi: 'Nhìn thấy cấu trúc trước khi tính.', en: 'See the structure before you calculate.' } },
     { id: 'physics', c: '#7cc7ff', t: { vi: 'Vật Lí', en: 'Physics' }, exams: 12, sims: 9, arts: 0, q: { vi: 'Mọi chuyển động đều có phương trình.', en: 'Every motion has an equation.' } },
-    { id: 'chemistry', c: '#4fd1c5', t: { vi: 'Hóa học', en: 'Chemistry' }, exams: 0, sims: 8, arts: 13, q: { vi: 'Hình dạng phân tử quyết định tính chất.', en: 'Shape decides how a molecule behaves.' } },
+    { id: 'chemistry', c: '#4fd1c5', t: { vi: 'Hóa học', en: 'Chemistry' }, exams: 1, sims: 8, arts: 13, q: { vi: 'Hình dạng phân tử quyết định tính chất.', en: 'Shape decides how a molecule behaves.' } },
     { id: 'biology', c: '#9bd88a', t: { vi: 'Sinh học', en: 'Biology' }, exams: 0, sims: 8, arts: 11, q: { vi: 'Từ một tế bào đến cả quần thể.', en: 'From a single cell to a population.' } },
     { id: 'english', c: '#f0a58f', t: { vi: 'Tiếng Anh', en: 'English' }, exams: 15, sims: 0, arts: 0, q: { vi: 'Ngữ pháp và từ vựng theo từng Unit.', en: 'Grammar and vocabulary, unit by unit.' } },
     { id: 'literature', c: '#d9a5e0', t: { vi: 'Ngữ văn', en: 'Literature' }, exams: 6, sims: 0, arts: 0, q: { vi: 'Đọc kĩ, rồi viết có luận điểm.', en: 'Read closely, then argue clearly.' } },
@@ -38,7 +38,7 @@
   ];
   S.forEach(function (s) { s.art = '<svg class="art" viewBox="0 0 320 200" aria-hidden="true">' + ART[s.id] + '</svg>'; });
   function facts(s, L) {
-    var o = []; if (s.exams) o.push(L({ vi: s.exams + ' đề', en: s.exams + ' papers' })); if (s.sims) o.push(L({ vi: s.sims + ' mô phỏng', en: s.sims + ' simulations' })); if (s.arts) o.push(L({ vi: s.arts + ' kỹ thuật', en: s.arts + ' techniques' }));
+    var o = []; if (s.exams) o.push(L({ vi: s.exams + ' đề', en: s.exams + (s.exams === 1 ? ' paper' : ' papers') })); if (s.sims) o.push(L({ vi: s.sims + ' mô phỏng', en: s.sims + ' simulations' })); if (s.arts) o.push(L({ vi: s.arts + ' kỹ thuật', en: s.arts + ' techniques' }));
     return o.length ? o.join(', ') : L({ vi: 'Đang soạn', en: 'In preparation' });
   }
 

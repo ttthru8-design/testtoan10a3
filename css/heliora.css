@@ -91,6 +91,7 @@ html.hl-shell {
 }
 html.hl-shell body, html.hl-shell body[data-subject="math"] { --sn-acc: #7c9bff; --sn-acc-2: #a9beff; --sn-glow: rgba(124, 155, 255, .28); }
 html.hl-shell body[data-subject="physics"] { --sn-acc: #4fa9ea; --sn-acc-2: #9ad3ff; --sn-glow: rgba(124, 199, 255, .24); }
+html.hl-shell body[data-subject="chemistry"] { --sn-acc: #35b8ab; --sn-acc-2: #8fe6dd; --sn-glow: rgba(79, 209, 197, .24); }
 html.hl-shell body[data-subject="english"] { --sn-acc: #e08a70; --sn-acc-2: #f4bba9; --sn-glow: rgba(240, 165, 143, .24); }
 html.hl-shell body[data-subject="literature"] { --sn-acc: #bd82c8; --sn-acc-2: #e3bce9; --sn-glow: rgba(217, 165, 224, .24); }
 html.hl-shell body::before { background: radial-gradient(60vmax 34vmax at 70% 0%, rgba(76, 98, 190, .16), transparent 70%); animation: none !important; }

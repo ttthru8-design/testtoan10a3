@@ -12,7 +12,7 @@
     branding: {
       siteTitle: 'Heliora',
       siteBadge: 'OMR',
-      siteSubtitle: 'Toán • Vật Lí • Tiếng Anh • Ngữ Văn',
+      siteSubtitle: 'Toán • Vật Lí • Hóa học • Tiếng Anh • Ngữ Văn',
       heroOverrideTitle: '',
       heroOverrideDesc: '',
       footerText: ''

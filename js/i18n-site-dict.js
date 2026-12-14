@@ -1874,3 +1874,19 @@ Object.assign(window.EDU_SITE_DICT, {
 "LỚP HỌC CỦA EM": "MY CLASS",
 "CHỈ DÀNH CHO GIÁO VIÊN: Tài khoản Học sinh không có quyền tạo phòng thi hoặc quản lý lớp. Bạn có thể dùng mục Tự luyện, Vào phòng hoặc Tham gia lớp bằng mã từ giáo viên!": "TEACHERS ONLY: student accounts cannot create exam rooms or manage classes. You can practise on your own, join a room, or join a class with your teacher’s code."
 });
+Object.assign(window.EDU_SITE_DICT, {
+"1 đề": "1 paper",
+"Toán • Vật Lí • Hóa học • Tiếng Anh • Ngữ Văn": "Math • Physics • Chemistry • English • Literature",
+"HÓA HỌC 10 • ÔN TẬP CUỐI HỌC KÌ I": "CHEMISTRY 10 • END-OF-TERM I REVIEW",
+"Ôn cuối học kì I môn Hóa 10": "Chemistry 10: end-of-term I review",
+"Đề cương 59 câu: cấu tạo nguyên tử, bảng tuần hoàn, liên kết hóa học. Làm xong xem ngay lời giải.": "A 59-question review set: atomic structure, the periodic table and chemical bonding. Solutions open as soon as you submit.",
+"Cấu trúc đề cương Hóa 10 (90 phút)": "Chemistry 10 review set structure (90 minutes)",
+"40 câu trắc nghiệm (4,0đ) + 4 câu tự luận (2,0đ)": "40 multiple-choice (4.0 pts) + 4 written (2.0 pts)",
+"7 câu Đúng/Sai (2,8đ)": "7 True/False questions (2.8 pts)",
+"8 câu trả lời ngắn (1,2đ)": "8 short-answer questions (1.2 pts)",
+"Đề cương 5001": "Review set 5001",
+"Làm đề cương Hóa": "Start the Chemistry set",
+"Hóa học 10 (Thời gian: 90 phút)": "Chemistry 10 (time: 90 minutes)",
+"Hóa học": "Chemistry",
+"Hóa": "Chemistry"
+});

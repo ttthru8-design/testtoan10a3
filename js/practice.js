@@ -27,7 +27,7 @@
   var subj = function () { return root.getAttribute('data-mo-world') || document.body.getAttribute('data-subject') || 'math'; };
   function mark() {
     var s = subj();
-    [['math', 'Math'], ['physics', 'Physics'], ['english', 'English'], ['literature', 'Literature']].forEach(function (x) { var b = document.getElementById('subjectTab' + x[1]); if (b) b.setAttribute('aria-pressed', String(x[0] === s)); });
+    [['math', 'Math'], ['physics', 'Physics'], ['chemistry', 'Chemistry'], ['english', 'English'], ['literature', 'Literature']].forEach(function (x) { var b = document.getElementById('subjectTab' + x[1]); if (b) b.setAttribute('aria-pressed', String(x[0] === s)); });
     document.getElementById('snHero').style.setProperty('--c', C.by(s).c);
   }
 

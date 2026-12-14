@@ -71,13 +71,13 @@
   <!-- Tailwind 3.4.17 dựng sẵn (tools/tailwind). PHẢI đứng cuối head -->
   <link rel="stylesheet" href="css/tw-index.css?v=1">
   <link rel="stylesheet" href="css/lite.css?v=2">
-  <link rel="stylesheet" href="css/heliora.css?v=1">
+  <link rel="stylesheet" href="css/heliora.css?v=2">
   <link rel="stylesheet" href="css/windows.css?v=1">
   <link rel="stylesheet" href="css/practice.css?v=1">
   <link rel="stylesheet" href="css/room.css?v=1">
 </head>
 <body data-subject="math" class="min-h-screen text-slate-800 flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
-<script src="js/shell.js?v=2"></script>
+<script src="js/shell.js?v=3"></script>
 
   <!-- ================= THANH TRÊN CỦA PHÒNG LUYỆN ĐỀ ================= -->
   <header id="globalStudioHeader" class="lb-top">
@@ -86,7 +86,7 @@
         <span id="siteBrandLogo"><img src="images/brand/heliora-mark.svg" width="34" height="34" alt=""></span>
         <span id="siteHeaderTitle">Heliora</span>
         <span id="siteHeaderBadge">OMR</span>
-        <span id="siteHeaderSubtitle">Toán • Vật Lí • Tiếng Anh • Ngữ Văn</span>
+        <span id="siteHeaderSubtitle">Toán • Vật Lí • Hóa học • Tiếng Anh • Ngữ Văn</span>
       </div>
       <div class="lb-top-r">
         <!-- Nút công cụ gốc: thanh điều hướng bấm đúng các nút này (#go=…), nên giữ nguyên id và cổng quyền -->
@@ -119,6 +119,7 @@
           <div id="snSubjectBar"><div>
             <button id="subjectTabMath" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="math"></span><span>Toán 10</span></button>
             <button id="subjectTabPhysics" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="physics"></span><span>Vật Lí 10</span></button>
+            <button id="subjectTabChemistry" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="chemistry"></span><span>Hóa 10</span></button>
             <button id="subjectTabEnglish" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="english"></span><span>Tiếng Anh 10</span></button>
             <button id="subjectTabLiterature" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="literature"></span><span>Ngữ Văn 10</span></button>
           </div></div>
@@ -1182,9 +1183,10 @@
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
   <script src="js/vendor/lucide-mini.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <script src="js/edu-icons.js?v=12"></script>
+  <script src="js/edu-icons.js?v=13"></script>
   <script src="data/exams.js?v=hk4-id2"></script>
   <script src="data/physics_exams.js?v=hk4-id2"></script>
+  <script src="data/chemistry_exams.js?v=1"></script>
   <script src="data/physics_tags.js?v=5"></script>
   <script src="data/physics_hints.js?v=4"></script>
   <script src="data/english_exams.js?v=3-id2"></script>
@@ -1195,27 +1197,27 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="js/cloud-config.js?v=5"></script>
   <script src="js/cloud-auth.js?v=13"></script>
-  <script src="js/admin-studio.js?v=7"></script>
+  <script src="js/admin-studio.js?v=8"></script>
   <script src="js/teacher-studio.js?v=6"></script>
-  <script src="js/study-hub.js?v=7"></script>
-  <script src="js/learning-plus.js?v=3"></script>
+  <script src="js/study-hub.js?v=8"></script>
+  <script src="js/learning-plus.js?v=4"></script>
   <script src="js/casio-exam.js?v=12"></script>
   <script src="js/solution-permissions.js?v=3"></script>
-  <script src="js/app.js?v=24"></script>
+  <script src="js/app.js?v=25"></script>
   <script src="js/proctor.js?v=7"></script>
   <script src="maytinh580/js/mn/mn-quest-gen.js?v=3"></script>
   <script src="maytinh580/js/mn/mn-quest.js?v=7"></script>
   <script src="js/fx.js?v=3"></script>
-  <script src="js/studio-night.js?v=5"></script>
+  <script src="js/studio-night.js?v=6"></script>
   <!-- v12: lớp chuyển động (chỉ trình bày, thư viện lỗi thì trang vẫn chạy) -->
-  <script src="js/subject-registry.js?v=3"></script>
-  <script src="js/cosmos-data.js?v=2"></script>
-  <script src="js/motion/worlds.js?v=3"></script>
+  <script src="js/subject-registry.js?v=4"></script>
+  <script src="js/cosmos-data.js?v=3"></script>
+  <script src="js/motion/worlds.js?v=4"></script>
   <script src="js/motion/motion-core.js?v=5"></script>
   <script src="js/motion/motion-ui.js?v=3"></script>
   <script src="js/motion/motion-nav.js?v=2"></script>
   <script src="js/motion/omr-reveal.js?v=2"></script>
-  <script src="js/practice.js?v=1"></script>
+  <script src="js/practice.js?v=3"></script>
   <script src="js/chill-music.js?v=2"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -1868,7 +1870,7 @@
     <iframe id="note580Frame" title="MathNote Studio — Sổ nháp Toán học" class="flex-1 w-full bg-white" style="border:0;"></iframe>
   </div>
 
-  <script src="js/i18n-site-dict.js?v=12"></script>
+  <script src="js/i18n-site-dict.js?v=13"></script>
   <script src="js/i18n-site.js?v=9"></script>
 </body>
 </html>

@@ -93,8 +93,10 @@
     if (subj === 'literature') return window.LITERATURE_EXAM_DATA || [];
     if (subj === 'english') return window.ENGLISH_EXAM_DATA || [];
     if (subj === 'physics') return window.PHYSICS_EXAM_DATA || [];
+    if (subj === 'chemistry') return window.CHEMISTRY_EXAM_DATA || [];
     if (subj === 'math') return window.EXAM_DATA || [];
     const targetCode = (state.assignedTicket && state.assignedTicket.targetCode) ? String(state.assignedTicket.targetCode) : '';
+    if (targetCode.startsWith('50')) return window.CHEMISTRY_EXAM_DATA || [];
     if (targetCode.startsWith('40')) return window.LITERATURE_EXAM_DATA || [];
     if (targetCode.startsWith('30')) return window.ENGLISH_EXAM_DATA || [];
     if (targetCode.startsWith('20') || targetCode === '2999') return window.PHYSICS_EXAM_DATA || [];
@@ -145,6 +147,9 @@
 
     // Inactive tab class helper (symmetric 2x2 mobile / 4-col desktop, single-line no-wrap)
     const inactiveClass = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800/80 cursor-pointer";
+
+    const tabChem = document.getElementById('subjectTabChemistry');
+    if (tabChem) tabChem.className = inactiveClass;
 
     if (subject === 'literature') {
       if (tabLit) {
@@ -233,6 +238,28 @@
       if (physicsLearnBox) physicsLearnBox.classList.remove('hidden');
       if (bannerLearnCallout) bannerLearnCallout.classList.remove('hidden');
       if (startBtnText) startBtnText.innerText = "Bốc đề Vật Lí ngẫu nhiên";
+    } else if (subject === 'chemistry') {
+      const tabOn = document.getElementById('subjectTabChemistry');
+      if (tabOn) tabOn.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-teal-600 text-white shadow-md cursor-pointer";
+      [tabMath, tabPhysics, tabEnglish, tabLit].forEach(t => { if (t) t.className = inactiveClass; });
+
+      if (bannerWrapper) {
+        bannerWrapper.className = "bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 px-5 py-5 sm:px-8 sm:py-6 text-white text-center relative overflow-hidden transition-colors duration-500 border-b border-slate-800/40";
+      }
+      if (bannerIcon) {
+        bannerIcon.className = "w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-gradient-to-tr from-teal-500 to-cyan-400 flex items-center justify-center text-white shadow-lg ring-4 ring-white/10";
+        bannerIcon.innerHTML = `<i data-lucide="flask-conical" class="w-6 h-6"></i>`;
+      }
+      if (termBadge) termBadge.innerText = "HÓA HỌC 10 • ÔN TẬP CUỐI HỌC KÌ I";
+      if (bannerTitle) bannerTitle.innerText = "Ôn cuối học kì\u00a0I môn Hóa 10";
+      if (bannerDesc) bannerDesc.innerText = "Đề cương 59 câu: cấu tạo nguyên tử, bảng tuần hoàn, liên kết hóa học. Làm xong xem ngay lời giải.";
+      if (formatTitle) formatTitle.innerText = "Cấu trúc đề cương Hóa 10 (90 phút)";
+      if (p1Count) p1Count.innerText = "40 câu trắc nghiệm (4,0đ) + 4 câu tự luận (2,0đ)";
+      if (p2Count) p2Count.innerText = "7 câu Đúng/Sai (2,8đ)";
+      if (p3Count) p3Count.innerText = "8 câu trả lời ngắn (1,2đ)";
+      if (catalogBadge) catalogBadge.innerText = "Đề cương 5001";
+      [practiceBox, practice2020Box, practice3012Box, physicsLearnBox, bannerLearnCallout].forEach(b => { if (b) b.classList.add('hidden'); });
+      if (startBtnText) startBtnText.innerText = "Làm đề cương Hóa";
     } else {
       if (tabMath) {
         tabMath.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-blue-600 text-white shadow-md cursor-pointer";
@@ -308,6 +335,11 @@
     const base = count >= 4 ? 1.0 : (count === 3 ? 0.5 : (count === 2 ? 0.25 : (count === 1 ? 0.1 : 0)));
     return base * (perQ || 1);
   }
+  // Dòng quy chế Phần II: giữ nguyên câu chữ khi mỗi câu 1 điểm, nhân hệ số khi câu ít điểm hơn
+  function p2RuleText(sc) {
+    const k = sc ? sc.p2PerQ : 1;
+    return k === 1 ? 'đúng 1 ý 0,1đ • 2 ý 0,25đ • 3 ý 0,5đ • 4 ý 1,0đ' : [1, 2, 3, 4].map(n => `${n === 1 ? 'đúng ' : ''}${n} ý ${fmtPt(tfScoreBgd(n, k))}đ`).join(' • ');
+  }
   function fmtPt(v) { return String(Math.round(Number(v || 0) * 100) / 100).replace('.', ','); }
   function getPart4SelfTotal(exam) {
     if (!exam || !Array.isArray(exam.part4)) return 0;
@@ -339,6 +371,12 @@
       const found = targetCode ? physExams.find(e => String(e.code) === targetCode) : null;
       if (found) return found;
       if (physExams.length > 0) return physExams[0];
+    } else if (targetCode.startsWith('50') || (!targetCode && state.currentSubject === 'chemistry')) {
+      state.currentSubject = 'chemistry';
+      const chemExams = window.CHEMISTRY_EXAM_DATA || [];
+      const found = targetCode ? chemExams.find(e => String(e.code) === targetCode) : null;
+      if (found) return found;
+      if (chemExams.length > 0) return chemExams[0];
     } else {
       state.currentSubject = 'math';
       const mathExams = window.EXAM_DATA || [];
@@ -409,7 +447,7 @@
       : null;
     const defSubj = (adminCfg && adminCfg.features && adminCfg.features.defaultSubject) || 'math';
     const savedSubject = localStorage.getItem('omr_selected_subject') || defSubj;
-    let validSubj = ['math', 'physics', 'english', 'literature'].includes(savedSubject) ? savedSubject : 'math';
+    let validSubj = ['math', 'physics', 'chemistry', 'english', 'literature'].includes(savedSubject) ? savedSubject : 'math';
     if (adminCfg && adminCfg.features && adminCfg.features.subjects && adminCfg.features.subjects[validSubj] === false) {
       validSubj = ['math', 'physics', 'english', 'literature'].find(s => adminCfg.features.subjects[s]) || 'math';
     }
@@ -489,6 +527,7 @@
     if (cStr.startsWith('40')) switchSubject('literature');
     else if (cStr.startsWith('30')) switchSubject('english');
     else if (cStr.startsWith('20') || cStr === '2999') switchSubject('physics');
+    else if (cStr.startsWith('50')) switchSubject('chemistry');
     else if (cStr.startsWith('10')) switchSubject('math');
 
     if (!checkExamLoginGate()) return;
@@ -558,6 +597,10 @@
     const tabEng = document.getElementById('subjectTabEnglish');
     if (tabEng) {
       tabEng.addEventListener('click', () => switchSubject('english'));
+    }
+    const tabChem = document.getElementById('subjectTabChemistry');
+    if (tabChem) {
+      tabChem.addEventListener('click', () => switchSubject('chemistry'));
     }
     const tabLit = document.getElementById('subjectTabLiterature');
     if (tabLit) {
@@ -919,6 +962,7 @@
     const isEng = state.currentSubject === 'english' || ticket.targetCode.startsWith('30');
     const isLit = state.currentSubject === 'literature' || ticket.targetCode.startsWith('40');
     let subName = 'Toán học 10 (Thời gian: 90 phút)';
+    if (String(ticket.targetCode).startsWith('50')) subName = 'Hóa học 10 (Thời gian: 90 phút)';
     if (isPhys) subName = 'Vật lí 10 (Thời gian: 45 phút)';
     if (isEng) subName = 'Tiếng Anh 10 - Unit 4 & 5 (Thời gian: 40 phút)';
     if (isLit) subName = 'Ngữ văn 10 - KTTX 4 (Thời gian: 45 phút)';
@@ -2691,6 +2735,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
 
   function getExamSubjectKey(exam) {
     const code = exam && exam.code ? String(exam.code) : '';
+    if (code.startsWith('50')) return 'chemistry';
     if (code.startsWith('40') || state.currentSubject === 'literature') return 'literature';
     if (code.startsWith('30') || state.currentSubject === 'english') return 'english';
     if (code.startsWith('20') || code === '2999' || state.currentSubject === 'physics') return 'physics';
@@ -2790,7 +2835,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
 
   function buildFlagPayload(exam, part, q) {
     const subj = getExamSubjectKey(exam);
-    const subjLabels = { math: 'Toán 10', physics: 'Vật Lí 10', english: 'Tiếng Anh 10', literature: 'Ngữ Văn 10' };
+    const subjLabels = { math: 'Toán 10', physics: 'Vật Lí 10', chemistry: 'Hóa học 10', english: 'Tiếng Anh 10', literature: 'Ngữ Văn 10' };
     const subjectLabel = subjLabels[subj] || 'Môn học 10';
     const qLabel = part === 1 ? q.id : (part === 2 ? `II.${q.id}` : (part === 4 ? `IV.${q.id}` : `III.${q.id}`));
 
@@ -3318,7 +3363,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       const p2Count = exam.part2.length;
       const scQ2 = getExamScoring(exam);
       const p2SubText = scQ2
-        ? `Thí sinh trả lời từ câu 1 đến câu ${p2Count}. Trong mỗi ý a), b), c), d) thí sinh chọn ĐÚNG hoặc SAI. Chấm theo quy chế Bộ GD&ĐT: đúng 1 ý 0,1đ • 2 ý 0,25đ • 3 ý 0,5đ • 4 ý 1,0đ.`
+        ? `Thí sinh trả lời từ câu 1 đến câu ${p2Count}. Trong mỗi ý a), b), c), d) thí sinh chọn ĐÚNG hoặc SAI. Chấm theo quy chế Bộ GD&ĐT: ${p2RuleText(getExamScoring(exam))}.`
         : (p2Count === 2)
         ? `Thí sinh trả lời từ câu 1 đến câu ${p2Count}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai (Mỗi ý 0,5 điểm).`
         : `Thí sinh trả lời từ câu 1 đến câu ${p2Count}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.`;
@@ -4268,7 +4313,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       const isLit = state.currentSubject === 'literature' || code.startsWith('40');
       const isPhys = state.currentSubject === 'physics' || code.startsWith('20') || code === '2999';
       const isEng = state.currentSubject === 'english' || code.startsWith('30');
-      const subTitle = isLit ? 'Ngữ văn' : (isEng ? 'Tiếng Anh' : (isPhys ? 'Vật lí' : 'Toán'));
+      const subTitle = isLit ? 'Ngữ văn' : (isEng ? 'Tiếng Anh' : (isPhys ? 'Vật lí' : (code.startsWith('50') ? 'Hóa học' : 'Toán')));
       const rInfo = getRankByScore(state.results.totalScore);
       history.unshift({
         name: state.assignedTicket.name,
@@ -4387,7 +4432,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       const isPhysExam = (res && res.isPhysics) || (exam && (exam.code === '2999' || String(exam.code).startsWith('20'))) || state.currentSubject === 'physics';
       const isEngExam = (exam && String(exam.code).startsWith('30')) || state.currentSubject === 'english';
       if (subBadge && exam) {
-        const subLabel = res.isLiterature ? 'Ngữ văn 10' : (isPhysExam ? 'Vật lí 10' : (isEngExam ? 'Tiếng Anh 10' : 'Toán học 10'));
+        const subLabel = res.isLiterature ? 'Ngữ văn 10' : (isPhysExam ? 'Vật lí 10' : (isEngExam ? 'Tiếng Anh 10' : (String(exam.code).startsWith('50') ? 'Hóa học 10' : 'Toán học 10')));
         subBadge.innerText = `${subLabel} • Mã đề: ${exam.code}`;
       }
 
@@ -5567,6 +5612,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
         if (config.subject === 'literature') code = '4001';
         else if (config.subject === 'english') code = '3001';
         else if (config.subject === 'physics') code = '2001';
+        else if (config.subject === 'chemistry') code = '5001';
         else code = '1001';
       }
       const cCode = String(code).trim();
@@ -5577,6 +5623,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       if (isLit) subject = 'literature';
       else if (isPhys) subject = 'physics';
       else if (isEng) subject = 'english';
+      else if (cCode.startsWith('50')) subject = 'chemistry';
       state.assignedTicket = { name: "", className: "", sbd: "", targetCode: cCode };
       switchSubject(subject);
 

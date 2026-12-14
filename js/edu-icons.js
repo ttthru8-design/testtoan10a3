@@ -62,7 +62,7 @@
     'sparkles': 'sparkle', 'book-marked': 'library', 'award': 'award', 'dice-5': 'dice', 'feather': 'literature',
     'home': 'home', 'settings': 'gear', 'clock': 'clock', 'moon': 'moon', 'search': 'search', 'folder-open': 'review'
   };
-  var SUBJECT_TAB = { subjectTabMath: 'math', subjectTabPhysics: 'physics', subjectTabEnglish: 'english', subjectTabLiterature: 'literature' };
+  var SUBJECT_TAB = { subjectTabMath: 'math', subjectTabPhysics: 'physics', subjectTabChemistry: 'chemistry', subjectTabEnglish: 'english', subjectTabLiterature: 'literature' };
 
   function svg(name, cls) {
     return '<svg class="edi-svg ' + (cls || '') + '" data-edi-name="' + name + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="--acc:' + (ACC[name] || '#a78bfa') + '">' + (D[name] || '') + '</svg>';

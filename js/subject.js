@@ -22,8 +22,8 @@
     },
     chemistry: {
       lead: { vi: 'Từ nguyên tử đến phản ứng, qua mô phỏng và kỹ thuật giải nhanh có chứng minh.', en: 'From atoms to reactions, through simulations and proven shortcuts.' },
-      start: [[sim('atom'), { vi: 'Lắp một nguyên tử từ proton, neutron, electron', en: 'Build an atom from protons, neutrons and electrons' }], [sim('vsepr'), { vi: 'Tìm lí do phân tử nước bị gấp khúc', en: 'Find out why the water molecule is bent' }], ['kho-cong-thuc.html#v=chem-electron-conservation', { vi: 'Học kỹ thuật bảo toàn electron', en: 'Learn the electron conservation technique' }]],
-      gap: { vi: 'Chưa có đề thi và bài học theo giáo trình.', en: 'No exam papers or textbook lessons yet.' },
+      start: [[go('chemistry'), { vi: 'Làm đề cương ôn tập học kì I, 59 câu có lời giải', en: 'Work through the semester 1 review set: 59 questions with solutions' }], [sim('atom'), { vi: 'Lắp một nguyên tử từ proton, neutron, electron', en: 'Build an atom from protons, neutrons and electrons' }], [sim('vsepr'), { vi: 'Tìm lí do phân tử nước bị gấp khúc', en: 'Find out why the water molecule is bent' }], ['kho-cong-thuc.html#v=chem-electron-conservation', { vi: 'Học kỹ thuật bảo toàn electron', en: 'Learn the electron conservation technique' }]],
+      gap: { vi: 'Chưa có bài học theo giáo trình.', en: 'No textbook lessons yet.' },
       model: { vi: 'Nguyên tử carbon-12 theo mô hình Bohr, phân tử CH₄ tứ diện 109,5° và mạng tinh thể. Electron thật không chạy theo quỹ đạo tròn; đám mây mờ quanh hạt nhân gần với thực tế hơn.', en: 'Carbon-12 in the Bohr model, a tetrahedral CH₄ molecule at 109.5° and a crystal lattice. Real electrons do not travel in circles; the faint cloud around the nucleus is closer to the truth.' }
     },
     biology: {
@@ -67,7 +67,7 @@
     var sims = (window.SimRegistry || []).filter(function (x) { return x.subject === cur; }), arts = (window.VaultIndex || []).filter(function (x) { return x.s === cur; }), cols = '';
     if (sims.length) cols += '<section><h2>' + L({ vi: sims.length + ' mô phỏng', en: sims.length + ' simulations' }) + '</h2><ul class="rows">' + sims.map(function (x) { return row(x.existing ? x.href : sim(x.id), L(x.title), L(LV[x.level - 1])); }).join('') + '</ul></section>';
     if (arts.length) cols += '<section><h2>' + L({ vi: arts.length + ' kỹ thuật Dark Arts', en: arts.length + ' Dark Arts techniques' }) + '</h2><ul class="rows">' + arts.slice(0, 10).map(function (x) { return row('kho-cong-thuc.html#v=' + x.id, L(x.t), DF[x.d] ? L(DF[x.d]) : ''); }).join('') + '</ul>' + (arts.length > 10 ? '<a class="b2" href="kho-cong-thuc.html">' + L({ vi: 'Xem tất cả trong Dark Arts', en: 'See all of them in Dark Arts' }) + '</a>' : '') + '</section>';
-    var rest = []; if (s.exams) rest.push(row(go(cur), L({ vi: s.exams + ' đề luyện tập', en: s.exams + ' practice papers' }))); (d.more || []).forEach(function (x) { rest.push(row(x[0], L(x[1]))); });
+    var rest = []; if (s.exams) rest.push(row(go(cur), L({ vi: s.exams + ' đề luyện tập', en: s.exams + (s.exams === 1 ? ' practice paper' : ' practice papers') }))); (d.more || []).forEach(function (x) { rest.push(row(x[0], L(x[1]))); });
     if (rest.length) cols += '<section><h2>' + L({ vi: 'Luyện và học thêm', en: 'Practise and go further' }) + '</h2><ul class="rows">' + rest.join('') + '</ul></section>';
     H += '<div class="sj-cols">' + cols + '</div>';
     $('sjBody').innerHTML = H; $('sjFall').innerHTML = s.art;
