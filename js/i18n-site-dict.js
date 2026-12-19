@@ -1890,3 +1890,26 @@ Object.assign(window.EDU_SITE_DICT, {
 "Hóa học": "Chemistry",
 "Hóa": "Chemistry"
 });
+Object.assign(window.EDU_SITE_DICT, {
+"Toán • Vật Lí • Hóa học • Sinh học • Tiếng Anh • Ngữ Văn": "Math • Physics • Chemistry • Biology • English • Literature",
+"SINH HỌC 10 • ÔN TẬP CUỐI HỌC KÌ I": "BIOLOGY 10 • END-OF-TERM I REVIEW",
+"Ôn cuối học kì I môn Sinh 10": "Biology 10: end-of-term I review",
+"Đề cương 53 câu: giới thiệu sinh học, thành phần hóa học, cấu trúc tế bào và chuyển hóa vật chất. Làm xong xem ngay lời giải.": "A 53-question review set: intro to biology, cell chemistry, cell structure and metabolism. Solutions open as soon as you submit.",
+"Cấu trúc đề cương Sinh 10 (90 phút)": "Biology 10 review set structure (90 minutes)",
+"40 câu trắc nghiệm (4,0đ) + 3 câu tự luận (3,0đ)": "40 multiple-choice (4.0 pts) + 3 written (3.0 pts)",
+"5 câu Đúng/Sai (2,0đ)": "5 True/False questions (2.0 pts)",
+"5 câu trả lời ngắn (1,0đ)": "5 short-answer questions (1.0 pt)",
+"Đề cương 6001": "Review set 6001",
+"Làm đề cương Sinh": "Start the Biology set",
+"Sinh học 10 (Thời gian: 90 phút)": "Biology 10 (time: 90 minutes)",
+"Sinh học 10 (90 phút)": "Biology 10 (90 minutes)",
+"Hóa học 10 (90 phút)": "Chemistry 10 (90 minutes)",
+"90 phút (Toán, Hóa, Sinh)": "90 minutes (Math, Chemistry, Biology)",
+"Nhập mã đề (ví dụ: 1001, 2001, 4001, 5001, 6001...)": "Enter paper code (e.g. 1001, 2001, 4001, 5001, 6001...)",
+"Sinh học": "Biology",
+"Sinh": "Biology",
+"ĐỀ THI MÔN HÓA HỌC 10": "GRADE 10 CHEMISTRY PAPER",
+"ĐỀ THI MÔN SINH HỌC 10": "GRADE 10 BIOLOGY PAPER",
+"🧪 Hóa học 10": "🧪 Chemistry 10",
+"🧬 Sinh học 10": "🧬 Biology 10"
+});

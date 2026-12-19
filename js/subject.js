@@ -28,8 +28,8 @@
     },
     biology: {
       lead: { vi: 'Tế bào, vận chuyển qua màng, phân bào và di truyền, xem được từng bước.', en: 'Cells, membrane transport, cell division and heredity, one visible step at a time.' },
-      start: [[sim('cell'), { vi: 'Đi vòng quanh một tế bào nhân thực', en: 'Take a tour of a eukaryotic cell' }], [sim('mitosis'), { vi: 'Xem nguyên phân theo từng kì', en: 'Watch mitosis phase by phase' }], ['kho-cong-thuc.html#v=bio-punnett-decomposition', { vi: 'Tách từng cặp gen thay vì kẻ bảng lớn', en: 'Split gene pairs instead of drawing a huge grid' }]],
-      gap: { vi: 'Chưa có đề thi và bài học theo giáo trình.', en: 'No exam papers or textbook lessons yet.' },
+      start: [[go('biology'), { vi: 'Làm đề cương ôn tập học kì I, 53 câu có lời giải', en: 'Work through the semester 1 review set: 53 questions with solutions' }], [sim('cell'), { vi: 'Đi vòng quanh một tế bào nhân thực', en: 'Take a tour of a eukaryotic cell' }], [sim('mitosis'), { vi: 'Xem nguyên phân theo từng kì', en: 'Watch mitosis phase by phase' }], ['kho-cong-thuc.html#v=bio-punnett-decomposition', { vi: 'Tách từng cặp gen thay vì kẻ bảng lớn', en: 'Split gene pairs instead of drawing a huge grid' }]],
+      gap: { vi: 'Chưa có bài học theo giáo trình.', en: 'No textbook lessons yet.' },
       model: { vi: 'Tế bào nhân thực với nhân, ti thể, lưới nội chất, ribosome và một đoạn DNA. Kích thước các bào quan đã phóng to khác nhau để dễ nhìn.', en: 'A eukaryotic cell with its nucleus, mitochondria, endoplasmic reticulum, ribosomes and a strand of DNA. Organelles are enlarged by different amounts so you can see them.' }
     },
     english: {

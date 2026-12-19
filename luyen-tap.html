@@ -71,14 +71,14 @@
   <!-- Tailwind 3.4.17 dựng sẵn (tools/tailwind). PHẢI đứng cuối head -->
   <link rel="stylesheet" href="css/tw-index.css?v=1">
   <link rel="stylesheet" href="css/lite.css?v=2">
-  <link rel="stylesheet" href="css/heliora.css?v=2">
+  <link rel="stylesheet" href="css/heliora.css?v=3">
   <link rel="stylesheet" href="css/windows.css?v=1">
   <link rel="stylesheet" href="css/practice.css?v=1">
   <link rel="stylesheet" href="css/room.css?v=1">
   <link rel="stylesheet" href="css/literature.css?v=1">
 </head>
 <body data-subject="math" class="min-h-screen text-slate-800 flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
-<script src="js/shell.js?v=3"></script>
+<script src="js/shell.js?v=4"></script>
 
   <!-- ================= THANH TRÊN CỦA PHÒNG LUYỆN ĐỀ ================= -->
   <header id="globalStudioHeader" class="lb-top">
@@ -87,7 +87,7 @@
         <span id="siteBrandLogo"><img src="images/brand/heliora-mark.svg" width="34" height="34" alt=""></span>
         <span id="siteHeaderTitle">Heliora</span>
         <span id="siteHeaderBadge">OMR</span>
-        <span id="siteHeaderSubtitle">Toán • Vật Lí • Hóa học • Tiếng Anh • Ngữ Văn</span>
+        <span id="siteHeaderSubtitle">Toán • Vật Lí • Hóa học • Sinh học • Tiếng Anh • Ngữ Văn</span>
       </div>
       <div class="lb-top-r">
         <!-- Nút công cụ gốc: thanh điều hướng bấm đúng các nút này (#go=…), nên giữ nguyên id và cổng quyền -->
@@ -121,6 +121,7 @@
             <button id="subjectTabMath" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="math"></span><span>Toán 10</span></button>
             <button id="subjectTabPhysics" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="physics"></span><span>Vật Lí 10</span></button>
             <button id="subjectTabChemistry" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="chemistry"></span><span>Hóa 10</span></button>
+            <button id="subjectTabBiology" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="biology"></span><span>Sinh 10</span></button>
             <button id="subjectTabEnglish" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="english"></span><span>Tiếng Anh 10</span></button>
             <button id="subjectTabLiterature" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="literature"></span><span>Ngữ Văn 10</span></button>
           </div></div>
@@ -173,6 +174,8 @@
                   <select id="proctorSubjectSelect">
                     <option value="physics" selected>Vật lí 10 (45 phút)</option>
                     <option value="math">Toán 10 (90 phút)</option>
+                    <option value="chemistry">Hóa học 10 (90 phút)</option>
+                    <option value="biology">Sinh học 10 (90 phút)</option>
                     <option value="english">Tiếng Anh 10 (Unit 4)</option>
                     <option value="literature">Ngữ Văn 10 (24 đề + Tùy biến)</option>
                   </select></label>
@@ -180,7 +183,7 @@
                   <select id="proctorDurationSelect">
                     <option value="45" selected>45 phút (Vật lí, Văn)</option>
                     <option value="40">40 phút (Tiếng Anh 40 câu)</option>
-                    <option value="90">90 phút (Toán)</option>
+                    <option value="90">90 phút (Toán, Hóa, Sinh)</option>
                     <option value="30">30 phút (Thi nhanh)</option>
                     <option value="60">60 phút</option>
                     <option value="15">15 phút (Khảo sát nhanh)</option>
@@ -193,7 +196,7 @@
                   <option value="custom">Phát theo mã đề chỉ định</option>
                 </select></label>
               <div id="proctorCustomCodeBox" class="hidden">
-                <label class="lb-fld"><span>Nhập mã đề muốn phát cho cả phòng:</span><input type="text" id="proctorCustomCodeInput" class="mono" maxlength="6" placeholder="Nhập mã đề (ví dụ: 1001, 2001, 4001...)"></label>
+                <label class="lb-fld"><span>Nhập mã đề muốn phát cho cả phòng:</span><input type="text" id="proctorCustomCodeInput" class="mono" maxlength="6" placeholder="Nhập mã đề (ví dụ: 1001, 2001, 4001, 5001, 6001...)"></label>
               </div>
               <button id="createProctorRoomBtn" type="button" class="lb-b1 wide" onclick="handleCreateProctorRoom()"><span>Tạo phòng thi và làm giám thị</span></button>
             </div>
@@ -1190,10 +1193,11 @@
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
   <script src="js/vendor/lucide-mini.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <script src="js/edu-icons.js?v=13"></script>
+  <script src="js/edu-icons.js?v=14"></script>
   <script src="data/exams.js?v=hk4-id2"></script>
   <script src="data/physics_exams.js?v=hk4-id2"></script>
   <script src="data/chemistry_exams.js?v=1"></script>
+  <script src="data/biology_exams.js?v=1"></script>
   <script src="data/physics_tags.js?v=5"></script>
   <script src="data/physics_hints.js?v=4"></script>
   <script src="data/english_exams.js?v=3-id2"></script>
@@ -1207,27 +1211,27 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="js/cloud-config.js?v=5"></script>
   <script src="js/cloud-auth.js?v=13"></script>
-  <script src="js/admin-studio.js?v=9"></script>
-  <script src="js/teacher-studio.js?v=6"></script>
-  <script src="js/study-hub.js?v=8"></script>
-  <script src="js/learning-plus.js?v=4"></script>
+  <script src="js/admin-studio.js?v=10"></script>
+  <script src="js/teacher-studio.js?v=7"></script>
+  <script src="js/study-hub.js?v=9"></script>
+  <script src="js/learning-plus.js?v=5"></script>
   <script src="js/casio-exam.js?v=12"></script>
   <script src="js/solution-permissions.js?v=3"></script>
-  <script src="js/app.js?v=27"></script>
-  <script src="js/proctor.js?v=8"></script>
+  <script src="js/app.js?v=28"></script>
+  <script src="js/proctor.js?v=9"></script>
   <script src="maytinh580/js/mn/mn-quest-gen.js?v=3"></script>
   <script src="maytinh580/js/mn/mn-quest.js?v=7"></script>
   <script src="js/fx.js?v=3"></script>
-  <script src="js/studio-night.js?v=6"></script>
+  <script src="js/studio-night.js?v=7"></script>
   <!-- v12: lớp chuyển động (chỉ trình bày, thư viện lỗi thì trang vẫn chạy) -->
-  <script src="js/subject-registry.js?v=4"></script>
-  <script src="js/cosmos-data.js?v=4"></script>
-  <script src="js/motion/worlds.js?v=4"></script>
+  <script src="js/subject-registry.js?v=5"></script>
+  <script src="js/cosmos-data.js?v=5"></script>
+  <script src="js/motion/worlds.js?v=5"></script>
   <script src="js/motion/motion-core.js?v=5"></script>
   <script src="js/motion/motion-ui.js?v=3"></script>
   <script src="js/motion/motion-nav.js?v=2"></script>
   <script src="js/motion/omr-reveal.js?v=2"></script>
-  <script src="js/practice.js?v=3"></script>
+  <script src="js/practice.js?v=4"></script>
   <script src="js/chill-music.js?v=2"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -1880,7 +1884,7 @@
     <iframe id="note580Frame" title="MathNote Studio — Sổ nháp Toán học" class="flex-1 w-full bg-white" style="border:0;"></iframe>
   </div>
 
-  <script src="js/i18n-site-dict.js?v=13"></script>
+  <script src="js/i18n-site-dict.js?v=14"></script>
   <script src="js/i18n-site.js?v=9"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* =====================================================================
    Heliora — Seven Knowledge Worlds (lớp DOM)
-   - Thêm 2 tab PREPARING (Sinh, Sử) vào thanh chọn môn — nút MỚI,
-     không đụng 4 nút hiện có (id/class/listener giữ nguyên).
+   - Thêm 1 tab PREPARING (Sử) vào thanh chọn môn — nút MỚI,
+     không đụng các nút hiện có (id/class/listener giữ nguyên).
    - Bấm tab PREPARING → bảng giới thiệu "đang được chuẩn bị" + camera 3D bay
      tới không gian môn đó. KHÔNG đổi data-subject, KHÔNG gọi switchSubject,
      KHÔNG mở đề/bài tập.
@@ -74,7 +74,6 @@
   }
 
   var NOTES = {
-    biology: 'Phòng luyện đề chưa có đề Sinh. Bạn vẫn học được bằng mô phỏng và kỹ thuật Dark Arts ở trang Các môn học.',
     history: 'Môn Lịch sử chưa có đề, bài học hay mô phỏng.'
   };
 

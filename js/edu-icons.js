@@ -13,7 +13,7 @@
     library: '#7dd3fc', arena: '#f472b6', klass: '#5eead4', review: '#fbbf24', key: '#fbbf24', teacher: '#5eead4',
     chart: '#818cf8', bolt: '#fbbf24', handbook: '#7dd3fc', rocket: '#f472b6', note: '#f472b6', geometry: '#5eead4',
     calc: '#818cf8', omr: '#7dd3fc', target: '#fb7185', cloud: '#7dd3fc', search: '#7dd3fc', math: '#60a5fa',
-    physics: '#a78bfa', english: '#2dd4bf', literature: '#fb7185', history: '#818cf8', grid: '#a78bfa', music: '#f472b6',
+    physics: '#a78bfa', chemistry: '#5eead4', biology: '#86efac', english: '#2dd4bf', literature: '#fb7185', history: '#818cf8', grid: '#a78bfa', music: '#f472b6',
     moon: '#fde68a', gear: '#94a3b8', trophy: '#fbbf24', sparkle: '#fde68a', play: '#5eead4', users: '#7dd3fc',
     clock: '#fbbf24', dice: '#f472b6', home: '#818cf8', award: '#fbbf24', lab: '#5eead4', pencil: '#fbbf24'
   };
@@ -38,6 +38,8 @@
     search:   '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/><circle class="ac" cx="10.5" cy="10.5" r="1.5"/>',
     math:     '<path d="M4 6.5h6M7 3.5v6"/><path d="M14 6.5h6"/><path d="m4.5 14.5 5 5M9.5 14.5l-5 5"/><path d="M14 15h6M14 19h6"/><circle class="ac" cx="17" cy="9.5" r="1"/>',
     physics:  '<ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/><circle class="ac" cx="12" cy="12" r="1.6"/>',
+    chemistry: '<path d="M9.5 3.5h5M10.5 3.5v5.5l-5 9a1.5 1.5 0 0 0 1.3 2.5h10.4a1.5 1.5 0 0 0 1.3-2.5l-5-9V3.5"/><path d="M7.5 15h9"/><circle class="ac" cx="13" cy="17.5" r="1.1"/>',
+    biology:  '<path d="M7 2c0 5.2 10 6 10 10S7 16.8 7 22M17 2c0 5.2-10 6-10 10s10 4.8 10 10"/><path d="M7.8 4.6h8.4M7.8 19.4h8.4M7.5 10.6h9M7.5 13.4h9"/><circle class="ac" cx="12" cy="12" r="1.3"/>',
     english:  '<path d="M4.5 5.5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H10l-4 3.5v-3.5H4.5z"/><path d="m8 13 2-5 2 5M8.6 11.5h2.8"/><path d="M19.5 9.5v8l-2-1.5"/><circle class="ac" cx="15" cy="9" r="1"/>',
     literature: '<path d="M19.5 4.5c-6 0-11 4.5-12 11.5"/><path d="M19.5 4.5c0 6-4 10.5-10 11.5"/><path d="M4.5 19.5l3-3.5"/><path d="M11 11l3-3"/><circle class="ac" cx="19.5" cy="4.5" r="1.3"/>',
     history:  '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v3.5h3.5"/><path d="M12 8v4l3 2"/><circle class="ac" cx="12" cy="12" r="1.1"/>',
@@ -62,7 +64,7 @@
     'sparkles': 'sparkle', 'book-marked': 'library', 'award': 'award', 'dice-5': 'dice', 'feather': 'literature',
     'home': 'home', 'settings': 'gear', 'clock': 'clock', 'moon': 'moon', 'search': 'search', 'folder-open': 'review'
   };
-  var SUBJECT_TAB = { subjectTabMath: 'math', subjectTabPhysics: 'physics', subjectTabChemistry: 'chemistry', subjectTabEnglish: 'english', subjectTabLiterature: 'literature' };
+  var SUBJECT_TAB = { subjectTabMath: 'math', subjectTabPhysics: 'physics', subjectTabChemistry: 'chemistry', subjectTabBiology: 'biology', subjectTabEnglish: 'english', subjectTabLiterature: 'literature' };
 
   function svg(name, cls) {
     return '<svg class="edi-svg ' + (cls || '') + '" data-edi-name="' + name + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="--acc:' + (ACC[name] || '#a78bfa') + '">' + (D[name] || '') + '</svg>';

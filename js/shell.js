@@ -138,7 +138,7 @@
     teacher: function () { if (window.CloudAuth.checkGate('teacherStudio', TEACH)) window.TeacherStudio.openModal(); },
     admin: function () { if (window.CloudAuth.isAdmin()) window.SiteAdmin.openModal(); else window.CloudAuth.openModal('login', 'Quản trị'); },
     solo: function () { click('modeTabSolo'); }, join: function () { click('modeTabJoin'); focusWork(); }, proctor: function () { click('modeTabProctor'); focusWork(); },
-    math: function () { click('subjectTabMath'); }, physics: function () { click('subjectTabPhysics'); }, chemistry: function () { click('subjectTabChemistry'); }, english: function () { click('subjectTabEnglish'); }, literature: function () { click('subjectTabLiterature'); }
+    math: function () { click('subjectTabMath'); }, physics: function () { click('subjectTabPhysics'); }, chemistry: function () { click('subjectTabChemistry'); }, biology: function () { click('subjectTabBiology'); }, english: function () { click('subjectTabEnglish'); }, literature: function () { click('subjectTabLiterature'); }
   };
   function focusWork() { var w = doc.getElementById('snWorkspace'); if (w) w.scrollIntoView({ block: 'start' }); }
   function runGo() {

@@ -43,7 +43,7 @@
     if (!bar || document.getElementById('snSubjectPill')) return;
     var pill = document.createElement('span'); pill.id = 'snSubjectPill'; pill.setAttribute('aria-hidden', 'true');
     bar.insertBefore(pill, bar.firstChild);
-    var MAP = { math: 'subjectTabMath', physics: 'subjectTabPhysics', chemistry: 'subjectTabChemistry', english: 'subjectTabEnglish', literature: 'subjectTabLiterature' };
+    var MAP = { math: 'subjectTabMath', physics: 'subjectTabPhysics', chemistry: 'subjectTabChemistry', biology: 'subjectTabBiology', english: 'subjectTabEnglish', literature: 'subjectTabLiterature' };
     function move() {
       var w = document.documentElement.getAttribute('data-mo-world');
       var btn = (w && bar.querySelector('.mo-world-tab[data-world="' + w + '"]')) || document.getElementById(MAP[subj()] || MAP.math); if (!btn) return;

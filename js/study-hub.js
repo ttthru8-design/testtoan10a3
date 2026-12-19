@@ -288,7 +288,7 @@
   function getFilteredNotebook() {
     const all = getNotebook();
     if (nbFilter === 'flagged') return all.filter(x => x.flagged);
-    if (nbFilter === 'math' || nbFilter === 'physics' || nbFilter === 'chemistry' || nbFilter === 'english') {
+    if (nbFilter === 'math' || nbFilter === 'physics' || nbFilter === 'chemistry' || nbFilter === 'biology' || nbFilter === 'english') {
       return all.filter(x => x.subject === nbFilter);
     }
     if (nbFilter === 'due' && window.LearningPlus) return all.filter(x => window.LearningPlus.isDue(x.key));
@@ -307,6 +307,7 @@
       ['math', 'Toán'],
       ['physics', 'Vật Lí'],
       ['chemistry', 'Hóa'],
+      ['biology', 'Sinh'],
       ['english', 'Anh']
     ].concat(window.LearningPlus ? [['due', `Đến hạn ôn (${window.LearningPlus.dueCount(getNotebook())})`]] : []).map(([k, lbl]) => `
       <button type="button" onclick="window.StudyHub.setNotebookFilter('${k}')"
@@ -483,6 +484,7 @@
     if (subject === 'all' || subject === 'math') pushExamList(window.EXAM_DATA, 'math', 'Toán 10');
     if (subject === 'all' || subject === 'physics') pushExamList(window.PHYSICS_EXAM_DATA, 'physics', 'Vật Lí 10');
     if (subject === 'all' || subject === 'chemistry') pushExamList(window.CHEMISTRY_EXAM_DATA, 'chemistry', 'Hóa học 10');
+    if (subject === 'all' || subject === 'biology') pushExamList(window.BIOLOGY_EXAM_DATA, 'biology', 'Sinh học 10');
     if (subject === 'all' || subject === 'english') pushExamList(window.ENGLISH_EXAM_DATA, 'english', 'Tiếng Anh 10');
     return pool;
   }
@@ -564,6 +566,7 @@
       ['math', 'Toán 10'],
       ['physics', 'Vật Lí 10'],
       ['chemistry', 'Hóa 10'],
+      ['biology', 'Sinh 10'],
       ['english', 'Tiếng Anh 10']
     ].map(([k, l]) => `
       <button type="button" onclick="window.StudyHub.openQuickSprint('${k}')"

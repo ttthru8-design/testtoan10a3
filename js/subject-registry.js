@@ -13,8 +13,7 @@
     { id: 'english',    label: 'Tiếng Anh 10',    name: 'Tiếng Anh 10',  status: 'AVAILABLE', appSubject: 'english',    tabId: 'subjectTabEnglish',    accent: '#34d399', world: 'English World' },
     { id: 'literature', label: 'Ngữ Văn 10',    name: 'Ngữ Văn 10',    status: 'AVAILABLE', appSubject: 'literature', tabId: 'subjectTabLiterature', accent: '#fb7185', world: 'Literature World' },
     { id: 'chemistry',  label: 'Hóa 10',    name: 'Hóa học 10',    status: 'AVAILABLE', appSubject: 'chemistry',  tabId: 'subjectTabChemistry',  accent: '#a78bfa', world: 'Chemistry World' },
-    { id: 'biology',    label: 'Sinh 10',   name: 'Sinh học 10',   status: 'PREPARING', appSubject: null, accent: '#86efac', world: 'Biology World', icon: 'dna',
-      resources: { pdf: [], chapters: [], lessons: [], questions: [], solutions: [] } },
+    { id: 'biology',    label: 'Sinh 10',   name: 'Sinh học 10',   status: 'AVAILABLE', appSubject: 'biology',    tabId: 'subjectTabBiology',    accent: '#86efac', world: 'Biology World' },
     { id: 'history',    label: 'Sử 10',     name: 'Lịch sử 10',    status: 'PREPARING', appSubject: null, accent: '#fcd34d', world: 'History World', icon: 'landmark',
       resources: { pdf: [], chapters: [], lessons: [], questions: [], solutions: [] } }
   ];

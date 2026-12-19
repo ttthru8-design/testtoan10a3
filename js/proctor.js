@@ -417,7 +417,7 @@
             sbd: sbd || "100000",
             examCode: assignedCode,
             status: proctorState.hostInfo.status === 'in_progress' ? 'taking' : 'waiting',
-            progress: { answered: 0, total: proctorState.hostInfo.subject === 'english' ? 40 : (proctorState.hostInfo.subject === 'physics' ? 25 : (proctorState.hostInfo.subject === 'literature' ? 2 : 22)), pct: 0 },
+            progress: { answered: 0, total: proctorState.hostInfo.subject === 'english' ? 40 : (proctorState.hostInfo.subject === 'physics' ? 25 : (proctorState.hostInfo.subject === 'chemistry' ? 55 : (proctorState.hostInfo.subject === 'biology' ? 50 : (proctorState.hostInfo.subject === 'literature' ? 2 : 22)))), pct: 0 },
             tabViolations: 0,
             violationLogs: [],
             score: null,
@@ -634,6 +634,16 @@
       return codes[Math.floor(Math.random() * codes.length)];
     } else if (subject === 'physics') {
       const codes = ['2001', '2002', '2003', '2004', '2005', '2006', '2007', '2008', '2009', '2010'];
+      return codes[Math.floor(Math.random() * codes.length)];
+    } else if (subject === 'chemistry') {
+      const codes = Array.isArray(window.CHEMISTRY_EXAM_DATA) && window.CHEMISTRY_EXAM_DATA.length
+        ? window.CHEMISTRY_EXAM_DATA.map(e => String(e.code))
+        : ['5001'];
+      return codes[Math.floor(Math.random() * codes.length)];
+    } else if (subject === 'biology') {
+      const codes = Array.isArray(window.BIOLOGY_EXAM_DATA) && window.BIOLOGY_EXAM_DATA.length
+        ? window.BIOLOGY_EXAM_DATA.map(e => String(e.code))
+        : ['6001'];
       return codes[Math.floor(Math.random() * codes.length)];
     } else {
       const codes = ['1001', '1002', '1003', '1004', '1005', '1006', '1007', '1008', '1009', '1010', '1011', '1012'];
@@ -1308,7 +1318,7 @@
 
       // Open Proctor Dashboard
       showProctorDashboard();
-      const subLabel = proctorState.hostInfo.subject === 'english' ? 'Tiếng Anh 10 (Unit 4-5)' : (proctorState.hostInfo.subject === 'physics' ? 'Vật lí 10' : (proctorState.hostInfo.subject === 'literature' ? 'Ngữ văn 10 (KTTX 4)' : 'Toán 10'));
+      const subLabel = proctorState.hostInfo.subject === 'english' ? 'Tiếng Anh 10 (Unit 4-5)' : (proctorState.hostInfo.subject === 'physics' ? 'Vật lí 10' : (proctorState.hostInfo.subject === 'chemistry' ? 'Hóa học 10' : (proctorState.hostInfo.subject === 'biology' ? 'Sinh học 10' : (proctorState.hostInfo.subject === 'literature' ? 'Ngữ văn 10 (KTTX 4)' : 'Toán 10'))));
       addLog(`Phòng thi <b>${roomCode}</b> đã được khởi tạo bởi <b>${proctorState.hostInfo.name}</b>. Môn: <b>${subLabel}</b>.`);
       updateProctorUI();
 
@@ -2126,6 +2136,10 @@
         subjectEl.innerHTML = `<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-xs">🇬🇧 Tiếng Anh 10 (Unit 4)</span>`;
       } else if (proctorState.hostInfo.subject === 'physics') {
         subjectEl.innerHTML = `<span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold text-xs">⚡ Vật lí 10</span>`;
+      } else if (proctorState.hostInfo.subject === 'chemistry') {
+        subjectEl.innerHTML = `<span class="px-2 py-0.5 bg-teal-100 text-teal-800 rounded font-bold text-xs">🧪 Hóa học 10</span>`;
+      } else if (proctorState.hostInfo.subject === 'biology') {
+        subjectEl.innerHTML = `<span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold text-xs">🧬 Sinh học 10</span>`;
       } else {
         subjectEl.innerHTML = `<span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold text-xs">📐 Toán 10</span>`;
       }

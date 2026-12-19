@@ -91,6 +91,8 @@
     const map = {
       math: 'Toán 10',
       physics: 'Vật Lí 10',
+      chemistry: 'Hóa học 10',
+      biology: 'Sinh học 10',
       english: 'Tiếng Anh 10',
       literature: 'Ngữ Văn 10',
       all: 'Tổng hợp'
@@ -983,6 +985,8 @@
     };
     pushArr(window.EXAM_DATA, 'math');
     pushArr(window.PHYSICS_EXAM_DATA, 'physics');
+    pushArr(window.CHEMISTRY_EXAM_DATA, 'chemistry');
+    pushArr(window.BIOLOGY_EXAM_DATA, 'biology');
     pushArr(window.ENGLISH_EXAM_DATA, 'english');
     pushArr(window.LITERATURE_EXAM_DATA, 'literature');
     return out;
@@ -1040,6 +1044,8 @@
             <select id="tsNewClassSubject" class="px-3 py-2 rounded-xl border border-purple-200 bg-white font-semibold">
               <option value="math">Toán 10</option>
               <option value="physics">Vật Lí 10</option>
+              <option value="chemistry">Hóa học 10</option>
+              <option value="biology">Sinh học 10</option>
               <option value="english">Tiếng Anh 10</option>
               <option value="literature">Ngữ Văn 10</option>
               <option value="all">Tất cả môn</option>
@@ -1189,6 +1195,8 @@
             <select id="tsAssignSubject" class="px-3 py-2 rounded-xl border border-indigo-200 bg-white font-semibold">
               <option value="math">Toán 10</option>
               <option value="physics">Vật Lí 10</option>
+              <option value="chemistry">Hóa học 10</option>
+              <option value="biology">Sinh học 10</option>
               <option value="english">Tiếng Anh 10</option>
               <option value="literature">Ngữ Văn 10</option>
             </select>
@@ -1310,6 +1318,8 @@
             <option value="all" ${state.bankFilterSubject === 'all' ? 'selected' : ''}>Tất cả các môn</option>
             <option value="math" ${state.bankFilterSubject === 'math' ? 'selected' : ''}>Toán 10</option>
             <option value="physics" ${state.bankFilterSubject === 'physics' ? 'selected' : ''}>Vật Lí 10</option>
+            <option value="chemistry" ${state.bankFilterSubject === 'chemistry' ? 'selected' : ''}>Hóa học 10</option>
+            <option value="biology" ${state.bankFilterSubject === 'biology' ? 'selected' : ''}>Sinh học 10</option>
             <option value="english" ${state.bankFilterSubject === 'english' ? 'selected' : ''}>Tiếng Anh 10</option>
             <option value="literature" ${state.bankFilterSubject === 'literature' ? 'selected' : ''}>Ngữ Văn 10</option>
           </select>
@@ -1710,6 +1720,8 @@
     if (cStr.startsWith('40')) subSel.value = 'literature';
     else if (cStr.startsWith('30')) subSel.value = 'english';
     else if (cStr.startsWith('20') || cStr === '2999') subSel.value = 'physics';
+    else if (cStr.startsWith('50')) subSel.value = 'chemistry';
+    else if (cStr.startsWith('60')) subSel.value = 'biology';
     else if (cStr.startsWith('10')) subSel.value = 'math';
   }
 

@@ -78,7 +78,7 @@
   }
 
   // ---------------- 3: Bảng tiến độ ----------------
-  var SUBJ = [['Toán', 'math', '#22d3ee'], ['Vật lí', 'physics', '#fbbf24'], ['Hóa học', 'chemistry', '#4fd1c5'], ['Tiếng Anh', 'english', '#34d399'], ['Ngữ văn', 'literature', '#fb7185']];
+  var SUBJ = [['Toán', 'math', '#22d3ee'], ['Vật lí', 'physics', '#fbbf24'], ['Hóa học', 'chemistry', '#4fd1c5'], ['Sinh học', 'biology', '#9bd88a'], ['Tiếng Anh', 'english', '#34d399'], ['Ngữ văn', 'literature', '#fb7185']];
   function spark(scores, color) {
     if (scores.length < 2) return '<span class="lp-sm">Cần ít nhất 2 bài để vẽ xu hướng</span>';
     var W = 180, H = 40, max = 10, n = scores.length;
