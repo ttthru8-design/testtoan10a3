@@ -75,6 +75,7 @@
   <link rel="stylesheet" href="css/windows.css?v=1">
   <link rel="stylesheet" href="css/practice.css?v=1">
   <link rel="stylesheet" href="css/room.css?v=1">
+  <link rel="stylesheet" href="css/literature.css?v=1">
 </head>
 <body data-subject="math" class="min-h-screen text-slate-800 flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
 <script src="js/shell.js?v=3"></script>
@@ -173,7 +174,7 @@
                     <option value="physics" selected>Vật lí 10 (45 phút)</option>
                     <option value="math">Toán 10 (90 phút)</option>
                     <option value="english">Tiếng Anh 10 (Unit 4)</option>
-                    <option value="literature">Ngữ Văn 10 (KTTX 4, 45 phút)</option>
+                    <option value="literature">Ngữ Văn 10 (24 đề + Tùy biến)</option>
                   </select></label>
                 <label class="lb-fld"><span>Thời gian làm bài:</span>
                   <select id="proctorDurationSelect">
@@ -236,6 +237,9 @@
         <button type="button" class="lb-b1" onclick="window.TeacherStudio && window.TeacherStudio.openModal('classes')"><span>Tạo &amp; Quản lý Lớp</span></button>
         <button type="button" class="lb-b2" onclick="window.TeacherStudio && window.TeacherStudio.openModal('gradebook')"><span>Sổ điểm</span></button>
       </section>
+
+      <!-- Không gian Ngữ Văn 10 (Atelier) -->
+      <div id="litLobbyHubHost" class="hidden"></div>
 
       <!-- Chọn mã đề -->
       <section id="examCatalogAccordion" class="lb-sec is-open">
@@ -543,6 +547,9 @@
     <!-- Main Two-Column Layout -->
     <main class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-1.5 sm:py-3 pb-4 lg:pb-16 flex-1 w-full min-w-0">
 
+      <!-- Dedicated Grade 10 Literature Studio Host -->
+      <div id="literatureStudioHost" class="hidden"></div>
+
       <!-- Mobile Tab Switcher (Docked cleanly in flow — never clipped under sticky header) -->
       <div id="mobileTabSwitcher" class="lg:hidden mb-2 p-1 bg-slate-200/90 backdrop-blur-xs rounded-2xl flex items-center gap-1.5 shadow-inner border border-slate-300/80 relative z-10">
         <button id="mobileTabExamBtn" type="button" class="mobile-tab-btn is-active flex-1 py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
@@ -556,7 +563,7 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-start">
+      <div id="stemExamWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-start">
         
         <!-- ================= LEFT COLUMN: EXAM PAPER (7 Cols) ================= -->
         <section id="examColumn" class="sn-paper mobile-tab-active lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col min-w-0 max-w-full h-[calc(100dvh-185px)] sm:h-[calc(100vh-148px)] lg:h-[calc(100vh-204px)] min-h-[400px]">
@@ -1190,8 +1197,11 @@
   <script src="data/physics_tags.js?v=5"></script>
   <script src="data/physics_hints.js?v=4"></script>
   <script src="data/english_exams.js?v=3-id2"></script>
-  <script src="data/literature_exams.js?v=2-id1"></script>
-  <script src="js/literature-grader.js?v=2"></script>
+  <script src="data/literature_exams.js?v=3-id2"></script>
+  <script src="data/literature_vocab.js?v=1"></script>
+  <script src="data/literature_lessons.js?v=1"></script>
+  <script src="js/literature-grader.js?v=3"></script>
+  <script src="js/literature-studio.js?v=1"></script>
   <script src="learn/js/storage.js?v=3"></script>
   <!-- js/peerjs.min.js: proctor.js tự nạp khi vào phòng thi trực tuyến -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
@@ -1203,15 +1213,15 @@
   <script src="js/learning-plus.js?v=4"></script>
   <script src="js/casio-exam.js?v=12"></script>
   <script src="js/solution-permissions.js?v=3"></script>
-  <script src="js/app.js?v=25"></script>
-  <script src="js/proctor.js?v=7"></script>
+  <script src="js/app.js?v=26"></script>
+  <script src="js/proctor.js?v=8"></script>
   <script src="maytinh580/js/mn/mn-quest-gen.js?v=3"></script>
   <script src="maytinh580/js/mn/mn-quest.js?v=7"></script>
   <script src="js/fx.js?v=3"></script>
   <script src="js/studio-night.js?v=6"></script>
   <!-- v12: lớp chuyển động (chỉ trình bày, thư viện lỗi thì trang vẫn chạy) -->
   <script src="js/subject-registry.js?v=4"></script>
-  <script src="js/cosmos-data.js?v=3"></script>
+  <script src="js/cosmos-data.js?v=4"></script>
   <script src="js/motion/worlds.js?v=4"></script>
   <script src="js/motion/motion-core.js?v=5"></script>
   <script src="js/motion/motion-ui.js?v=3"></script>

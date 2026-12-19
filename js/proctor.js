@@ -625,7 +625,9 @@
 
   function pickRandomExamCode(subject) {
     if (subject === 'literature') {
-      const codes = ['4001', '4002', '4003', '4004', '4005', '4006'];
+      const codes = Array.isArray(window.LITERATURE_EXAM_DATA) && window.LITERATURE_EXAM_DATA.length
+        ? window.LITERATURE_EXAM_DATA.map(e => String(e.code))
+        : ['4001', '4002', '4003', '4004', '4005', '4006'];
       return codes[Math.floor(Math.random() * codes.length)];
     } else if (subject === 'english') {
       const codes = ['3001', '3002', '3003', '3004', '3005', '3006', '3007', '3008', '3009', '3010', '3011'];

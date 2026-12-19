@@ -87,17 +87,29 @@
     setTimeout(() => playBeep(784, 0.15), 200);
   }
 
+  function isLitCode(code) {
+    return /^40|^C4/i.test(String(code || '').trim());
+  }
+
   // Get list of all available exams based on selected subject
   function getAvailableExams(explicitSubject) {
     const subj = explicitSubject || state.currentSubject;
-    if (subj === 'literature') return window.LITERATURE_EXAM_DATA || [];
+    if (subj === 'literature') {
+      const bank = window.LITERATURE_EXAM_DATA || [];
+      const custom = (window.LiteratureStudio && window.LiteratureStudio.DraftStore) ? window.LiteratureStudio.DraftStore.getCustomExams() : [];
+      return bank.concat(custom);
+    }
     if (subj === 'english') return window.ENGLISH_EXAM_DATA || [];
     if (subj === 'physics') return window.PHYSICS_EXAM_DATA || [];
     if (subj === 'chemistry') return window.CHEMISTRY_EXAM_DATA || [];
     if (subj === 'math') return window.EXAM_DATA || [];
     const targetCode = (state.assignedTicket && state.assignedTicket.targetCode) ? String(state.assignedTicket.targetCode) : '';
     if (targetCode.startsWith('50')) return window.CHEMISTRY_EXAM_DATA || [];
-    if (targetCode.startsWith('40')) return window.LITERATURE_EXAM_DATA || [];
+    if (isLitCode(targetCode)) {
+      const bank = window.LITERATURE_EXAM_DATA || [];
+      const custom = (window.LiteratureStudio && window.LiteratureStudio.DraftStore) ? window.LiteratureStudio.DraftStore.getCustomExams() : [];
+      return bank.concat(custom);
+    }
     if (targetCode.startsWith('30')) return window.ENGLISH_EXAM_DATA || [];
     if (targetCode.startsWith('20') || targetCode === '2999') return window.PHYSICS_EXAM_DATA || [];
     return window.EXAM_DATA || [];
@@ -151,6 +163,13 @@
     const tabChem = document.getElementById('subjectTabChemistry');
     if (tabChem) tabChem.className = inactiveClass;
 
+    if (subject !== 'literature') {
+      const litHubEl = document.getElementById('litLobbyHubHost');
+      const catAccEl = document.getElementById('examCatalogAccordion');
+      if (litHubEl) litHubEl.classList.add('hidden');
+      if (catAccEl) catAccEl.classList.remove('hidden');
+    }
+
     if (subject === 'literature') {
       if (tabLit) {
         tabLit.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-rose-600 text-white shadow-md cursor-pointer";
@@ -166,21 +185,39 @@
         bannerIcon.className = "w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/30 ring-4 ring-white/10";
         bannerIcon.innerHTML = `<i data-lucide="feather" class="w-6 h-6"></i>`;
       }
-      if (termBadge) termBadge.innerText = "NGỮ VĂN 10 • BAREM KTTX 4";
-      if (bannerTitle) bannerTitle.innerText = "Viết đoạn văn Ngữ Văn 10";
-      if (bannerDesc) bannerDesc.innerText = "6 mã đề KTTX 4, 45 phút. Vừa viết vừa thấy lỗi diễn đạt và điểm theo barem.";
-      if (formatTitle) formatTitle.innerText = "Cấu trúc đề Ngữ Văn 10 (45 phút)";
-      if (p1Count) p1Count.innerText = "Viết 1: Cảm nhận đoạn thơ Trữ tình (~150 chữ, 5.0đ)";
-      if (p2Count) p2Count.innerText = "Viết 2: Nghị luận xã hội (~150 chữ, 5.0đ)";
-      if (p3Count) p3Count.innerText = "Chẩn đoán câu què, lặp từ & chấm điểm real-time";
-      if (catalogBadge) catalogBadge.innerText = "6 mã KTTX 4";
+      if (termBadge) termBadge.innerText = "NGỮ VĂN 10 • ATELIER ĐỌC HIỂU & VIẾT";
+      if (bannerTitle) bannerTitle.innerText = "Heliora Ngữ Văn 10";
+      if (bannerDesc) bannerDesc.innerText = "24 đề phân tầng (Thơ, Truyện, Nghị luận), chấm Rubric đa chiều, sửa 15 nhóm lỗi từng câu và Kho Từ Vựng.";
+      if (formatTitle) formatTitle.innerText = "Cấu trúc Ngữ Văn 10 linh hoạt";
+      if (p1Count) p1Count.innerText = "Đọc hiểu 3–5 câu • Đoạn văn 150/200 chữ • Bài văn ~500 chữ";
+      if (p2Count) p2Count.innerText = "Chấm Rubric có căn cứ — tách bạch Điểm AI ước lượng và Giáo viên";
+      if (p3Count) p3Count.innerText = "Trình sửa câu Trước/Sau • Vocabulary Universe • 11 bài luyện viết";
+      if (catalogBadge) catalogBadge.innerText = "24 đề + Tùy biến";
       if (practiceBox) practiceBox.classList.add('hidden');
       if (practice2020Box) practice2020Box.classList.add('hidden');
       if (practice3012Box) practice3012Box.classList.add('hidden');
       if (physicsLearnBox) physicsLearnBox.classList.add('hidden');
       if (bannerLearnCallout) bannerLearnCallout.classList.add('hidden');
       if (startBtnText) startBtnText.innerText = "Bốc đề Văn ngẫu nhiên";
+
+      // Toggle dedicated Literature Atelier Hub vs standard STEM catalog
+      const litHubHost = document.getElementById('litLobbyHubHost');
+      const catalogAcc = document.getElementById('examCatalogAccordion');
+      if (litHubHost && window.LiteratureStudio && window.LiteratureStudio.LobbyHub) {
+        litHubHost.classList.remove('hidden');
+        if (catalogAcc) catalogAcc.classList.add('hidden');
+        window.LiteratureStudio.LobbyHub.render(litHubHost, {
+          startExam: (code, isResume) => {
+            if (isResume) resumeInterruptedLiteratureExam(code);
+            else startExamByCode(code);
+          }
+        });
+      }
     } else if (subject === 'english') {
+      const litHubHost = document.getElementById('litLobbyHubHost');
+      const catalogAcc = document.getElementById('examCatalogAccordion');
+      if (litHubHost) litHubHost.classList.add('hidden');
+      if (catalogAcc) catalogAcc.classList.remove('hidden');
       if (tabEnglish) {
         tabEnglish.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow-md cursor-pointer";
       }
@@ -353,9 +390,13 @@
     const targetCode = (state.assignedTicket && state.assignedTicket.targetCode) ? String(state.assignedTicket.targetCode) : '';
     
     // Auto-detect subject from explicit targetCode first (never override with stale currentSubject)
-    if (targetCode.startsWith('40') || (!targetCode && state.currentSubject === 'literature')) {
+    if (isLitCode(targetCode) || (!targetCode && state.currentSubject === 'literature')) {
       state.currentSubject = 'literature';
-      const litExams = window.LITERATURE_EXAM_DATA || [];
+      if (window.LiteratureStudio && targetCode) {
+        const foundLit = window.LiteratureStudio.findExamByCode(targetCode);
+        if (foundLit) return foundLit;
+      }
+      const litExams = getAvailableExams('literature');
       const found = targetCode ? litExams.find(e => String(e.code) === targetCode) : null;
       if (found) return found;
       if (litExams.length > 0) return litExams[0];
@@ -437,6 +478,36 @@
     return mins * 60;
   }
 
+  function resumeInterruptedLiteratureExam(code) {
+    const cStr = String(code || '').trim();
+    const targetExam = (window.LiteratureStudio && window.LiteratureStudio.findExamByCode(cStr)) || null;
+    if (!targetExam) return false;
+    switchSubject('literature');
+    const nameInput = document.getElementById('lobbyNameInput');
+    const classInput = document.getElementById('lobbyClassInput');
+    const prof = (() => { try { return JSON.parse(localStorage.getItem('omr_student_profile') || '{}'); } catch (_) { return {}; } })();
+    const sName = (nameInput && nameInput.value.trim()) || prof.name || 'Thí sinh Heliora';
+    const sClass = (classInput && classInput.value.trim()) || prof.className || '10A1';
+    const session = window.LiteratureStudio.DraftStore.getActiveSession();
+    state.assignedTicket = {
+      name: sName,
+      className: sClass,
+      sbd: (prof && prof.sbd) || '400100',
+      targetCode: String(targetExam.code)
+    };
+    state.answers = { part1: {}, part2: {}, part3: {}, part4: {}, selfScore: {}, literature: { p1: "", p2: "" } };
+    state.isSubmitted = false;
+    state.results = null;
+    if (session && session.examCode === String(targetExam.code) && session.startedAt && session.durationSecs) {
+      const elapsed = Math.floor((Date.now() - session.startedAt) / 1000);
+      const rem = Math.max(60, Number(session.durationSecs) - Math.max(0, elapsed));
+      state._litResumeRemainingSecs = rem;
+    }
+    enterExamRoom();
+    showToast(`Đã khôi phục phiên làm bài Mã ${targetExam.code} và bản nháp gần nhất!`);
+    return true;
+  }
+
   // Initialize
   function init() {
     setupLobbyEvents();
@@ -452,6 +523,14 @@
       validSubj = ['math', 'physics', 'english', 'literature'].find(s => adminCfg.features.subjects[s]) || 'math';
     }
     switchSubject(validSubj);
+
+    // Reload recovery for interrupted active Literature exam session
+    if (window.LiteratureStudio && window.LiteratureStudio.DraftStore) {
+      const activeLit = window.LiteratureStudio.DraftStore.getActiveSession();
+      if (activeLit && activeLit.examCode && (!activeLit.updatedAt || (Date.now() - activeLit.updatedAt) < 12 * 3600 * 1000)) {
+        resumeInterruptedLiteratureExam(activeLit.examCode);
+      }
+    }
   }
 
   function loadProfileFromStorage() {
@@ -524,7 +603,7 @@
       switchSubject('english');
       return startPracticeSbtExam(cStr);
     }
-    if (cStr.startsWith('40')) switchSubject('literature');
+    if (isLitCode(cStr)) switchSubject('literature');
     else if (cStr.startsWith('30')) switchSubject('english');
     else if (cStr.startsWith('20') || cStr === '2999') switchSubject('physics');
     else if (cStr.startsWith('50')) switchSubject('chemistry');
@@ -586,25 +665,29 @@
 
   // Setup Lobby Events
   function setupLobbyEvents() {
+    const onLobbyTabClick = (subj) => {
+      if (state.currentScreen === 'exam' && !state.isSubmitted) return;
+      switchSubject(subj);
+    };
     const tabMath = document.getElementById('subjectTabMath');
     if (tabMath) {
-      tabMath.addEventListener('click', () => switchSubject('math'));
+      tabMath.addEventListener('click', () => onLobbyTabClick('math'));
     }
     const tabPhys = document.getElementById('subjectTabPhysics');
     if (tabPhys) {
-      tabPhys.addEventListener('click', () => switchSubject('physics'));
+      tabPhys.addEventListener('click', () => onLobbyTabClick('physics'));
     }
     const tabEng = document.getElementById('subjectTabEnglish');
     if (tabEng) {
-      tabEng.addEventListener('click', () => switchSubject('english'));
+      tabEng.addEventListener('click', () => onLobbyTabClick('english'));
     }
     const tabChem = document.getElementById('subjectTabChemistry');
     if (tabChem) {
-      tabChem.addEventListener('click', () => switchSubject('chemistry'));
+      tabChem.addEventListener('click', () => onLobbyTabClick('chemistry'));
     }
     const tabLit = document.getElementById('subjectTabLiterature');
     if (tabLit) {
-      tabLit.addEventListener('click', () => switchSubject('literature'));
+      tabLit.addEventListener('click', () => onLobbyTabClick('literature'));
     }
 
     const startBtn = document.getElementById('lobbyStartBtn');
@@ -960,12 +1043,16 @@
     const ticket = state.assignedTicket;
     const isPhys = state.currentSubject === 'physics' || ticket.targetCode.startsWith('20');
     const isEng = state.currentSubject === 'english' || ticket.targetCode.startsWith('30');
-    const isLit = state.currentSubject === 'literature' || ticket.targetCode.startsWith('40');
+    const isLit = state.currentSubject === 'literature' || isLitCode(ticket.targetCode);
     let subName = 'Toán học 10 (Thời gian: 90 phút)';
     if (String(ticket.targetCode).startsWith('50')) subName = 'Hóa học 10 (Thời gian: 90 phút)';
     if (isPhys) subName = 'Vật lí 10 (Thời gian: 45 phút)';
     if (isEng) subName = 'Tiếng Anh 10 - Unit 4 & 5 (Thời gian: 40 phút)';
-    if (isLit) subName = 'Ngữ văn 10 - KTTX 4 (Thời gian: 45 phút)';
+    if (isLit) {
+      const exObj = getCurrentExam();
+      const mins = (exObj && exObj.timeMinutes) || 45;
+      subName = `Ngữ văn 10 (${mins} phút)`;
+    }
     const subEl = document.getElementById('ticketSubjectName');
     if (subEl) subEl.innerText = subName;
 
@@ -1008,7 +1095,7 @@
 
     // In Literature exam, auto-unlock so student can write immediately!
     const examNow = getCurrentExam();
-    const isLitNow = (state.currentSubject === 'literature') || (examNow && examNow.code && String(examNow.code).startsWith('40'));
+    const isLitNow = (state.currentSubject === 'literature') || (examNow && isLitCode(examNow.code));
     const isPhysNow = !isLitNow && ((state.currentSubject === 'physics') || (examNow && examNow.code && String(examNow.code).startsWith('20')));
     const isEngNow = !isLitNow && !isPhysNow && ((state.currentSubject === 'english') || (examNow && examNow.code && String(examNow.code).startsWith('30')));
 
@@ -1019,15 +1106,30 @@
       }
     }
 
-    // STRICT TIMER DURATION ENFORCEMENT: Literature = 45 mins, Physics = 45 mins, English = 40 mins
+    // Honor configured exam timeMinutes strictly for Literature; preserve STEM defaults
     const ticketCode = state.assignedTicket ? String(state.assignedTicket.targetCode) : '';
     let exactDurationSecs = 90 * 60;
-    if (isLitNow || isPhysNow || ticketCode.startsWith('20') || ticketCode.startsWith('40')) {
+    if (isLitNow) {
+      exactDurationSecs = ((examNow && examNow.timeMinutes) ? Number(examNow.timeMinutes) : 45) * 60;
+    } else if (isPhysNow || ticketCode.startsWith('20')) {
       exactDurationSecs = 45 * 60;
     } else if (isEngNow || ticketCode.startsWith('30') || (examNow && examNow.code === '1013')) {
       exactDurationSecs = 40 * 60;
     } else if (examNow && examNow.timeMinutes) {
       exactDurationSecs = examNow.timeMinutes * 60;
+    }
+
+    const activeDuration = (isLitNow && state._litResumeRemainingSecs > 0)
+      ? state._litResumeRemainingSecs
+      : exactDurationSecs;
+    state._litResumeRemainingSecs = 0;
+
+    if (isLitNow && window.LiteratureStudio && window.LiteratureStudio.DraftStore && examNow) {
+      window.LiteratureStudio.DraftStore.setActiveSession({
+        examCode: String(examNow.code),
+        startedAt: Date.now(),
+        durationSecs: activeDuration
+      });
     }
 
     // Cancel any previous timer to ensure clean start
@@ -1038,8 +1140,8 @@
     state.timer.isRunning = false;
     state.examStartTime = Date.now();
     state.timer.totalSeconds = exactDurationSecs;
-    state.timer.remainingSeconds = exactDurationSecs;
-    state.timer.targetEndTime = Date.now() + exactDurationSecs * 1000;
+    state.timer.remainingSeconds = activeDuration;
+    state.timer.targetEndTime = Date.now() + activeDuration * 1000;
 
     // Render Exam Paper
     checkAndRenderExamPaper();
@@ -1072,7 +1174,11 @@
       window.CasioExam.closeAll();
       window.CasioExam.syncFloatingPosition();
     }
-    showToast(`Đã phát mã đề [${state.assignedTicket.targetCode}]. Thời gian làm bài đang tính! Hãy tô 4 chữ số trên phiếu OMR để mở đề thi!`);
+    if (isLitNow) {
+      showToast(`Đã mở Đề ${state.assignedTicket.targetCode}. Bản nháp được tự động lưu liên tục!`);
+    } else {
+      showToast(`Đã phát mã đề [${state.assignedTicket.targetCode}]. Thời gian làm bài đang tính! Hãy tô 4 chữ số trên phiếu OMR để mở đề thi!`);
+    }
   }
 
   function updatePinBadge() {
@@ -1146,7 +1252,9 @@
       if (examHeaderBadge) examHeaderBadge.innerText = `Mã đề: ${exam.code}`;
 
       renderQuestions(exam);
-      renderMath();
+      if (state.currentSubject !== 'literature' && !isLitCode(exam && exam.code)) {
+        renderMath();
+      }
     } else {
       // CODE NOT FILLED OR WRONG
       state.omrState.isCodeUnlocked = false;
@@ -1235,7 +1343,8 @@
   function getMobileAnsweredBadgeText() {
     const exam = getCurrentExam();
     if (!exam) return "0/22";
-    if (exam.code === '1013' || (exam.part1.length > 12 && (!exam.part2 || exam.part2.length === 0))) {
+    if (state.currentSubject === 'literature' || isLitCode(exam.code)) return "Ngữ văn";
+    if (exam.code === '1013' || (exam.part1 && exam.part1.length > 12 && (!exam.part2 || exam.part2.length === 0))) {
       const answered = Object.keys(state.answers.part1).length;
       return `${answered}/${exam.part1.length}`;
     }
@@ -1255,10 +1364,22 @@
   }
 
   function handleBackToLobby() {
+    const isLitMode = state.currentSubject === 'literature' || document.body.classList.contains('lit-active-room');
     if (!state.isSubmitted) {
-      if (!confirm("Bạn có muốn quay về Trang chủ? Tiến trình làm bài hiện tại sẽ dừng lại.")) {
+      const msg = isLitMode
+        ? "Bản nháp bài viết của bạn ĐÃ ĐƯỢC LƯU AN TOÀN và có thể viết tiếp bất kỳ lúc nào. Quay về Trang chủ?"
+        : "Bạn có muốn quay về Trang chủ? Tiến trình làm bài hiện tại sẽ dừng lại.";
+      if (!confirm(msg)) {
         return;
       }
+    }
+
+    if (window.LiteratureStudio && window.LiteratureStudio.Workspace) {
+      window.LiteratureStudio.Workspace.unmount();
+    }
+    document.body.classList.remove('lit-active-room', 'lit-zen-mode');
+    if (state.isSubmitted && window.LiteratureStudio && window.LiteratureStudio.DraftStore) {
+      window.LiteratureStudio.DraftStore.clearActiveSession();
     }
 
     // 1. Stop exam timers
@@ -1394,6 +1515,9 @@
           state.results = null;
           state.timer.totalSeconds = durationSecs;
           state.timer.remainingSeconds = durationSecs;
+          if ((state.currentSubject === 'literature' || (exam && isLitCode(exam.code))) && window.LiteratureStudio && window.LiteratureStudio.Workspace) {
+            window.LiteratureStudio.Workspace.resetDomInputs(exam.code);
+          }
           updateTimerDisplay();
           renderOmrSheet();
           checkAndRenderExamPaper();
@@ -1482,25 +1606,45 @@
     return { omrScroll, stdPanel, litPanel };
   }
 
-  // Render OMR Sheet / Literature Writing Desk
+  // Render OMR Sheet / Literature Writing Atelier
   function renderOmrSheet() {
     const exam = getCurrentExam();
-    const isLit = (state.currentSubject === 'literature') || (exam && exam.code && String(exam.code).startsWith('40'));
+    const isLit = (state.currentSubject === 'literature') || (exam && isLitCode(exam.code));
     const isEng = !isLit && ((state.currentSubject === 'english') || (exam && exam.code && exam.code.startsWith('30')));
     const isPractice40 = !isLit && !isEng && (exam.code === '1013');
     const isPhys = !isLit && ((state.currentSubject === 'physics') || (exam && exam.code && exam.code.startsWith('20')));
 
-    const { omrScroll, stdPanel, litPanel } = ensureOmrPanels();
-    if (isLit) {
-      if (stdPanel) stdPanel.classList.add('hidden');
-      if (litPanel) {
-        litPanel.classList.remove('hidden');
-        renderLiteratureWritingDesk(litPanel, exam);
-      } else if (omrScroll) {
-        renderLiteratureWritingDesk(omrScroll, exam);
-      }
+    const litHost = document.getElementById('literatureStudioHost');
+    const stemGrid = document.getElementById('stemExamWorkspace');
+    const mobSwitch = document.getElementById('mobileTabSwitcher');
+
+    if (isLit && litHost && window.LiteratureStudio && window.LiteratureStudio.Workspace) {
+      document.body.classList.add('lit-active-room');
+      if (mobSwitch) mobSwitch.classList.add('hidden');
+      if (stemGrid) stemGrid.classList.add('hidden');
+      litHost.classList.remove('hidden');
+      window.LiteratureStudio.Workspace.mount(litHost, exam, {
+        onSubmitExam: () => submitExam(),
+        onBackToLobby: () => handleBackToLobby(),
+        onResetExam: () => {
+          const resetEl = document.getElementById('resetExamBtn');
+          if (resetEl) resetEl.click();
+        },
+        getTimerText: () => {
+          const tm = document.getElementById('examTimer');
+          return (tm && tm.innerText) ? tm.innerText : ((exam && exam.timeMinutes ? exam.timeMinutes : 45) + ':00');
+        },
+        getStudentMeta: () => state.assignedTicket || {}
+      });
       return;
     }
+
+    document.body.classList.remove('lit-active-room', 'lit-zen-mode');
+    if (litHost) litHost.classList.add('hidden');
+    if (mobSwitch) mobSwitch.classList.remove('hidden');
+    if (stemGrid) stemGrid.classList.remove('hidden');
+
+    const { omrScroll, stdPanel, litPanel } = ensureOmrPanels();
     if (litPanel) litPanel.classList.add('hidden');
     if (stdPanel) stdPanel.classList.remove('hidden');
 
@@ -2736,7 +2880,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
   function getExamSubjectKey(exam) {
     const code = exam && exam.code ? String(exam.code) : '';
     if (code.startsWith('50')) return 'chemistry';
-    if (code.startsWith('40') || state.currentSubject === 'literature') return 'literature';
+    if (isLitCode(code) || state.currentSubject === 'literature') return 'literature';
     if (code.startsWith('30') || state.currentSubject === 'english') return 'english';
     if (code.startsWith('20') || code === '2999' || state.currentSubject === 'physics') return 'physics';
     return 'math';
@@ -3067,12 +3211,17 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     const container = document.getElementById('examQuestions');
     if (!container || !exam) return;
 
-    const isLit = (state.currentSubject === 'literature') || (exam && exam.code && String(exam.code).startsWith('40'));
+    const isLit = (state.currentSubject === 'literature') || (exam && isLitCode(exam.code));
     if (isLit) {
       const navBar = document.getElementById('examQuestionNavBar');
       if (navBar) navBar.classList.add('hidden');
       lastPaint = null; pendingMathRoots = null;
-      renderLiteratureExamPaper(container, exam);
+      const litHost = document.getElementById('literatureStudioHost');
+      if (litHost && window.LiteratureStudio && window.LiteratureStudio.Workspace) {
+        renderOmrSheet();
+      } else {
+        renderLiteratureExamPaper(container, exam);
+      }
       return;
     }
 
@@ -3841,15 +3990,28 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     const exam = getCurrentExam();
     if (!exam) return;
 
-    const isLit = (state.currentSubject === 'literature') || (exam && exam.code && String(exam.code).startsWith('40'));
+    const isLit = (state.currentSubject === 'literature') || (exam && isLitCode(exam.code));
     if (isLit) {
-      const answered = (state.answers.literature?.p1?.trim() ? 1 : 0) + (state.answers.literature?.p2?.trim() ? 1 : 0);
-      const total = 2;
-      const pct = Math.round((answered / total) * 100);
+      const payload = (window.LiteratureStudio && window.LiteratureStudio.Workspace)
+        ? window.LiteratureStudio.Workspace.getSubmissionPayload(exam)
+        : { readingAnswers: {}, writingAnswers: state.answers.literature || {} };
+      const model = window.getLiteratureExamModel ? window.getLiteratureExamModel(exam) : null;
+      let total = 2;
+      let answered = 0;
+      if (model) {
+        const rq = (model.reading && model.reading.questions) || [];
+        const tks = model.tasks || [];
+        total = rq.length + tks.length || 1;
+        rq.forEach(q => { if (String((payload.readingAnswers && payload.readingAnswers[q.id]) || '').trim()) answered++; });
+        tks.forEach(tk => { if (String((payload.writingAnswers && payload.writingAnswers[tk.key]) || '').trim()) answered++; });
+      } else {
+        answered = (state.answers.literature?.p1?.trim() ? 1 : 0) + (state.answers.literature?.p2?.trim() ? 1 : 0);
+      }
+      const pct = Math.round((answered / Math.max(1, total)) * 100);
       const bar = document.getElementById('examProgressBar');
       if (bar) bar.style.width = `${pct}%`;
       const text = document.getElementById('examProgressText');
-      if (text) text.innerText = `${answered}/${total} câu (${pct}%)`;
+      if (text) text.innerText = `${answered}/${total} mục (${pct}%)`;
       const badgeText = `${answered}/${total}`;
       const mOmrBadge = document.getElementById('mobileOmrBadge');
       if (mOmrBadge) mOmrBadge.innerText = badgeText;
@@ -3857,7 +4019,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       if (mFabBadge) mFabBadge.innerText = badgeText;
       if (window.Proctor && typeof window.Proctor.notifyProgress === 'function') {
         window.Proctor.notifyProgress(answered, total, pct, {
-          literature: state.answers.literature
+          literature: payload
         });
       }
       return;
@@ -3959,10 +4121,10 @@ window.formatEnglishQuestion = formatEnglishQuestion;
         clearInterval(state.timer.intervalId);
         state.timer.isRunning = false;
         const exam = getCurrentExam();
-        const isLit = state.currentSubject === 'literature' || (exam && exam.code && String(exam.code).startsWith('40'));
+        const isLit = state.currentSubject === 'literature' || (exam && isLitCode(exam.code));
         const isPhys = state.currentSubject === 'physics' || (exam && exam.code && String(exam.code).startsWith('20'));
         const isEng = state.currentSubject === 'english' || (exam && exam.code && String(exam.code).startsWith('30'));
-        const durationMins = (exam && exam.code === '1013') ? 40 : ((isPhys || isLit) ? 45 : (isEng ? 40 : 90));
+        const durationMins = (exam && exam.timeMinutes) ? exam.timeMinutes : ((exam && exam.code === '1013') ? 40 : ((isPhys || isLit) ? 45 : (isEng ? 40 : 90)));
         alert(`Đã hết thời gian ${durationMins} phút! Hệ thống tiến hành thu bài và chấm điểm.`);
         submitExam(true);
       }
@@ -3984,6 +4146,9 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     const mins = Math.floor(state.timer.remainingSeconds / 60);
     const secs = state.timer.remainingSeconds % 60;
     const formatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    if (window.LiteratureStudio && window.LiteratureStudio.Workspace) {
+      window.LiteratureStudio.Workspace.syncTimer(formatted);
+    }
     const timerEl = document.getElementById('examTimer');
     if (timerEl) {
       timerEl.innerText = formatted;
@@ -4032,11 +4197,12 @@ window.formatEnglishQuestion = formatEnglishQuestion;
 
     // 1. Auto-init assigned ticket if missing
     if (!state.assignedTicket) {
+      const defBySubj = state.currentSubject === 'literature' ? '4001' : (state.currentSubject === 'english' ? '3001' : (state.currentSubject === 'physics' ? '2001' : (state.currentSubject === 'chemistry' ? '5001' : '1001')));
       state.assignedTicket = {
         name: (state.omrState && state.omrState.studentName) || "Thí sinh",
         className: (state.omrState && state.omrState.studentClass) || "10A",
         sbd: (state.omrState && state.omrState.sbdDigits && state.omrState.sbdDigits.join('')) || "100000",
-        targetCode: (state.currentSubject === 'physics') ? '2001' : '1001'
+        targetCode: defBySubj
       };
     }
 
@@ -4053,23 +4219,64 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     if (banner) banner.classList.add('hidden');
 
     let exam = getCurrentExam();
-    const isLit = (state.currentSubject === 'literature') || (exam && exam.code && String(exam.code).startsWith('40'));
+    const isLit = (state.currentSubject === 'literature') || (exam && isLitCode(exam.code));
     if (isLit) {
-      if (!force) {
-        const p1Text = state.answers.literature?.p1?.trim() || "";
-        const p2Text = state.answers.literature?.p2?.trim() || "";
-        const missingCount = (p1Text ? 0 : 1) + (p2Text ? 0 : 1);
+      const studioPayload = (window.LiteratureStudio && window.LiteratureStudio.Workspace)
+        ? window.LiteratureStudio.Workspace.getSubmissionPayload(exam)
+        : {
+            readingAnswers: {},
+            writingAnswers: { part1: state.answers.literature?.p1 || "", part2: state.answers.literature?.p2 || "" },
+            part1: state.answers.literature?.p1 || "",
+            part2: state.answers.literature?.p2 || ""
+          };
+
+      const model = window.getLiteratureExamModel ? window.getLiteratureExamModel(exam) : null;
+      if (!force && model) {
+        let missingCount = 0;
+        if (model.reading && Array.isArray(model.reading.questions)) {
+          model.reading.questions.forEach(q => {
+            if (!String((studioPayload.readingAnswers && studioPayload.readingAnswers[q.id]) || '').trim()) missingCount++;
+          });
+        }
+        (model.tasks || []).forEach(tk => {
+          if (!String((studioPayload.writingAnswers && studioPayload.writingAnswers[tk.key]) || '').trim()) missingCount++;
+        });
         if (missingCount > 0) {
-          let ok = confirm(`Bạn còn ${missingCount} câu chưa viết bài. Bạn có chắc chắn muốn nộp bài thi ngay không?`);
+          let ok = confirm(`Bạn còn ${missingCount} mục chưa hoàn thành. Bản nháp đã được lưu an toàn — bạn vẫn muốn nộp bài để chấm Rubric ngay chứ?`);
           if (!ok) return;
         }
       }
 
-      const p1Text = state.answers.literature?.p1 || "";
-      const p2Text = state.answers.literature?.p2 || "";
-      const p1Result = window.LiteratureGrader ? window.LiteratureGrader.gradeParagraph(p1Text, 'cam_nhan_tho', exam.part1) : { totalScore: 3.0 };
-      const p2Result = window.LiteratureGrader ? window.LiteratureGrader.gradeParagraph(p2Text, 'nghi_luan_xa_hoi', exam.part2) : { totalScore: 3.0 };
-      const totalScore = forceReason ? 0 : Math.min(10, Math.round((p1Result.totalScore + p2Result.totalScore) * 100) / 100);
+      if (window.LiteratureStudio && window.LiteratureStudio.DraftStore) {
+        window.LiteratureStudio.DraftStore.flushNow();
+        window.LiteratureStudio.DraftStore.clearActiveSession();
+      }
+
+      const litReport = (window.LiteratureGrader && typeof window.LiteratureGrader.gradeLiteratureExam === 'function' && model)
+        ? window.LiteratureGrader.gradeLiteratureExam(model, studioPayload)
+        : {
+            totalScore: 0,
+            maxScore: 10,
+            scoreDisclaimer: "Điểm AI ước lượng tham khảo.",
+            uncertaintyNote: "",
+            criteriaBreakdown: [],
+            specificComments: [],
+            strongPassages: [],
+            weakPassages: [],
+            seriousErrors: [],
+            improvementDirections: [],
+            rewriteSuggestions: [],
+            sectionResults: {}
+          };
+
+      const totalScore = forceReason ? 0 : Number(litReport.totalScore || 0);
+      if (window.LiteratureStudio && window.LiteratureStudio.DraftStore && exam) {
+        window.LiteratureStudio.DraftStore.saveLastEvaluation(exam.code, litReport);
+      }
+
+      const secRes = litReport.sectionResults || {};
+      const p1Res = secRes.part1 || secRes.paragraph || secRes.reading || { totalScore: 0 };
+      const p2Res = secRes.part2 || secRes.essay || secRes.paragraph || { totalScore: 0 };
 
       state.isSubmitted = true;
       state.timer.isRunning = false;
@@ -4079,10 +4286,11 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       }
       state.results = {
         isLiterature: true,
-        p1Score: p1Result.totalScore,
-        p1Result,
-        p2Score: p2Result.totalScore,
-        p2Result,
+        litReport,
+        p1Score: Number(p1Res.totalScore || 0),
+        p1Result: p1Res,
+        p2Score: Number(p2Res.totalScore || 0),
+        p2Result: p2Res,
         totalScore,
         timeUsedSecs: Math.max(0, state.timer.totalSeconds - state.timer.remainingSeconds),
         forcedBy: forceReason,
@@ -4103,8 +4311,6 @@ window.formatEnglishQuestion = formatEnglishQuestion;
           });
         } catch (e) {}
       }
-      renderOmrSheet();
-      renderQuestions(exam);
       showResultModal();
       return;
     }
@@ -4310,7 +4516,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     try {
       const history = JSON.parse(localStorage.getItem('omr_exam_history') || '[]');
       const code = (state.assignedTicket && state.assignedTicket.targetCode) ? String(state.assignedTicket.targetCode) : '';
-      const isLit = state.currentSubject === 'literature' || code.startsWith('40');
+      const isLit = state.currentSubject === 'literature' || isLitCode(code);
       const isPhys = state.currentSubject === 'physics' || code.startsWith('20') || code === '2999';
       const isEng = state.currentSubject === 'english' || code.startsWith('30');
       const subTitle = isLit ? 'Ngữ văn' : (isEng ? 'Tiếng Anh' : (isPhys ? 'Vật lí' : (code.startsWith('50') ? 'Hóa học' : 'Toán')));
@@ -4358,6 +4564,16 @@ window.formatEnglishQuestion = formatEnglishQuestion;
 
     // Re-render questions with solutions and math
     const exam = getCurrentExam();
+    if (state.currentSubject === 'literature' || (exam && isLitCode(exam.code))) {
+      const evalRep = (state.results && state.results.litReport) || (window.LiteratureStudio && window.LiteratureStudio.DraftStore && window.LiteratureStudio.DraftStore.getLastEvaluation(exam.code));
+      const model = window.getLiteratureExamModel ? window.getLiteratureExamModel(exam) : exam;
+      if (window.LiteratureStudio && evalRep) {
+        window.LiteratureStudio.openEvaluationModal(model, evalRep, state.assignedTicket || {}, true);
+      } else {
+        showToast("Mở mục 'Hướng tiếp cận' hoặc 'Sửa lỗi & So sánh' ở khung bên trái để xem đáp án tham khảo!");
+      }
+      return;
+    }
     try {
       renderQuestions(exam);
       renderMath();
@@ -4499,16 +4715,26 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       const p3Detail = document.getElementById('resP3Detail');
 
       if (res.isLiterature) {
-        if (p1Pill) { p1Pill.classList.remove('hidden'); p1Pill.innerHTML = `Viết 1: <b id="resP1">${p1S.toFixed(2)}</b> / 5.0đ`; }
-        if (p2Pill) { p2Pill.classList.remove('hidden'); p2Pill.innerHTML = `Viết 2: <b id="resP2">${p2S.toFixed(2)}</b> / 5.0đ`; }
-        if (p3Pill) { p3Pill.classList.add('hidden'); }
+        const rep = res.litReport;
+        const secList = (rep && Array.isArray(rep.criteriaBreakdown)) ? rep.criteriaBreakdown : [];
+        if (secList.length) {
+          if (p1Pill && secList[0]) { p1Pill.classList.remove('hidden'); p1Pill.innerHTML = `${litEsc(secList[0].sectionTitle.split('—')[0].trim())}: <b>${secList[0].score.toFixed(2)}</b> / ${secList[0].maxPoints}đ`; }
+          if (p2Pill && secList[1]) { p2Pill.classList.remove('hidden'); p2Pill.innerHTML = `${litEsc(secList[1].sectionTitle.split('—')[0].trim())}: <b>${secList[1].score.toFixed(2)}</b> / ${secList[1].maxPoints}đ`; } else if (p2Pill) { p2Pill.classList.add('hidden'); }
+          if (p3Pill && secList[2]) { p3Pill.classList.remove('hidden'); p3Pill.innerHTML = `${litEsc(secList[2].sectionTitle.split('—')[0].trim())}: <b>${secList[2].score.toFixed(2)}</b> / ${secList[2].maxPoints}đ`; } else if (p3Pill) { p3Pill.classList.add('hidden'); }
 
-        if (p1Label) p1Label.innerText = "Viết 1 (Cảm nhận đoạn thơ TT HĐ):";
-        if (p1Detail) p1Detail.innerText = `${p1S.toFixed(2)} / 5.0 điểm`;
-        if (p2Label) p2Label.innerText = "Viết 2 (Nghị luận xã hội):";
-        if (p2Detail) p2Detail.innerText = `${p2S.toFixed(2)} / 5.0 điểm`;
-        if (p2Row) p2Row.classList.remove('hidden');
-        if (p3Row) p3Row.classList.add('hidden');
+          if (p1Label && secList[0]) p1Label.innerText = secList[0].sectionTitle + ":";
+          if (p1Detail && secList[0]) p1Detail.innerText = `${secList[0].score.toFixed(2)} / ${secList[0].maxPoints} điểm`;
+          if (p2Row && secList[1]) {
+            p2Row.classList.remove('hidden');
+            if (p2Label) p2Label.innerText = secList[1].sectionTitle + ":";
+            if (p2Detail) p2Detail.innerText = `${secList[1].score.toFixed(2)} / ${secList[1].maxPoints} điểm`;
+          } else if (p2Row) { p2Row.classList.add('hidden'); }
+          if (p3Row && secList[2]) {
+            p3Row.classList.remove('hidden');
+            if (p3Label) p3Label.innerText = secList[2].sectionTitle + ":";
+            if (p3Detail) p3Detail.innerText = `${secList[2].score.toFixed(2)} / ${secList[2].maxPoints} điểm`;
+          } else if (p3Row) { p3Row.classList.add('hidden'); }
+        }
       } else if (res.isPractice40) {
         if (p1Pill) { p1Pill.classList.remove('hidden'); p1Pill.innerHTML = `Trắc nghiệm: <b id="resP1">${p1S.toFixed(2)}</b> / 10.0đ (${res.p1Correct || 0}/40)`; }
         if (p2Pill) { p2Pill.classList.add('hidden'); }
@@ -4566,27 +4792,13 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       if (quickAnsContainer && exam) {
         if (res.isLiterature) {
           quickAnsContainer.className = 'mt-3 mb-2 p-3.5 bg-rose-50/70 border border-rose-200 rounded-xl text-left text-xs space-y-2.5';
-          const litCard = (icon, title, score, r, border, scoreCls) => `
-            <div class="p-2.5 bg-white rounded-lg border ${border} space-y-1.5">
-              <div class="font-bold text-slate-900 flex items-center justify-between">
-                <span>${icon} ${title}</span>
-                <span class="font-mono font-bold ${scoreCls}">${score.toFixed(2)} / 5.0đ${r && r.level ? ` · ${litEsc(r.level)}` : ''}</span>
-              </div>
-              ${r && r.breakdown ? `<div class="space-y-1">${litCriteriaBars(r)}</div>` : ''}
-              ${r && r.plan && r.plan.length ? `<div class="text-[11px] text-slate-700"><b>Nên sửa:</b> ${r.plan.slice(0, 2).map(p => `<span class="font-mono font-bold text-indigo-700">+${Number(p.gain).toFixed(2)}</span> ${litEsc(p.action)}`).join(' &nbsp;|&nbsp; ')}</div>` : ''}
-              ${r && r.strengths && r.strengths.length ? `<div class="text-[11px] text-emerald-800">✅ ${r.strengths.slice(0, 2).map(litEsc).join(' · ')}</div>` : ''}
-              <div class="text-[11px] text-slate-600"><b>Nhận xét:</b> <i>${litEsc((r && r.summaryFeedback) || 'Đạt yêu cầu.')}</i></div>
-            </div>`;
-          quickAnsContainer.innerHTML = `
-            <div class="font-bold text-rose-950 flex items-center justify-between border-b border-rose-200 pb-2">
-              <span class="flex items-center gap-1.5 uppercase tracking-wide"><span>📝 ĐÁNH GIÁ BAREM CHẤM ĐIỂM NGỮ VĂN 10 (KTTX 4)</span></span>
-              <span class="font-mono text-xs font-black text-rose-800 bg-rose-100 px-2 py-0.5 rounded border border-rose-300">MÃ ĐỀ: ${litEsc(exam.code)}</span>
-            </div>
-            <div class="space-y-2">
-              ${litCard('📖', 'Câu 1: Cảm nhận đoạn thơ Trữ tình hiện đại', res.p1Score, res.p1Result, 'border-rose-200', 'text-rose-700')}
-              ${litCard('💡', 'Câu 2: Đoạn văn Nghị luận xã hội', res.p2Score, res.p2Result, 'border-indigo-200', 'text-indigo-700')}
-            </div>
-          `;
+          const litRep = res.litReport;
+          if (litRep && window.LiteratureStudio && typeof window.LiteratureStudio.buildEvaluationReportHtml === 'function') {
+            const model = window.getLiteratureExamModel ? window.getLiteratureExamModel(exam) : exam;
+            quickAnsContainer.innerHTML = window.LiteratureStudio.buildEvaluationReportHtml(model, litRep, state.assignedTicket || {});
+          } else {
+            quickAnsContainer.innerHTML = `<div class="p-3 bg-white rounded-lg border border-rose-200">Điểm AI ước lượng tham khảo: <b>${Number(res.totalScore || 0).toFixed(2)}đ</b> (Không thay thế điểm chính thức của giáo viên).</div>`;
+          }
         } else {
           let p1Answers = Array.isArray(exam.part1) ? exam.part1.map(q => {
             const userAns = state.answers.part1[q.id];
@@ -4728,8 +4940,20 @@ window.formatEnglishQuestion = formatEnglishQuestion;
           let totalQ = 0;
           let answeredQ = 0;
           if (res.isLiterature) {
-            totalQ = 2;
-            answeredQ = (state.answers.literature?.p1?.trim() ? 1 : 0) + (state.answers.literature?.p2?.trim() ? 1 : 0);
+            const rep = res.litReport;
+            const model = window.getLiteratureExamModel ? window.getLiteratureExamModel(exam) : null;
+            const rq = (model && model.reading && model.reading.questions) ? model.reading.questions.length : 0;
+            const tks = (model && model.tasks) ? model.tasks.length : 2;
+            totalQ = rq + tks;
+            const payload = (window.LiteratureStudio && window.LiteratureStudio.Workspace)
+              ? window.LiteratureStudio.Workspace.getSubmissionPayload(exam)
+              : { readingAnswers: {}, writingAnswers: state.answers.literature || {} };
+            if (model && model.reading) {
+              model.reading.questions.forEach(q => { if (String((payload.readingAnswers && payload.readingAnswers[q.id]) || '').trim()) answeredQ++; });
+            }
+            if (model && model.tasks) {
+              model.tasks.forEach(tk => { if (String((payload.writingAnswers && payload.writingAnswers[tk.key]) || '').trim()) answeredQ++; });
+            }
           } else if (exam) {
             const p1List = exam.part1 || [];
             const p2List = exam.part2 || [];
@@ -5500,12 +5724,17 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     }
   });
 
-  // Prevent leaving or reloading tab when exam is running
+  // Prevent accidental leaving or reloading when Literature draft/exam is active, flushing draft synchronously first
   window.addEventListener('beforeunload', (e) => {
-    if (!window.OMR_ANTICHEAT_ENABLED) return;
-    if (state.currentScreen === 'exam' && !state.isSubmitted) {
+    if (window.LiteratureStudio && window.LiteratureStudio.DraftStore) {
+      window.LiteratureStudio.DraftStore.flushNow();
+    }
+    const isLitActive = state.currentSubject === 'literature' || document.body.classList.contains('lit-active-room');
+    const hasUnsavedLit = window.LiteratureStudio && window.LiteratureStudio.DraftStore && window.LiteratureStudio.DraftStore.hasUnsavedChanges();
+    const shouldWarn = (state.currentScreen === 'exam' && !state.isSubmitted && (isLitActive || window.OMR_ANTICHEAT_ENABLED)) || hasUnsavedLit;
+    if (shouldWarn) {
       e.preventDefault();
-      e.returnValue = 'Bạn đang trong quá trình làm bài thi! Nếu thoát ra, bài thi có thể bị hủy.';
+      e.returnValue = 'Bạn đang làm bài hoặc có nội dung chưa lưu xong. Chắc chắn muốn rời trang?';
       return e.returnValue;
     }
   });
@@ -5596,6 +5825,9 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     startPractice2020,
     startPracticeSbtExam,
     refreshLobbySiteConfig(resetHero) {
+      if (state.currentScreen === 'exam' && !state.isSubmitted) {
+        return;
+      }
       if (state.currentScreen === 'lobby' || resetHero) {
         switchSubject(state.currentSubject);
       } else {
@@ -5616,7 +5848,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
         else code = '1001';
       }
       const cCode = String(code).trim();
-      const isLit = cCode.startsWith('40') || (!cCode && config.subject === 'literature') || (config.subject === 'literature' && !/^[123]/.test(cCode));
+      const isLit = isLitCode(cCode) || (!cCode && config.subject === 'literature') || (config.subject === 'literature' && !/^[1235]/.test(cCode));
       const isEng = !isLit && (cCode.startsWith('30') || (config.subject === 'english' && !/^[124]/.test(cCode)));
       const isPhys = !isLit && !isEng && (cCode.startsWith('20') || cCode === '2999' || (config.subject === 'physics' && !/^[134]/.test(cCode)));
       let subject = 'math';

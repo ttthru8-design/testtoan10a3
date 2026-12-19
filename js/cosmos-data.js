@@ -33,7 +33,7 @@
     { id: 'chemistry', c: '#4fd1c5', t: { vi: 'Hóa học', en: 'Chemistry' }, exams: 1, sims: 8, arts: 13, q: { vi: 'Hình dạng phân tử quyết định tính chất.', en: 'Shape decides how a molecule behaves.' } },
     { id: 'biology', c: '#9bd88a', t: { vi: 'Sinh học', en: 'Biology' }, exams: 0, sims: 8, arts: 11, q: { vi: 'Từ một tế bào đến cả quần thể.', en: 'From a single cell to a population.' } },
     { id: 'english', c: '#f0a58f', t: { vi: 'Tiếng Anh', en: 'English' }, exams: 15, sims: 0, arts: 0, q: { vi: 'Ngữ pháp và từ vựng theo từng Unit.', en: 'Grammar and vocabulary, unit by unit.' } },
-    { id: 'literature', c: '#d9a5e0', t: { vi: 'Ngữ văn', en: 'Literature' }, exams: 6, sims: 0, arts: 0, q: { vi: 'Đọc kĩ, rồi viết có luận điểm.', en: 'Read closely, then argue clearly.' } },
+    { id: 'literature', c: '#d9a5e0', t: { vi: 'Ngữ văn', en: 'Literature' }, exams: 24, sims: 0, arts: 11, q: { vi: 'Đọc kĩ, rồi viết có luận điểm.', en: 'Read closely, then argue clearly.' } },
     { id: 'history', c: '#d8c08a', t: { vi: 'Lịch sử', en: 'History' }, exams: 0, sims: 0, arts: 0, q: { vi: 'Nội dung đang được soạn.', en: 'Content is being prepared.' } }
   ];
   S.forEach(function (s) { s.art = '<svg class="art" viewBox="0 0 320 200" aria-hidden="true">' + ART[s.id] + '</svg>'; });
