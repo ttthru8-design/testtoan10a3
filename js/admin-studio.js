@@ -30,7 +30,7 @@
       accentColor: 'indigo' // 'indigo' | 'blue' | 'emerald' | 'violet' | 'rose' | 'amber'
     },
     features: {
-      subjects: { math: true, physics: true, english: true, literature: true },
+      subjects: { math: true, physics: true, chemistry: true, english: true, literature: true },
       defaultSubject: 'math',
       modes: { solo: true, proctor: true, join: true, learnPhysics: true },
       tools: { casio: true, geo: true, note: true, quickSprint: true, handbook: true, reviewNotebook: true },
@@ -151,7 +151,7 @@
     const validAccents = ['indigo', 'blue', 'emerald', 'violet', 'rose', 'amber'];
     const validThemes = ['user', 'light', 'dark'];
     const validTones = ['info', 'warning', 'success', 'urgent'];
-    const validSubjects = ['math', 'physics', 'english', 'literature'];
+    const validSubjects = ['math', 'physics', 'chemistry', 'english', 'literature'];
     const rawScale = Number(er.timeScale);
     const cleanScale = (isFinite(rawScale) && rawScale >= 0.25 && rawScale <= 3) ? rawScale : 1;
 
@@ -206,6 +206,7 @@
         subjects: {
           math: !(f.subjects && f.subjects.math === false),
           physics: !(f.subjects && f.subjects.physics === false),
+          chemistry: !(f.subjects && f.subjects.chemistry === false),
           english: !(f.subjects && f.subjects.english === false),
           literature: !(f.subjects && f.subjects.literature === false)
         },
@@ -453,17 +454,22 @@
     const subjMap = {
       math: 'subjectTabMath',
       physics: 'subjectTabPhysics',
+      chemistry: 'subjectTabChemistry',
       english: 'subjectTabEnglish',
       literature: 'subjectTabLiterature'
     };
-    Object.keys(subjMap).forEach(k => setToggleClass([subjMap[k]], f.subjects[k]));
+    Object.keys(subjMap).forEach(k => setToggleClass([subjMap[k]], f.subjects[k] !== false));
 
-    // Ensure currently selected subject is enabled
+    // Only redirect away if currently selected subject was explicitly disabled in SiteAdmin
     const activeBodySubj = document.body && document.body.getAttribute('data-subject');
-    if (activeBodySubj && f.subjects[activeBodySubj] === false) {
-      const firstValid = ['math', 'physics', 'english', 'literature'].find(k => f.subjects[k]) || 'math';
-      const tabEl = document.getElementById(subjMap[firstValid]);
-      if (tabEl) tabEl.click();
+    const isInExam = document.body && document.body.classList.contains('in-exam');
+    if (!isInExam && activeBodySubj && f.subjects[activeBodySubj] === false) {
+      const candidates = [f.defaultSubject, 'physics', 'math', 'chemistry', 'english', 'literature'];
+      const firstValid = candidates.find(k => k && f.subjects[k] !== false) || 'math';
+      if (firstValid !== activeBodySubj) {
+        const tabEl = document.getElementById(subjMap[firstValid]);
+        if (tabEl) tabEl.click();
+      }
     }
 
     setToggleClass(['modeTabSolo'], f.modes.solo);
@@ -820,6 +826,8 @@
   // =========================================================================
   // SERVER SYNC (public.site_settings + Admin student_profiles)
   // =========================================================================
+  let lastCloudJson = null;
+
   async function loadFromCloud() {
     const client = getClient();
     if (!client) return false;
@@ -835,10 +843,16 @@
         return false;
       }
       if (data && data.config) {
-        state.config = deepMergeConfig(data.config);
-        writeCachedConfig(state.config);
+        const merged = deepMergeConfig(data.config);
+        const nextJson = JSON.stringify(merged);
+        const changed = nextJson !== lastCloudJson;
+        state.config = merged;
+        lastCloudJson = nextJson;
+        writeCachedConfig(merged);
         state.lastServerSync = data.updated_at || new Date().toISOString();
-        applySiteSettings();
+        if (changed) {
+          applySiteSettings();
+        }
       }
       return true;
     } catch (e) {
@@ -1295,6 +1309,7 @@
       const d = state.draft;
       d.features.subjects.math = chk('admSubjMath');
       d.features.subjects.physics = chk('admSubjPhysics');
+      d.features.subjects.chemistry = document.getElementById('admSubjChemistry') ? chk('admSubjChemistry') : true;
       d.features.subjects.english = chk('admSubjEnglish');
       d.features.subjects.literature = chk('admSubjLiterature');
       d.features.defaultSubject = val('admDefaultSubject');
@@ -1490,14 +1505,16 @@
               <select id="admDefaultSubject" class="px-2.5 py-1 rounded-lg border border-slate-300 font-bold bg-white">
                 <option value="math" ${d.features.defaultSubject === 'math' ? 'selected' : ''}>Toán 10</option>
                 <option value="physics" ${d.features.defaultSubject === 'physics' ? 'selected' : ''}>Vật Lí 10</option>
+                <option value="chemistry" ${d.features.defaultSubject === 'chemistry' ? 'selected' : ''}>Hóa 10</option>
                 <option value="english" ${d.features.defaultSubject === 'english' ? 'selected' : ''}>Tiếng Anh 10</option>
                 <option value="literature" ${d.features.defaultSubject === 'literature' ? 'selected' : ''}>Ngữ Văn 10</option>
               </select>
             </div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
             ${toggleBox('admSubjMath', d.features.subjects.math, 'Toán 10')}
             ${toggleBox('admSubjPhysics', d.features.subjects.physics, 'Vật Lí 10')}
+            ${toggleBox('admSubjChemistry', d.features.subjects.chemistry !== false, 'Hóa 10')}
             ${toggleBox('admSubjEnglish', d.features.subjects.english, 'Anh 10')}
             ${toggleBox('admSubjLiterature', d.features.subjects.literature, 'Văn 10')}
           </div>

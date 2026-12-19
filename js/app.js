@@ -159,24 +159,31 @@
 
     // Inactive tab class helper (symmetric 2x2 mobile / 4-col desktop, single-line no-wrap)
     const inactiveClass = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800/80 cursor-pointer";
+    const setTabClassPreservingAdmin = (el, nextCls) => {
+      if (!el) return;
+      const keepHidden = el.classList.contains('admin-feature-hidden');
+      el.className = nextCls;
+      if (keepHidden) el.classList.add('admin-feature-hidden');
+    };
 
     const tabChem = document.getElementById('subjectTabChemistry');
-    if (tabChem) tabChem.className = inactiveClass;
+    setTabClassPreservingAdmin(tabChem, inactiveClass);
 
     if (subject !== 'literature') {
       const litHubEl = document.getElementById('litLobbyHubHost');
       const catAccEl = document.getElementById('examCatalogAccordion');
-      if (litHubEl) litHubEl.classList.add('hidden');
+      if (litHubEl) {
+        litHubEl.classList.add('hidden');
+        delete litHubEl.dataset.mountedSubj;
+      }
       if (catAccEl) catAccEl.classList.remove('hidden');
     }
 
     if (subject === 'literature') {
-      if (tabLit) {
-        tabLit.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-rose-600 text-white shadow-md cursor-pointer";
-      }
-      if (tabEnglish) tabEnglish.className = inactiveClass;
-      if (tabPhysics) tabPhysics.className = inactiveClass;
-      if (tabMath) tabMath.className = inactiveClass;
+      setTabClassPreservingAdmin(tabLit, "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-rose-600 text-white shadow-md cursor-pointer");
+      setTabClassPreservingAdmin(tabEnglish, inactiveClass);
+      setTabClassPreservingAdmin(tabPhysics, inactiveClass);
+      setTabClassPreservingAdmin(tabMath, inactiveClass);
 
       if (bannerWrapper) {
         bannerWrapper.className = "bg-gradient-to-br from-rose-950 via-red-900 to-slate-900 px-5 py-5 sm:px-8 sm:py-6 text-white text-center relative overflow-hidden transition-colors duration-500 border-b border-slate-800/40";
@@ -206,24 +213,25 @@
       if (litHubHost && window.LiteratureStudio && window.LiteratureStudio.LobbyHub) {
         litHubHost.classList.remove('hidden');
         if (catalogAcc) catalogAcc.classList.add('hidden');
-        window.LiteratureStudio.LobbyHub.render(litHubHost, {
-          startExam: (code, isResume) => {
-            if (isResume) resumeInterruptedLiteratureExam(code);
-            else startExamByCode(code);
-          }
-        });
+        if (litHubHost.dataset.mountedSubj !== 'literature') {
+          litHubHost.dataset.mountedSubj = 'literature';
+          window.LiteratureStudio.LobbyHub.render(litHubHost, {
+            startExam: (code, isResume) => {
+              if (isResume) resumeInterruptedLiteratureExam(code);
+              else startExamByCode(code);
+            }
+          });
+        }
       }
     } else if (subject === 'english') {
       const litHubHost = document.getElementById('litLobbyHubHost');
       const catalogAcc = document.getElementById('examCatalogAccordion');
       if (litHubHost) litHubHost.classList.add('hidden');
       if (catalogAcc) catalogAcc.classList.remove('hidden');
-      if (tabEnglish) {
-        tabEnglish.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow-md cursor-pointer";
-      }
-      if (tabPhysics) tabPhysics.className = inactiveClass;
-      if (tabMath) tabMath.className = inactiveClass;
-      if (tabLit) tabLit.className = inactiveClass;
+      setTabClassPreservingAdmin(tabEnglish, "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow-md cursor-pointer");
+      setTabClassPreservingAdmin(tabPhysics, inactiveClass);
+      setTabClassPreservingAdmin(tabMath, inactiveClass);
+      setTabClassPreservingAdmin(tabLit, inactiveClass);
 
       if (bannerWrapper) {
         bannerWrapper.className = "bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900 px-5 py-5 sm:px-8 sm:py-6 text-white text-center relative overflow-hidden transition-colors duration-500 border-b border-slate-800/40";
@@ -247,12 +255,10 @@
       if (bannerLearnCallout) bannerLearnCallout.classList.add('hidden');
       if (startBtnText) startBtnText.innerText = "Bốc đề Anh ngẫu nhiên";
     } else if (subject === 'physics') {
-      if (tabPhysics) {
-        tabPhysics.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-md cursor-pointer";
-      }
-      if (tabMath) tabMath.className = inactiveClass;
-      if (tabEnglish) tabEnglish.className = inactiveClass;
-      if (tabLit) tabLit.className = inactiveClass;
+      setTabClassPreservingAdmin(tabPhysics, "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-md cursor-pointer");
+      setTabClassPreservingAdmin(tabMath, inactiveClass);
+      setTabClassPreservingAdmin(tabEnglish, inactiveClass);
+      setTabClassPreservingAdmin(tabLit, inactiveClass);
 
       if (bannerWrapper) {
         bannerWrapper.className = "bg-gradient-to-br from-indigo-950 via-violet-900 to-slate-900 px-5 py-5 sm:px-8 sm:py-6 text-white text-center relative overflow-hidden transition-colors duration-500 border-b border-slate-800/40";
@@ -276,9 +282,8 @@
       if (bannerLearnCallout) bannerLearnCallout.classList.remove('hidden');
       if (startBtnText) startBtnText.innerText = "Bốc đề Vật Lí ngẫu nhiên";
     } else if (subject === 'chemistry') {
-      const tabOn = document.getElementById('subjectTabChemistry');
-      if (tabOn) tabOn.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-teal-600 text-white shadow-md cursor-pointer";
-      [tabMath, tabPhysics, tabEnglish, tabLit].forEach(t => { if (t) t.className = inactiveClass; });
+      setTabClassPreservingAdmin(tabChem, "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-teal-600 text-white shadow-md cursor-pointer");
+      [tabMath, tabPhysics, tabEnglish, tabLit].forEach(t => setTabClassPreservingAdmin(t, inactiveClass));
 
       if (bannerWrapper) {
         bannerWrapper.className = "bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 px-5 py-5 sm:px-8 sm:py-6 text-white text-center relative overflow-hidden transition-colors duration-500 border-b border-slate-800/40";
@@ -298,12 +303,10 @@
       [practiceBox, practice2020Box, practice3012Box, physicsLearnBox, bannerLearnCallout].forEach(b => { if (b) b.classList.add('hidden'); });
       if (startBtnText) startBtnText.innerText = "Làm đề cương Hóa";
     } else {
-      if (tabMath) {
-        tabMath.className = "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-blue-600 text-white shadow-md cursor-pointer";
-      }
-      if (tabPhysics) tabPhysics.className = inactiveClass;
-      if (tabEnglish) tabEnglish.className = inactiveClass;
-      if (tabLit) tabLit.className = inactiveClass;
+      setTabClassPreservingAdmin(tabMath, "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-blue-600 text-white shadow-md cursor-pointer");
+      setTabClassPreservingAdmin(tabPhysics, inactiveClass);
+      setTabClassPreservingAdmin(tabEnglish, inactiveClass);
+      setTabClassPreservingAdmin(tabLit, inactiveClass);
 
       if (bannerWrapper) {
         bannerWrapper.className = "bg-gradient-to-br from-blue-950 via-indigo-900 to-slate-900 px-5 py-5 sm:px-8 sm:py-6 text-white text-center relative overflow-hidden transition-colors duration-500 border-b border-slate-800/40";
@@ -520,7 +523,7 @@
     const savedSubject = localStorage.getItem('omr_selected_subject') || defSubj;
     let validSubj = ['math', 'physics', 'chemistry', 'english', 'literature'].includes(savedSubject) ? savedSubject : 'math';
     if (adminCfg && adminCfg.features && adminCfg.features.subjects && adminCfg.features.subjects[validSubj] === false) {
-      validSubj = ['math', 'physics', 'english', 'literature'].find(s => adminCfg.features.subjects[s]) || 'math';
+      validSubj = [defSubj, 'math', 'physics', 'chemistry', 'english', 'literature'].find(s => s && adminCfg.features.subjects[s] !== false) || 'math';
     }
     switchSubject(validSubj);
 
@@ -667,6 +670,15 @@
   function setupLobbyEvents() {
     const onLobbyTabClick = (subj) => {
       if (state.currentScreen === 'exam' && !state.isSubmitted) return;
+      const cfg = (window.SiteAdmin && typeof window.SiteAdmin.getConfig === 'function') ? window.SiteAdmin.getConfig() : null;
+      if (cfg && cfg.features && cfg.features.subjects && cfg.features.subjects[subj] === false) {
+        showToast('Môn học này hiện đang được Quản trị viên tạm ẩn trong SiteAdmin.');
+        return;
+      }
+      if (subj === 'literature') {
+        const lh = document.getElementById('litLobbyHubHost');
+        if (lh) delete lh.dataset.mountedSubj;
+      }
       switchSubject(subj);
     };
     const tabMath = document.getElementById('subjectTabMath');
@@ -5828,9 +5840,11 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       if (state.currentScreen === 'exam' && !state.isSubmitted) {
         return;
       }
-      if (state.currentScreen === 'lobby' || resetHero) {
+      if (resetHero) {
+        const lh = document.getElementById('litLobbyHubHost');
+        if (lh) delete lh.dataset.mountedSubj;
         switchSubject(state.currentSubject);
-      } else {
+      } else if (state.currentScreen === 'lobby') {
         if (window.SiteAdmin && typeof window.SiteAdmin.applyLobbyBranding === 'function') {
           window.SiteAdmin.applyLobbyBranding();
         }
