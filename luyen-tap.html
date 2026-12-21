@@ -72,6 +72,7 @@
   <link rel="stylesheet" href="css/tw-index.css?v=1">
   <link rel="stylesheet" href="css/lite.css?v=2">
   <link rel="stylesheet" href="css/heliora.css?v=3">
+  <link rel="stylesheet" href="css/proctor-live.css?v=1">
   <link rel="stylesheet" href="css/windows.css?v=1">
   <link rel="stylesheet" href="css/practice.css?v=1">
   <link rel="stylesheet" href="css/room.css?v=1">
@@ -197,6 +198,15 @@
                 </select></label>
               <div id="proctorCustomCodeBox" class="hidden">
                 <label class="lb-fld"><span>Nhập mã đề muốn phát cho cả phòng:</span><input type="text" id="proctorCustomCodeInput" class="mono" maxlength="6" placeholder="Nhập mã đề (ví dụ: 1001, 2001, 4001, 5001, 6001...)"></label>
+              </div>
+              <div id="proctorMockPick" class="lb-fld" hidden>
+                <span>Đề thi thử cuối học kì I (chỉ quản trị viên thấy):</span>
+                <div class="pl-mock" role="group" aria-label="Đề thi thử cuối học kì I">
+                  <button type="button" data-mock="2011" data-subj="physics">Vật lí · mã 2011</button>
+                  <button type="button" data-mock="5002" data-subj="chemistry">Hóa học · mã 5002</button>
+                  <button type="button" data-mock="6002" data-subj="biology">Sinh học · mã 6002</button>
+                </div>
+                <small class="pl-muted">Bấm một đề để điền sẵn: cả phòng cùng mã, 45 phút. Học sinh chỉ nhận đề khi vào phòng.</small>
               </div>
               <button id="createProctorRoomBtn" type="button" class="lb-b1 wide" onclick="handleCreateProctorRoom()"><span>Tạo phòng thi và làm giám thị</span></button>
             </div>
@@ -954,6 +964,26 @@
         </div>
       </div>
 
+      <!-- Soi bài toàn phòng (cập nhật trực tiếp) -->
+      <div class="pl-bar">
+        <span id="proctorNetBadge" class="pl-net" data-ok="0">Đang kết nối…</span>
+        <button id="proctorMatrixToggleBtn" type="button" class="pl-btn" aria-pressed="false" aria-controls="proctorRoomMatrixWrap" onclick="window.Proctor.toggleRoomMatrix()">Soi toàn phòng <small>Whole-room view</small></button>
+        <button type="button" class="pl-btn" onclick="window.Proctor.toggleShowKey()">Ẩn/hiện đúng sai <small>Show/hide key</small></button>
+      </div>
+      <section id="proctorRoomMatrixWrap" class="pl-matrix-wrap" hidden aria-label="Bảng soi toàn phòng">
+        <div class="pl-matrix-head">
+          <h3>Bảng soi toàn phòng</h3>
+          <label>Sắp xếp
+            <select onchange="window.Proctor.setMatrixSort(this.value)">
+              <option value="join">Thứ tự vào phòng</option>
+              <option value="score">Điểm tạm tính</option>
+            </select>
+          </label>
+        </div>
+        <div id="proctorRoomMatrix" class="pl-matrix-scroll" tabindex="0"></div>
+        <p class="pl-legend"><i data-s="ok"></i> đúng <i data-s="bad"></i> sai <i data-s="mid"></i> đúng một phần <i data-s="empty"></i> chưa làm · Bấm tên để xem chi tiết bài, diễn biến đổi đáp án và bài tự luận.</p>
+      </section>
+
       <!-- Live Roster & Live Logs Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
@@ -1217,8 +1247,8 @@
   <script src="js/learning-plus.js?v=5"></script>
   <script src="js/casio-exam.js?v=12"></script>
   <script src="js/solution-permissions.js?v=3"></script>
-  <script src="js/app.js?v=28"></script>
-  <script src="js/proctor.js?v=9"></script>
+  <script src="js/app.js?v=29"></script>
+  <script src="js/proctor.js?v=10"></script>
   <script src="maytinh580/js/mn/mn-quest-gen.js?v=3"></script>
   <script src="maytinh580/js/mn/mn-quest.js?v=7"></script>
   <script src="js/fx.js?v=3"></script>
@@ -1352,6 +1382,32 @@
       }
     }
 
+    // Nút điền nhanh đề thi thử (chỉ hiện với quản trị viên)
+    (function setupMockPick() {
+      function refresh() {
+        const box = document.getElementById('proctorMockPick');
+        if (!box) return;
+        const isAdmin = !!(window.CloudAuth && typeof window.CloudAuth.isAdmin === 'function' && window.CloudAuth.isAdmin());
+        box.hidden = !isAdmin;
+      }
+      document.addEventListener('click', (ev) => {
+        const b = ev.target && ev.target.closest ? ev.target.closest('#proctorMockPick [data-mock]') : null;
+        if (!b) return;
+        const code = b.getAttribute('data-mock');
+        const subSel = document.getElementById('proctorSubjectSelect');
+        if (subSel) subSel.value = b.getAttribute('data-subj');
+        const durSel = document.getElementById('proctorDurationSelect');
+        if (durSel) durSel.value = '45';
+        const modeSel = document.getElementById('proctorCodeModeSelect');
+        if (modeSel) { modeSel.value = 'custom'; if (typeof window.toggleProctorCustomCode === 'function') window.toggleProctorCustomCode('custom'); }
+        const inp = document.getElementById('proctorCustomCodeInput');
+        if (inp) inp.value = code;
+        document.querySelectorAll('#proctorMockPick [data-mock]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      });
+      window.addEventListener('edustudio:auth-changed', refresh);
+      document.addEventListener('DOMContentLoaded', () => { refresh(); setTimeout(refresh, 2500); });
+    })();
+
     async function handleCreateProctorRoom() {
       if (window.CloudAuth && typeof window.CloudAuth.checkGate === 'function' && !window.CloudAuth.checkGate('proctorCreate', 'Tạo Phòng thi Giám thị (Chỉ dành cho Giáo viên)')) {
         return;
@@ -1401,7 +1457,23 @@
           specificCode = '2999';
           durationMinutes = '45';
         } else {
-          // Public custom code
+          // Mã đề chỉ định: môn của phòng lấy theo đầu mã (trước đây giữ nguyên môn đang chọn → sai môn/thời gian)
+          const prefixSubj = { '10': 'math', '20': 'physics', '30': 'english', '40': 'literature', '50': 'chemistry', '60': 'biology' }[customCode.slice(0, 2)];
+          if (prefixSubj) subject = prefixSubj;
+          const mockList = window.MOCK_HK1_CODE_LIST || [];
+          if (mockList.indexOf(customCode) >= 0) {
+            const isAdmin = !!(window.CloudAuth && typeof window.CloudAuth.isAdmin === 'function' && window.CloudAuth.isAdmin());
+            if (!isAdmin) {
+              alert("Mã đề " + customCode + " là đề thi thử chỉ quản trị viên được phát.");
+              return;
+            }
+            if (typeof window.loadMockHk1Exams === 'function') await window.loadMockHk1Exams();
+          }
+          const allLists = [window.EXAM_DATA, window.PHYSICS_EXAM_DATA, window.CHEMISTRY_EXAM_DATA, window.BIOLOGY_EXAM_DATA, window.ENGLISH_EXAM_DATA, window.LITERATURE_EXAM_DATA];
+          const exists = allLists.some(l => Array.isArray(l) && l.some(e => String(e.code) === customCode));
+          if (!exists && !confirm("Không tìm thấy mã đề " + customCode + " trên máy này. Học sinh có thể nhận đề khác. Vẫn tạo phòng?")) {
+            return;
+          }
           specificCode = customCode;
           codeMode = 'same';
         }

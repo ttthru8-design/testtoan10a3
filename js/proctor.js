@@ -121,7 +121,7 @@
   const ID_KEY_RE = /^(id|senderId|candidateId|hostId|peerId)$/;
   const CODE_KEY_RE = /^(examCode|specificCode|roomCode)$/;
   const KNOWN_TYPES = new Set([
-    'CANDIDATE_JOIN', 'CANDIDATE_PROGRESS', 'CANDIDATE_VIOLATION', 'CANDIDATE_SUBMIT', 'CANDIDATE_SPEED_ANOMALY', 'CANDIDATE_LEAVE',
+    'CANDIDATE_JOIN', 'CANDIDATE_PROGRESS', 'CANDIDATE_VIOLATION', 'CANDIDATE_SUBMIT', 'CANDIDATE_SPEED_ANOMALY', 'CANDIDATE_LEAVE', 'CANDIDATE_PING',
     'CHAT_MESSAGE',
     'PROCTOR_JOIN_REJECTED', 'PROCTOR_ROOM_ALIVE', 'PROCTOR_WELCOME', 'PROCTOR_START_EXAM', 'PROCTOR_TIMER_SYNC',
     'PROCTOR_ANNOUNCEMENT', 'PROCTOR_PRIVATE_NOTICE', 'PROCTOR_ADD_TIME', 'PROCTOR_FORCE_SUBMIT', 'PROCTOR_KICK',
@@ -147,7 +147,7 @@
         return v.slice(0, 80).replace(/[^A-Za-z0-9_.:-]/g, '_') || '_'; // ID lồng sâu → làm sạch, không bỏ tin
       }
       if (key && CODE_KEY_RE.test(key)) return SAFE_CODE_RE.test(v) ? v : '';
-      return htmlEscapeStr(v.length > 4000 ? v.slice(0, 4000) : v);
+      return htmlEscapeStr(v.length > 12000 ? v.slice(0, 12000) : v);
     }
     if (Array.isArray(v)) return v.slice(0, 600).map(x => sanitizeIncoming(x, '', depth + 1));
     if (typeof v === 'object') {
@@ -186,8 +186,56 @@
     }
     return Sec.ready;
   }
+  // Khóa ký được lưu theo phòng (localStorage) để GIÁM THỊ/THÍ SINH tải lại trang vẫn giữ nguyên danh tính:
+  // bên kia đã ghim khóa cũ, nếu đổi khóa thì mọi lệnh sau khi tải lại đều bị loại.
+  function pruneOldRoomKeys() {
+    try {
+      const now = Date.now();
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (!k || !/^omr_(sig|room_me|room_ans|host_room)_/.test(k)) continue;
+        let t = 0;
+        try { t = (JSON.parse(localStorage.getItem(k) || '{}') || {}).t || 0; } catch (e) {}
+        if (!t || now - t > 12 * 3600 * 1000) localStorage.removeItem(k);
+      }
+    } catch (e) {}
+  }
+  function useRoomSigningKeys(storeKey) {
+    if (!canUseWebCrypto()) { Sec.ready = Promise.resolve(null); return Sec.ready; }
+    const alg = { name: 'ECDSA', namedCurve: 'P-256' };
+    Sec.keyPair = null; Sec.pubB64 = '';
+    Sec.ready = (async () => {
+      try {
+        const s = JSON.parse(localStorage.getItem(storeKey) || 'null');
+        if (s && s.priv && s.pub) {
+          const priv = await window.crypto.subtle.importKey('jwk', s.priv, alg, false, ['sign']);
+          Sec.keyPair = { privateKey: priv }; Sec.pubB64 = s.pub;
+          return s.pub;
+        }
+      } catch (e) {}
+      try {
+        const kp = await window.crypto.subtle.generateKey(alg, true, ['sign', 'verify']);
+        const pub = bufToB64(await window.crypto.subtle.exportKey('raw', kp.publicKey));
+        const priv = await window.crypto.subtle.exportKey('jwk', kp.privateKey);
+        try { localStorage.setItem(storeKey, JSON.stringify({ priv, pub, t: Date.now() })); } catch (e) {}
+        Sec.keyPair = kp; Sec.pubB64 = pub;
+        return pub;
+      } catch (e) {
+        console.warn('[Proctor] WebCrypto unavailable, sending unsigned:', e);
+        return null;
+      }
+    })();
+    return Sec.ready;
+  }
+  // Chuỗi chuẩn để ký: khóa object được SẮP XẾP, vì máy chủ chuyển tiếp (Supabase lưu JSONB) có thể đổi thứ tự khóa
+  // → nếu ký theo thứ tự gốc thì bên nhận thấy "sai chữ ký" và bỏ tin.
+  function stableStringify(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+    if (Array.isArray(v)) return '[' + v.map(x => stableStringify(x === undefined ? null : x)).join(',') + ']';
+    return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + stableStringify(v[k])).join(',') + '}';
+  }
   function canonicalOf(msg) {
-    return JSON.stringify([msg.msgId, msg.type, msg.senderId, msg.roomCode, msg.timestamp, msg.payload === undefined ? null : msg.payload]);
+    return stableStringify([msg.msgId, msg.type, msg.senderId, msg.roomCode, msg.timestamp, msg.payload === undefined ? null : msg.payload]);
   }
   async function attachSignature(msg) {
     try {
@@ -273,9 +321,21 @@
       .catch(e => console.warn('[Proctor] send error:', e));
   }
 
+  // Tin quan trọng: luôn gửi thêm qua ntfy để dự phòng (ít, nhỏ). Tin thường chỉ đi ntfy khi Supabase chưa sẵn sàng.
+  const CRITICAL_TYPES = new Set(['PROCTOR_START_EXAM', 'PROCTOR_FORCE_SUBMIT', 'PROCTOR_WELCOME', 'PROCTOR_JOIN_REJECTED', 'PROCTOR_KICK', 'PROCTOR_ADD_TIME', 'CANDIDATE_SUBMIT', 'CANDIDATE_JOIN']);
+  let lastNtfyAlive = 0;
   function dispatchSignedMessage(message) {
-    // 0. Cloud Relay (Internet PubSub - Works 100% across different machines/networks)
-    publishToCloudRelay(proctorState.roomCode, message);
+    // 0a. Supabase Realtime (kênh chính qua Internet: chịu được cả lớp chung một Wi-Fi, tin tới 256 KB)
+    const supaSent = publishToSupaRelay(message);
+
+    // 0b. ntfy.sh (dự phòng). Máy chủ công cộng này giới hạn theo IP và cắt tin > 4 KB,
+    //     nên chỉ gửi khi cần để cả lớp dùng chung Wi-Fi không bị chặn (HTTP 429).
+    let useNtfy = !supaSent || CRITICAL_TYPES.has(message.type) || proctorState.ntfyFallback;
+    if (useNtfy && message.type === 'PROCTOR_ROOM_ALIVE' && supaSent) useNtfy = false;
+    if (!supaSent && message.type === 'PROCTOR_ROOM_ALIVE') {
+      if (Date.now() - lastNtfyAlive < 9000) useNtfy = false; else lastNtfyAlive = Date.now();
+    }
+    if (useNtfy) publishToCloudRelay(proctorState.roomCode, message);
 
     // 1. Send via BroadcastChannel (local tabs on same machine)
     if (proctorState.broadcastChannel) {
@@ -355,7 +415,20 @@
   // PROCTOR (HOST) LOGIC
   // -------------------------------------------------------------
   function handleMessageForProctor(type, payload, senderId) {
+    const seen = payload && payload.id && proctorState.candidates[payload.id];
+    if (seen) {
+      seen.lastSeen = Date.now();
+      if (seen.offline) { seen.offline = false; updateProctorUI(); }
+    }
     switch (type) {
+      case 'CANDIDATE_PING': {
+        if (seen) {
+          seen.visible = payload.vis !== 'hidden';
+          if (seen.status === 'disconnected' && proctorState.hostInfo.status === 'in_progress') seen.status = 'taking';
+          scheduleProctorRender();
+        }
+        break;
+      }
       case 'CANDIDATE_JOIN': {
         const { id, name, className, sbd } = payload;
 
@@ -382,9 +455,24 @@
 
         // 2. STRICT ROOM LOCK: When exam is IN PROGRESS or ENDED or LOCKED, NO ONE NEW CAN ENTER!
         if (proctorState.hostInfo.status === 'in_progress' || proctorState.hostInfo.status === 'ended' || proctorState.isLocked) {
-          if (existing && (existing.status === 'taking' || existing.status === 'waiting')) {
-            // Already registered earlier: allow re-sync
-            addLog(`Thí sinh <b>${name}</b> đã kết nối lại phòng thi.`);
+          if (existing && (existing.status === 'taking' || existing.status === 'waiting' || existing.status === 'disconnected')) {
+            // Đã có tên trong phòng (tải lại trang, mất mạng, đổi Wi-Fi/4G): cho vào lại và tiếp tục bài
+            if (existing.status !== 'taking' || (Date.now() - (existing.lastJoinLog || 0) > 60000)) {
+              addLog(`Thí sinh <b>${name}</b> đã kết nối lại phòng thi.`);
+              existing.lastJoinLog = Date.now();
+            }
+            if (proctorState.hostInfo.status === 'in_progress') existing.status = 'taking';
+          } else if (findSameNameCandidate(name, className, id)) {
+            // Cùng tên với một thí sinh đang thi nhưng khác máy (hỏng máy, hết pin, đổi điện thoại):
+            // không tự cho vào (tránh mạo danh) mà chờ giám thị bấm "Cho vào lại".
+            const target = findSameNameCandidate(name, className, id);
+            if (!proctorState.pendingRejoin) proctorState.pendingRejoin = {};
+            if (!proctorState.pendingRejoin[id]) {
+              proctorState.pendingRejoin[id] = { id, name, className, sbd, targetId: target.id, at: Date.now() };
+              addLog(`<span class="text-amber-500 font-black">🔁 [XIN VÀO LẠI TỪ MÁY KHÁC]</span> <b>${name}</b> (${className || ''}) đang thi bằng máy khác. <button type="button" class="pl-approve" onclick="window.Proctor.approveRejoin('${id}')">Cho vào lại, làm tiếp bài cũ</button>`, 'alert');
+              playAlertSound();
+            }
+            return;
           } else {
             // REJECT JOIN! Room is locked!
             broadcastMessage('PROCTOR_JOIN_REJECTED', {
@@ -434,6 +522,11 @@
         }
 
         // Send state back to the candidate (welcoming and syncing)
+        // Trả lời JOIN có giới hạn: thí sinh gửi JOIN 2,5 s/lần khi chờ, không cần trả lời lần nào cũng gửi cả danh sách
+        const candRec = proctorState.candidates[id];
+        const now = Date.now();
+        if (candRec && candRec.lastWelcome && now - candRec.lastWelcome < 2000) break;
+        if (candRec) candRec.lastWelcome = now;
         broadcastMessage('PROCTOR_WELCOME', {
           candidateId: id,
           hostName: proctorState.hostInfo.name,
@@ -441,25 +534,38 @@
           durationMinutes: proctorState.hostInfo.durationMinutes,
           examCode: assignedCode,
           status: proctorState.hostInfo.status,
-          candidatesList: getCandidateListSummary()
+          remainingSeconds: proctorState.hostInfo.status === 'in_progress' ? proctorState.timer.remainingSeconds : null,
+          // Vào lại giữa giờ: gửi kèm bài làm mới nhất giám thị đang giữ (phòng khi máy thí sinh mất dữ liệu)
+          resumeAnswers: (proctorState.hostInfo.status === 'in_progress' && candRec && candRec.answersSummary) ? candRec.answersSummary : null,
+          candidatesList: getCandidateListSummary().slice(0, 60)
         });
         break;
       }
 
       case 'CANDIDATE_PROGRESS': {
         const { id, answered, total, pct, answersSummary } = payload;
+        // Tin JOIN bị lạc (mạng chập chờn) nhưng thí sinh đang làm bài: tự thêm vào danh sách thay vì bỏ qua
+        if (!proctorState.candidates[id] && payload.name && proctorState.hostInfo.status !== 'waiting') {
+          proctorState.candidates[id] = {
+            id, name: payload.name, className: payload.className || '10A', sbd: payload.sbd || '',
+            examCode: payload.examCode || proctorState.hostInfo.specificCode || '', status: 'taking',
+            progress: { answered: 0, total: total || 0, pct: 0 }, tabViolations: 0, violationLogs: [], score: null, details: null,
+            joinedAt: new Date().toLocaleTimeString('vi-VN'), lastSeen: Date.now()
+          };
+          addLog(`Thí sinh <b>${payload.name}</b> (${payload.className || ''}) được ghi nhận từ dữ liệu bài làm (tin vào phòng bị lạc).`);
+        }
         if (proctorState.candidates[id]) {
+          if (payload.examCode && proctorState.candidates[id].examCode !== payload.examCode) proctorState.candidates[id].examCode = payload.examCode;
+          if (answersSummary) recordAnswerActivity(proctorState.candidates[id], answersSummary);
           proctorState.candidates[id].progress = { answered, total, pct };
           if (answersSummary) {
             proctorState.candidates[id].answersSummary = answersSummary;
           }
-          if (proctorState.candidates[id].status !== 'submitted') {
+          if (proctorState.candidates[id].status !== 'submitted' && proctorState.candidates[id].status !== 'disqualified') {
             proctorState.candidates[id].status = 'taking';
           }
-          updateProctorUI();
-          if (proctorState.inspectingCandidateId === id) {
-            renderCandidateDetailModalContent(proctorState.candidates[id]);
-          }
+          if (payload.vis) proctorState.candidates[id].visible = payload.vis !== 'hidden';
+          scheduleProctorRender();
         }
         break;
       }
@@ -623,10 +729,130 @@
     }));
   }
 
+  function normName(v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function findSameNameCandidate(name, className, exceptId) {
+    const n = normName(name);
+    if (!n) return null;
+    return Object.values(proctorState.candidates).find(c => c.id !== exceptId && normName(c.name) === n &&
+      (!className || !c.className || normName(c.className) === normName(className)) &&
+      c.status !== 'submitted' && c.status !== 'disqualified') || null;
+  }
+  function htmlUnescape(str) {
+    return String(str).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&#096;/g, '`').replace(/&amp;/g, '&');
+  }
+  function deepUnescape(v) {
+    if (typeof v === 'string') return htmlUnescape(v);
+    if (Array.isArray(v)) return v.map(deepUnescape);
+    if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { o[k] = deepUnescape(v[k]); }); return o; }
+    return v;
+  }
+  // Đề thi thử chỉ quản trị viên xem (2011, 5002, 6002): chỉ nạp khi phòng phát đúng mã này
+  function ensureMockExamsFor(code) {
+    const c = String(code || '');
+    const list = window.MOCK_HK1_CODE_LIST || [];
+    if (list.indexOf(c) >= 0 && typeof window.loadMockHk1Exams === 'function') {
+      return window.loadMockHk1Exams().then(() => { scheduleProctorRender(); });
+    }
+    return Promise.resolve();
+  }
+  function candidateIdentity() {
+    return {
+      id: proctorState.myInfo.id,
+      name: proctorState.myInfo.name,
+      className: proctorState.myInfo.className,
+      sbd: proctorState.myInfo.sbd,
+      examCode: proctorState.myInfo.examCode
+    };
+  }
+  function roomAlivePayload() {
+    return {
+      hostName: proctorState.hostInfo.name,
+      subject: proctorState.hostInfo.subject,
+      durationMinutes: proctorState.hostInfo.durationMinutes,
+      status: proctorState.hostInfo.status,
+      codeMode: proctorState.hostInfo.codeMode,
+      specificCode: proctorState.hostInfo.specificCode,
+      candidatesCount: Object.keys(proctorState.candidates).length,
+      timestamp: Date.now()
+    };
+  }
+  // ----- Lưu danh tính & bài làm của thí sinh theo phòng: tải lại trang / mất mạng vẫn vào lại đúng chỗ -----
+  function roomKey(prefix) { return prefix + cleanRoomCode(proctorState.roomCode || ''); }
+  function saveCandidateIdentity() {
+    if (proctorState.role !== 'candidate' || !proctorState.roomCode) return;
+    try {
+      localStorage.setItem(roomKey('omr_room_me_'), JSON.stringify(Object.assign(candidateIdentity(), {
+        status: proctorState.myInfo.status, t: Date.now()
+      })));
+    } catch (e) {}
+  }
+  function loadSavedAnswers() {
+    try {
+      const s = JSON.parse(localStorage.getItem(roomKey('omr_room_ans_')) || 'null');
+      if (s && s.examCode === proctorState.myInfo.examCode && s.answers) return s.answers;
+    } catch (e) {}
+    return null;
+  }
+  // ----- Giám thị: ghi lại từng lần thí sinh tô/đổi đáp án (để "soi" diễn biến bài làm) -----
+  const SAFE_QKEY_RE = /^[A-Za-z0-9_-]{1,16}$/;
+  function flattenAnswers(sum) {
+    const out = {};
+    if (!sum || typeof sum !== 'object') return out;
+    const ok = k => SAFE_QKEY_RE.test(String(k)); // khóa câu hỏi do máy thí sinh gửi: chỉ nhận dạng an toàn
+    Object.entries(sum.part1 || {}).forEach(([q, v]) => { if (v && ok(q)) out['I.' + q] = String(v); });
+    Object.entries(sum.part2 || {}).forEach(([q, o]) => {
+      if (!ok(q)) return;
+      Object.entries(o || {}).forEach(([k, v]) => { if (ok(k) && v !== undefined && v !== null) out['II.' + q + k] = v === true ? 'Đ' : (v === false ? 'S' : String(v)); });
+    });
+    Object.entries(sum.part3 || {}).forEach(([q, v]) => {
+      if (!ok(q)) return;
+      const str = Array.isArray(v) ? v.map(x => x || '').join('').trim() : String(v || '').trim();
+      if (str) out['III.' + q] = str;
+    });
+    Object.entries(sum.part4 || {}).forEach(([q, v]) => { if (!ok(q)) return; const t = String(v || '').trim(); if (t) out['IV.' + q] = t.length + ' kí tự'; });
+    if (sum.literature) {
+      const lit = sum.literature;
+      Object.entries((lit.readingAnswers) || {}).forEach(([q, v]) => { if (!ok(q)) return; const t = String(v || '').trim(); if (t) out['ĐH.' + q] = t.length + ' kí tự'; });
+      Object.entries((lit.writingAnswers) || {}).forEach(([q, v]) => { if (!ok(q)) return; const t = String(v || '').trim(); if (t) out['Viết.' + q] = t.split(/\s+/).filter(Boolean).length + ' chữ'; });
+    }
+    return out;
+  }
+  function recordAnswerActivity(cand, sum) {
+    const next = flattenAnswers(sum);
+    const prev = cand.flatAnswers || {};
+    const time = new Date().toLocaleTimeString('vi-VN');
+    if (!cand.activity) cand.activity = [];
+    if (!cand.changeCount) cand.changeCount = {};
+    const keys = new Set(Object.keys(prev).concat(Object.keys(next)));
+    keys.forEach(k => {
+      if (prev[k] === next[k]) return;
+      const isText = /^(IV|ĐH|Viết)\./.test(k);
+      if (isText && prev[k] && next[k]) return; // gõ thêm chữ: không ghi từng phím
+      const from = prev[k] || '—';
+      const to = next[k] || '(xóa)';
+      if (prev[k] && !isText) cand.changeCount[k] = (cand.changeCount[k] || 0) + 1;
+      cand.activity.push({ time, key: k, from, to });
+    });
+    if (cand.activity.length > 300) cand.activity.splice(0, cand.activity.length - 300);
+    cand.flatAnswers = next;
+    cand.lastAnswerAt = Date.now();
+  }
+  let renderPending = null;
+  function scheduleProctorRender() {
+    if (renderPending) return;
+    renderPending = setTimeout(() => {
+      renderPending = null;
+      updateProctorUI();
+      const id = proctorState.inspectingCandidateId;
+      if (id && proctorState.candidates[id]) renderCandidateDetailModalContent(proctorState.candidates[id]);
+    }, 250);
+  }
+
   function pickRandomExamCode(subject) {
     if (subject === 'literature') {
-      const codes = Array.isArray(window.LITERATURE_EXAM_DATA) && window.LITERATURE_EXAM_DATA.length
-        ? window.LITERATURE_EXAM_DATA.map(e => String(e.code))
+      const litPub = Array.isArray(window.LITERATURE_EXAM_DATA) ? window.LITERATURE_EXAM_DATA.filter(e => !e.adminOnly) : [];
+      const codes = litPub.length
+        ? litPub.map(e => String(e.code))
         : ['4001', '4002', '4003', '4004', '4005', '4006'];
       return codes[Math.floor(Math.random() * codes.length)];
     } else if (subject === 'english') {
@@ -636,13 +862,15 @@
       const codes = ['2001', '2002', '2003', '2004', '2005', '2006', '2007', '2008', '2009', '2010'];
       return codes[Math.floor(Math.random() * codes.length)];
     } else if (subject === 'chemistry') {
-      const codes = Array.isArray(window.CHEMISTRY_EXAM_DATA) && window.CHEMISTRY_EXAM_DATA.length
-        ? window.CHEMISTRY_EXAM_DATA.map(e => String(e.code))
+      const pub = Array.isArray(window.CHEMISTRY_EXAM_DATA) ? window.CHEMISTRY_EXAM_DATA.filter(e => !e.adminOnly) : [];
+      const codes = pub.length
+        ? pub.map(e => String(e.code))
         : ['5001'];
       return codes[Math.floor(Math.random() * codes.length)];
     } else if (subject === 'biology') {
-      const codes = Array.isArray(window.BIOLOGY_EXAM_DATA) && window.BIOLOGY_EXAM_DATA.length
-        ? window.BIOLOGY_EXAM_DATA.map(e => String(e.code))
+      const pub = Array.isArray(window.BIOLOGY_EXAM_DATA) ? window.BIOLOGY_EXAM_DATA.filter(e => !e.adminOnly) : [];
+      const codes = pub.length
+        ? pub.map(e => String(e.code))
         : ['6001'];
       return codes[Math.floor(Math.random() * codes.length)];
     } else {
@@ -730,6 +958,20 @@
         proctorState.hostInfo.durationMinutes = payload.durationMinutes || proctorState.hostInfo.durationMinutes;
         if (payload.examCode) proctorState.myInfo.examCode = payload.examCode;
         proctorState.hostInfo.status = payload.status;
+        if (payload.status === 'in_progress' && typeof payload.remainingSeconds === 'number') {
+          const totalSecs = (proctorState.hostInfo.durationMinutes || 45) * 60;
+          proctorState.examStartTime = Date.now() - Math.max(0, totalSecs - payload.remainingSeconds) * 1000;
+        }
+        if (payload.resumeAnswers && typeof payload.resumeAnswers === 'object' && proctorState.myInfo.status !== 'taking') {
+          try {
+            const k = roomKey('omr_room_ans_');
+            const cur = JSON.parse(localStorage.getItem(k) || 'null');
+            if (!cur || cur.examCode !== proctorState.myInfo.examCode) {
+              localStorage.setItem(k, JSON.stringify({ t: Date.now(), examCode: proctorState.myInfo.examCode, answers: deepUnescape(payload.resumeAnswers) }));
+            }
+          } catch (e) {}
+        }
+        saveCandidateIdentity();
 
         const hostNameEl = document.getElementById('waitingProctorNameDisplay');
         if (hostNameEl) hostNameEl.innerText = payload.hostName || "Giám thị Hội đồng";
@@ -750,9 +992,13 @@
       }
 
       case 'PROCTOR_START_EXAM': {
+        // Hiệu lệnh được gửi 3 lần (và qua nhiều kênh): đã vào bài thì bỏ qua, tránh làm mới bài đang tô
+        if (proctorState.myInfo.status === 'taking' || proctorState.myInfo.status === 'submitted') break;
         proctorState.hostInfo.status = 'in_progress';
         proctorState.isLocked = true;
-        proctorState.examStartTime = payload.timestamp || Date.now();
+        // Tính giờ theo đồng hồ của chính máy thí sinh (đồng hồ điện thoại lệch không làm mất giờ);
+        // PROCTOR_TIMER_SYNC 15 s/lần sẽ chỉnh theo số giây còn lại của giám thị.
+        proctorState.examStartTime = Date.now();
         proctorState.hostInfo.durationMinutes = payload.durationMinutes || proctorState.hostInfo.durationMinutes;
         startCandidateExam();
         break;
@@ -855,9 +1101,26 @@
         studentName: proctorState.myInfo.name,
         studentClass: proctorState.myInfo.className,
         sbd: proctorState.myInfo.sbd,
+        resumeAnswers: loadSavedAnswers(),
         autoUnlockCode: false // Keep sealing so candidate must bubble their code!
       });
     }
+    saveCandidateIdentity();
+    // Nhịp tim trong giờ thi: giám thị biết ai còn kết nối, ai đang ẩn màn hình
+    if (proctorState.candidatePingTimer) clearInterval(proctorState.candidatePingTimer);
+    proctorState.candidatePingTimer = setInterval(() => {
+      if (proctorState.role !== 'candidate' || proctorState.myInfo.status !== 'taking') {
+        clearInterval(proctorState.candidatePingTimer);
+        return;
+      }
+      broadcastMessage('CANDIDATE_PING', { id: proctorState.myInfo.id, vis: document.visibilityState });
+    }, 15000);
+
+    // Mã đề thực tế máy thí sinh đang làm (phòng khi tin chào bị lạc) → báo cho giám thị qua tin tiến độ
+    try {
+      const real = window.OMR_APP && window.OMR_APP.state && window.OMR_APP.state.assignedTicket && window.OMR_APP.state.assignedTicket.targetCode;
+      if (real && !proctorState.myInfo.examCode && SAFE_CODE_RE.test(String(real))) proctorState.myInfo.examCode = String(real);
+    } catch (e) {}
 
     // Attach in-exam proctor badge
     showInExamProctorBadge();
@@ -898,10 +1161,13 @@
 
     // Secondary Polling Fallback (Guaranteed to bypass SSE blocks / proxy timeouts / mobile sleep)
     if (proctorState.pollingInterval) clearInterval(proctorState.pollingInterval);
+    // Chỉ thăm dò khi kênh SSE không mở: ntfy.sh giới hạn số yêu cầu theo IP (cả lớp chung Wi-Fi dễ bị 429).
     proctorState.pollingInterval = setInterval(() => {
       if (!proctorState.roomCode) return;
+      const sseOk = proctorState.eventSource && proctorState.eventSource.readyState === 1;
+      if (sseOk) return;
       pollCloudRelay(clean);
-    }, 3500);
+    }, 6000);
   }
 
   function pollCloudRelay(clean) {
@@ -924,7 +1190,135 @@
       .catch(() => {});
   }
 
+  // ================= SUPABASE REALTIME RELAY (kênh chính) =================
+  // Mỗi phòng có 2 kênh broadcast (không đụng tới bảng dữ liệu, không cần đăng nhập):
+  //  • omr-room-<mã>-h : thí sinh → giám thị. Chỉ giám thị nghe; thí sinh gửi bằng REST nên không nhận tin của nhau.
+  //  • omr-room-<mã>-r : giám thị → cả phòng. Thí sinh nghe; chat của thí sinh cũng gửi vào đây để cả phòng thấy.
+  function getSupaClient() {
+    try {
+      const c = window.CloudAuth && typeof window.CloudAuth.getClient === 'function' ? window.CloudAuth.getClient() : null;
+      return c && typeof c.channel === 'function' ? c : null;
+    } catch (e) { return null; }
+  }
+  function teardownSupaRelay() {
+    const s = proctorState.supa;
+    proctorState.supa = null;
+    if (!s) return;
+    clearTimeout(s.failTimer);
+    [s.listenCh, s.sendCh].forEach(ch => { try { if (ch && s.client) s.client.removeChannel(ch); } catch (e) {} });
+  }
+  function setupSupaRelay(roomCode, isHost) {
+    teardownSupaRelay();
+    const client = getSupaClient();
+    if (!client) { activateNtfyFallback('no-client'); return; }
+    const clean = cleanRoomCode(roomCode);
+    const name = sfx => 'omr-room-' + clean + '-' + sfx;
+    const opts = { config: { broadcast: { self: false, ack: false } } };
+    const s = { client, room: clean, isHost, ready: false, listenCh: null, sendCh: null, otherCh: null, failTimer: null, tries: (proctorState.supaTries || 0) };
+    proctorState.supa = s;
+    // Giám thị: nghe kênh -h, gửi trên kênh -r (đã tham gia nên gửi qua WebSocket).
+    // Thí sinh: nghe kênh -r; gửi lên kênh -h bằng REST (httpSend).
+    s.listenCh = client.channel(name(isHost ? 'h' : 'r'), opts);
+    s.listenCh.on('broadcast', { event: 'm' }, p => {
+      if (p && p.payload && typeof p.payload === 'object') handleIncomingMessage(p.payload, 'supa');
+    });
+    s.otherCh = client.channel(name(isHost ? 'r' : 'h'), opts);
+    if (isHost) s.sendCh = s.otherCh;
+    s.failTimer = setTimeout(() => { if (proctorState.supa === s && !s.ready) activateNtfyFallback('timeout'); }, 8000);
+    const onStatus = (st) => {
+      if (proctorState.supa !== s) return;
+      if (st === 'SUBSCRIBED') {
+        s.ready = true;
+        proctorState.supaTries = 0;
+        clearTimeout(s.failTimer);
+        updateConnectionBadge();
+        onSupaReady();
+      } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
+        s.ready = false;
+        updateConnectionBadge();
+        activateNtfyFallback(st);
+        // tự kết nối lại sau vài giây (mạng chập chờn, điện thoại ngủ)
+        clearTimeout(s.retryTimer);
+        s.retryTimer = setTimeout(() => {
+          if (proctorState.supa === s && !s.ready && proctorState.roomCode) {
+            proctorState.supaTries = s.tries + 1;
+            setupSupaRelay(proctorState.roomCode, isHost);
+          }
+        }, Math.min(30000, 3000 * (s.tries + 1)));
+      }
+    };
+    try { s.listenCh.subscribe(onStatus); } catch (e) { activateNtfyFallback('subscribe-error'); }
+    if (isHost) { try { s.sendCh.subscribe(() => {}); } catch (e) {} }
+  }
+  function ensureSupaRelay() {
+    if (!proctorState.roomCode || !proctorState.role) return;
+    const s = proctorState.supa;
+    if (!s || (!s.ready && !s.retryTimer)) setupSupaRelay(proctorState.roomCode, proctorState.role === 'proctor');
+  }
+  function onSupaReady() {
+    // Vừa nối được: báo ngay để bên kia thấy mình, không phải chờ nhịp tim kế tiếp
+    if (proctorState.role === 'candidate' && proctorState.myInfo.status !== 'submitted') {
+      broadcastMessage('CANDIDATE_JOIN', candidateIdentity());
+    } else if (proctorState.role === 'proctor') {
+      broadcastMessage('PROCTOR_ROOM_ALIVE', roomAlivePayload());
+    }
+  }
+  function activateNtfyFallback(reason) {
+    if (proctorState.role !== 'candidate' || proctorState.ntfyFallback || !proctorState.roomCode) return;
+    proctorState.ntfyFallback = true;
+    console.warn('[Proctor] Supabase Realtime chưa sẵn sàng (' + reason + '), dùng kênh dự phòng ntfy.');
+    setupCloudRelay(proctorState.roomCode);
+    updateConnectionBadge();
+  }
+  function publishToSupaRelay(message) {
+    const s = proctorState.supa;
+    if (!s) return false;
+    const isCand = proctorState.role === 'candidate';
+    try {
+      if (!isCand) {
+        if (!s.ready || !s.sendCh) return false;
+        s.sendCh.send({ type: 'broadcast', event: 'm', payload: message }).catch(() => {});
+        return true;
+      }
+      // Thí sinh: REST tới kênh -h (giám thị). Chat gửi thêm vào kênh -r để các bạn cùng phòng thấy.
+      const send = (ch) => {
+        if (typeof ch.httpSend === 'function') return ch.httpSend('m', message);
+        return ch.send({ type: 'broadcast', event: 'm', payload: message });
+      };
+      const p = send(s.otherCh);
+      if (p && typeof p.then === 'function') {
+        p.then(r => {
+          if (r && r.success === false) markSupaSendFail();
+          else proctorState.supaSendFails = 0;
+        }).catch(markSupaSendFail);
+      }
+      if (message.type === 'CHAT_MESSAGE' && s.ready) {
+        s.listenCh.send({ type: 'broadcast', event: 'm', payload: message }).catch(() => {});
+      }
+      return s.ready || (proctorState.supaSendFails || 0) < 3;
+    } catch (e) {
+      markSupaSendFail();
+      return false;
+    }
+  }
+  function markSupaSendFail() {
+    proctorState.supaSendFails = (proctorState.supaSendFails || 0) + 1;
+    if (proctorState.supaSendFails >= 3) activateNtfyFallback('rest-fail');
+  }
+  function updateConnectionBadge() {
+    const s = proctorState.supa;
+    const ok = !!(s && s.ready);
+    const el = document.getElementById('proctorNetBadge');
+    if (el) {
+      el.textContent = ok ? 'Kết nối: ổn định' : (proctorState.ntfyFallback ? 'Kết nối: dự phòng' : 'Đang kết nối…');
+      el.setAttribute('data-ok', ok ? '1' : '0');
+      el.title = ok ? 'Đang dùng kênh Supabase Realtime (Stable connection)' : 'Đang dùng kênh dự phòng (Fallback relay)';
+    }
+  }
+
   function publishToCloudRelay(roomCode, message) {
+    // ntfy.sh cắt tin > 4096 byte thành tệp đính kèm (bên nhận không đọc được) → bỏ qua tin quá lớn.
+    try { if (JSON.stringify(message).length > 3900) return; } catch (e) { return; }
     const clean = cleanRoomCode(roomCode);
     const url = 'https://ntfy.sh/omr_room_' + clean;
     try {
@@ -943,8 +1337,12 @@
     proctorState.roomCode = roomCode;
     const clean = cleanRoomCode(roomCode);
 
-    // 0. Cloud Relay (Internet PubSub - Works 100% across all networks)
-    setupCloudRelay(roomCode);
+    // 0. Supabase Realtime (kênh chính). Giám thị luôn mở thêm ntfy (1 kết nối) để nghe thí sinh ở chế độ dự phòng;
+    //    thí sinh chỉ mở ntfy khi Supabase không nối được (tránh vượt giới hạn 30 kết nối/IP của ntfy.sh).
+    proctorState.ntfyFallback = false;
+    proctorState.supaSendFails = 0;
+    setupSupaRelay(roomCode, isHost);
+    if (isHost) setupCloudRelay(roomCode);
 
     // 1. BroadcastChannel (Local tabs on same machine)
     try {
@@ -1268,10 +1666,12 @@
   // Mobile & Tab wake-up sync hook
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && proctorState.roomCode) {
-      if (!proctorState.eventSource || proctorState.eventSource.readyState === 2) {
+      const ntfyOn = proctorState.role === 'proctor' || proctorState.ntfyFallback;
+      if (ntfyOn && (!proctorState.eventSource || proctorState.eventSource.readyState === 2)) {
         setupCloudRelay(proctorState.roomCode);
       }
-      pollCloudRelay(cleanRoomCode(proctorState.roomCode));
+      if (ntfyOn) pollCloudRelay(cleanRoomCode(proctorState.roomCode));
+      ensureSupaRelay();
 
       if (proctorState.role === 'candidate' && proctorState.myInfo.status === 'waiting') {
         broadcastMessage('CANDIDATE_JOIN', {
@@ -1292,18 +1692,101 @@
     }
   });
 
+  // ----- Giám thị: nhịp báo phòng, đồng hồ theo mốc kết thúc, lưu trạng thái để tải lại trang không mất phòng -----
+  function startHostPresence() {
+    if (proctorState.proctorPresenceTimer) clearInterval(proctorState.proctorPresenceTimer);
+    let tick = 0;
+    proctorState.proctorPresenceTimer = setInterval(() => {
+      if (proctorState.role !== 'proctor') return;
+      tick++;
+      if (proctorState.hostInfo.status === 'waiting') broadcastMessage('PROCTOR_ROOM_ALIVE', roomAlivePayload());
+      // Đánh dấu thí sinh mất tín hiệu (không có tin nào trong 45 giây khi đang thi)
+      if (tick % 5 === 0) {
+        let changed = false;
+        const now = Date.now();
+        Object.values(proctorState.candidates).forEach(c => {
+          const off = (c.status === 'taking' || c.status === 'waiting') && now - (c.lastSeen || 0) > 45000;
+          if (off !== !!c.offline) { c.offline = off; changed = true; }
+        });
+        if (changed) updateProctorUI();
+      }
+    }, 3000);
+  }
+  function startHostTimer(endAt, totalSeconds) {
+    proctorState.timer.endAt = endAt;
+    proctorState.timer.totalSeconds = totalSeconds || proctorState.timer.totalSeconds || proctorState.hostInfo.durationMinutes * 60;
+    const calc = () => Math.max(0, Math.round((proctorState.timer.endAt - Date.now()) / 1000));
+    proctorState.timer.remainingSeconds = calc();
+    updateProctorTimerDisplay();
+    if (proctorState.timer.intervalId) clearInterval(proctorState.timer.intervalId);
+    let lastSync = 0;
+    proctorState.timer.intervalId = setInterval(() => {
+      const rem = calc();
+      proctorState.timer.remainingSeconds = rem;
+      updateProctorTimerDisplay();
+      if (rem > 0) {
+        if (Date.now() - lastSync >= 15000) {
+          lastSync = Date.now();
+          broadcastMessage('PROCTOR_TIMER_SYNC', { remainingSeconds: rem, totalSeconds: proctorState.timer.totalSeconds });
+        }
+      } else {
+        clearInterval(proctorState.timer.intervalId);
+        proctorState.timer.intervalId = null;
+        addLog("Hết giờ làm bài phòng thi!", 'alert');
+        broadcastMessage('PROCTOR_FORCE_SUBMIT');
+        saveHostState();
+      }
+    }, 1000);
+  }
+  let hostSaveTimer = null;
+  function saveHostState() {
+    if (proctorState.role !== 'proctor' || !proctorState.roomCode) return;
+    if (hostSaveTimer) return;
+    hostSaveTimer = setTimeout(() => {
+      hostSaveTimer = null;
+      try {
+        const key = 'omr_host_room_' + cleanRoomCode(proctorState.roomCode);
+        const cands = {};
+        Object.values(proctorState.candidates).forEach(c => {
+          cands[c.id] = Object.assign({}, c, { activity: (c.activity || []).slice(-80) });
+        });
+        localStorage.setItem(key, JSON.stringify({
+          t: Date.now(), roomCode: proctorState.roomCode, hostId: proctorState.myInfo.id,
+          hostInfo: proctorState.hostInfo, candidates: cands, logs: proctorState.logs.slice(0, 40),
+          isLocked: !!proctorState.isLocked, timerEndAt: proctorState.timer.endAt || null, timerTotal: proctorState.timer.totalSeconds || null
+        }));
+        localStorage.setItem('omr_host_room_last', key);
+      } catch (e) {
+        console.warn('[Proctor] Không lưu được trạng thái phòng:', e);
+      }
+    }, 800);
+  }
+  function readSavedHostRoom() {
+    try {
+      const key = localStorage.getItem('omr_host_room_last');
+      if (!key) return null;
+      const s = JSON.parse(localStorage.getItem(key) || 'null');
+      if (!s || !s.roomCode || Date.now() - (s.t || 0) > 6 * 3600 * 1000) return null;
+      if (s.hostInfo && s.hostInfo.status === 'ended') return null;
+      return s;
+    } catch (e) { return null; }
+  }
+
   window.Proctor = {
     // Start creating a room (Teachers & Admin ONLY)
     createRoom(options) {
       if (window.CloudAuth && typeof window.CloudAuth.checkGate === 'function' && !window.CloudAuth.checkGate('proctorCreate', 'Tạo Phòng thi Giám thị (Chỉ dành cho Giáo viên)')) {
         return false;
       }
-      const roomCode = options.roomCode || generateRoomCode();
+      const resume = options.resumeState || null;
+      const roomCode = (resume && resume.roomCode) || options.roomCode || generateRoomCode();
       resetSecurityPins();
-      ensureSigningKeys();
+      pruneOldRoomKeys();
+      useRoomSigningKeys('omr_sig_host_' + cleanRoomCode(roomCode));
       proctorState.role = 'proctor';
       proctorState.roomCode = roomCode;
-      proctorState.hostInfo = {
+      if (resume && resume.hostId && SAFE_ID_RE.test(resume.hostId)) proctorState.myInfo.id = resume.hostId;
+      proctorState.hostInfo = resume ? Object.assign({}, resume.hostInfo) : {
         name: options.hostName || "Giám thị Hội đồng",
         subject: options.subject || "math",
         durationMinutes: parseInt(options.durationMinutes) || (options.subject === 'english' ? 40 : (options.subject === 'physics' || options.subject === 'literature' ? 45 : 90)),
@@ -1314,10 +1797,27 @@
         status: "waiting"
       };
 
+      if (resume) {
+        proctorState.candidates = resume.candidates || {};
+        proctorState.logs = Array.isArray(resume.logs) ? resume.logs : [];
+        proctorState.isLocked = !!resume.isLocked;
+        Object.values(proctorState.candidates).forEach(c => { c.lastSeen = Date.now(); });
+      }
+      ensureMockExamsFor(proctorState.hostInfo.specificCode);
       setupDualChannels(roomCode, true);
 
       // Open Proctor Dashboard
       showProctorDashboard();
+      if (resume) {
+        addLog(`Đã khôi phục phòng thi <b>${roomCode}</b> sau khi tải lại trang (${Object.keys(proctorState.candidates).length} thí sinh).`, 'start');
+        if (proctorState.hostInfo.status === 'in_progress' && resume.timerEndAt) {
+          startHostTimer(resume.timerEndAt, resume.timerTotal);
+        }
+        updateProctorUI();
+        broadcastMessage('PROCTOR_ROOM_ALIVE', roomAlivePayload());
+        startHostPresence();
+        return true;
+      }
       const subLabel = proctorState.hostInfo.subject === 'english' ? 'Tiếng Anh 10 (Unit 4-5)' : (proctorState.hostInfo.subject === 'physics' ? 'Vật lí 10' : (proctorState.hostInfo.subject === 'chemistry' ? 'Hóa học 10' : (proctorState.hostInfo.subject === 'biology' ? 'Sinh học 10' : (proctorState.hostInfo.subject === 'literature' ? 'Ngữ văn 10 (KTTX 4)' : 'Toán 10'))));
       addLog(`Phòng thi <b>${roomCode}</b> đã được khởi tạo bởi <b>${proctorState.hostInfo.name}</b>. Môn: <b>${subLabel}</b>.`);
       updateProctorUI();
@@ -1333,20 +1833,20 @@
         timestamp: Date.now()
       });
 
-      // Standing Proctor discovery heartbeat every 3 seconds while in waiting mode
-      if (proctorState.proctorPresenceTimer) clearInterval(proctorState.proctorPresenceTimer);
-      proctorState.proctorPresenceTimer = setInterval(() => {
-        if (proctorState.role === 'proctor' && proctorState.hostInfo.status === 'waiting') {
-          broadcastMessage('PROCTOR_ROOM_ALIVE', {
-            hostName: proctorState.hostInfo.name,
-            subject: proctorState.hostInfo.subject,
-            durationMinutes: proctorState.hostInfo.durationMinutes,
-            status: proctorState.hostInfo.status,
-            candidatesCount: Object.keys(proctorState.candidates).length,
-            timestamp: Date.now()
-          });
-        }
-      }, 3000);
+      startHostPresence();
+      saveHostState();
+      return true;
+    },
+
+    // Khôi phục phòng thi của giám thị sau khi tải lại trang
+    getSavedHostRoom() { return readSavedHostRoom(); },
+    resumeHostRoom() {
+      const saved = readSavedHostRoom();
+      if (!saved) return false;
+      return this.createRoom({ resumeState: saved });
+    },
+    discardSavedHostRoom() {
+      try { const k = localStorage.getItem('omr_host_room_last'); if (k) localStorage.removeItem(k); localStorage.removeItem('omr_host_room_last'); } catch (e) {}
     },
 
     // Candidate joins an existing room
@@ -1373,13 +1873,29 @@
       }
 
       resetSecurityPins();
-      ensureSigningKeys();
+      pruneOldRoomKeys();
       proctorState.role = 'candidate';
       proctorState.roomCode = roomCode;
       proctorState.myInfo.status = 'waiting';
       proctorState.myInfo.name = options.name || "Thí sinh";
       proctorState.myInfo.className = options.className || "10A";
-      proctorState.myInfo.sbd = options.sbd || (Math.floor(100000 + Math.random() * 900000).toString());
+      // Vào lại cùng phòng trên cùng máy (tải lại trang, mất mạng, đổi Wi-Fi): giữ nguyên mã thí sinh, SBD, mã đề và khóa ký
+      // để giám thị nhận ra và cho làm tiếp (phòng đã khóa vẫn vào lại được).
+      let prev = null;
+      try { prev = JSON.parse(localStorage.getItem('omr_room_me_' + clean) || 'null'); } catch (e) {}
+      const norm = v => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (prev && prev.id && SAFE_ID_RE.test(prev.id) && norm(prev.name) === norm(proctorState.myInfo.name)) {
+        proctorState.myInfo.id = prev.id;
+        proctorState.myInfo.sbd = prev.sbd || proctorState.myInfo.sbd;
+        proctorState.myInfo.examCode = prev.examCode || '';
+        proctorState.isRejoin = true;
+      } else {
+        proctorState.isRejoin = false;
+        try { localStorage.removeItem('omr_room_ans_' + clean); } catch (e) {}
+      }
+      proctorState.myInfo.sbd = options.sbd || proctorState.myInfo.sbd || (Math.floor(100000 + Math.random() * 900000).toString());
+      useRoomSigningKeys('omr_sig_cand_' + clean + '_' + proctorState.myInfo.id);
+      saveCandidateIdentity();
 
       setupDualChannels(roomCode, false);
 
@@ -1388,12 +1904,7 @@
 
       // Initial announcement burst
       setTimeout(() => {
-        broadcastMessage('CANDIDATE_JOIN', {
-          id: proctorState.myInfo.id,
-          name: proctorState.myInfo.name,
-          className: proctorState.myInfo.className,
-          sbd: proctorState.myInfo.sbd
-        });
+        broadcastMessage('CANDIDATE_JOIN', candidateIdentity());
       }, 300);
 
       // UNSTOPPABLE HEARTBEAT: Announce every 2.5s while waiting in room!
@@ -1433,6 +1944,7 @@
       proctorState.isLocked = true;
       proctorState.timer.totalSeconds = proctorState.hostInfo.durationMinutes * 60;
       proctorState.timer.remainingSeconds = proctorState.timer.totalSeconds;
+      ensureMockExamsFor(proctorState.hostInfo.specificCode);
 
       // INSTANT FIX: Immediately transition all waiting candidates to 'taking' at 0s latency!
       Object.values(proctorState.candidates).forEach(c => {
@@ -1442,25 +1954,9 @@
       });
       updateProctorUI();
 
-      // Start Proctor sync timer
-      if (proctorState.timer.intervalId) clearInterval(proctorState.timer.intervalId);
-      proctorState.timer.intervalId = setInterval(() => {
-        if (proctorState.timer.remainingSeconds > 0) {
-          proctorState.timer.remainingSeconds--;
-          updateProctorTimerDisplay();
-          // Periodically sync exact seconds with all candidates
-          if (proctorState.timer.remainingSeconds % 15 === 0) {
-            broadcastMessage('PROCTOR_TIMER_SYNC', {
-              remainingSeconds: proctorState.timer.remainingSeconds,
-              totalSeconds: proctorState.timer.totalSeconds
-            });
-          }
-        } else {
-          clearInterval(proctorState.timer.intervalId);
-          addLog("Hết giờ làm bài phòng thi!", 'alert');
-          broadcastMessage('PROCTOR_FORCE_SUBMIT');
-        }
-      }, 1000);
+      // Đồng hồ giám thị tính theo mốc kết thúc (không trôi khi tab chạy nền)
+      startHostTimer(Date.now() + proctorState.timer.totalSeconds * 1000, proctorState.timer.totalSeconds);
+      saveHostState();
 
       // Broadcast start signal (triple burst across 1.5s to guarantee delivery over Wi-Fi/4G)
       const startPayload = {
@@ -1500,7 +1996,9 @@
       const seconds = minutes * 60;
       proctorState.timer.remainingSeconds += seconds;
       proctorState.timer.totalSeconds += seconds;
+      if (proctorState.timer.endAt) proctorState.timer.endAt += seconds * 1000;
       updateProctorTimerDisplay();
+      saveHostState();
 
       broadcastMessage('PROCTOR_ADD_TIME', { seconds });
       addLog(`Giám thị đã cộng thêm <b>+${minutes} phút</b> làm bài cho toàn phòng.`);
@@ -1574,15 +2072,56 @@
 
     // Candidate notifies progress
     notifyProgress(answered, total, pct, answersSummary = null) {
-      if (proctorState.role === 'candidate') {
-        broadcastMessage('CANDIDATE_PROGRESS', {
-          id: proctorState.myInfo.id,
-          answered,
-          total,
-          pct,
-          answersSummary
-        });
+      if (proctorState.role !== 'candidate' || proctorState.myInfo.status === 'submitted') return;
+      // Lưu bài làm trên máy để tải lại trang không mất bài
+      if (answersSummary && proctorState.roomCode) {
+        try {
+          localStorage.setItem(roomKey('omr_room_ans_'), JSON.stringify({ t: Date.now(), examCode: proctorState.myInfo.examCode, answers: answersSummary }));
+        } catch (e) {}
       }
+      // Gộp tin: tối đa 1 tin/1,2 giây/thí sinh (tô liên tục không làm nghẽn kênh), luôn gửi bản mới nhất
+      proctorState.pendingProgress = Object.assign(candidateIdentity(), { answered, total, pct, answersSummary, vis: document.visibilityState });
+      const flush = () => {
+        proctorState.progressTimer = null;
+        const p = proctorState.pendingProgress;
+        if (!p) return;
+        proctorState.pendingProgress = null;
+        proctorState.lastProgressAt = Date.now();
+        broadcastMessage('CANDIDATE_PROGRESS', p);
+      };
+      if (proctorState.progressTimer) return;
+      const wait = Math.max(0, 1200 - (Date.now() - (proctorState.lastProgressAt || 0)));
+      proctorState.progressTimer = setTimeout(flush, wait);
+    },
+
+    // Giám thị cho thí sinh vào lại từ máy khác: chuyển hồ sơ cũ sang máy mới, gửi kèm bài đang làm
+    approveRejoin(newId) {
+      if (proctorState.role !== 'proctor') return;
+      const req = proctorState.pendingRejoin && proctorState.pendingRejoin[newId];
+      if (!req) return;
+      const old = proctorState.candidates[req.targetId];
+      delete proctorState.pendingRejoin[newId];
+      if (!old) return;
+      delete proctorState.candidates[old.id];
+      old.id = newId;
+      old.status = proctorState.hostInfo.status === 'in_progress' ? 'taking' : 'waiting';
+      old.lastSeen = Date.now();
+      old.offline = false;
+      old.lastWelcome = Date.now();
+      proctorState.candidates[newId] = old;
+      addLog(`Đã cho <b>${old.name}</b> vào lại phòng từ máy mới, tiếp tục mã đề <b>${old.examCode}</b>.`, 'start');
+      broadcastMessage('PROCTOR_WELCOME', {
+        candidateId: newId,
+        hostName: proctorState.hostInfo.name,
+        subject: proctorState.hostInfo.subject,
+        durationMinutes: proctorState.hostInfo.durationMinutes,
+        examCode: old.examCode,
+        status: proctorState.hostInfo.status,
+        remainingSeconds: proctorState.hostInfo.status === 'in_progress' ? proctorState.timer.remainingSeconds : null,
+        resumeAnswers: old.answersSummary || null,
+        candidatesList: getCandidateListSummary().slice(0, 60)
+      });
+      updateProctorUI();
     },
 
     // Proctor opens candidate inspector
@@ -1598,6 +2137,10 @@
       renderCandidateDetailModalContent(cand);
     },
 
+    // Ảnh chụp trạng thái phòng (chỉ đọc, dùng cho kiểm thử/gỡ lỗi)
+    getState() {
+      return JSON.parse(JSON.stringify({ role: proctorState.role, roomCode: proctorState.roomCode, hostInfo: proctorState.hostInfo, candidates: proctorState.candidates, myInfo: proctorState.myInfo, isLocked: proctorState.isLocked, timer: proctorState.timer }));
+    },
     getRoomCode() {
       return proctorState.roomCode || '';
     },
@@ -1714,6 +2257,20 @@
       alert(`Phòng thi: ${statusText}`);
       updateProctorUI();
     },
+    toggleShowKey() {
+      proctorState.showKey = proctorState.showKey === false;
+      renderRoomMatrix();
+      const id = proctorState.inspectingCandidateId;
+      if (id && proctorState.candidates[id]) renderCandidateDetailModalContent(proctorState.candidates[id]);
+    },
+    toggleRoomMatrix() {
+      proctorState.matrixOpen = !proctorState.matrixOpen;
+      renderRoomMatrix();
+    },
+    setMatrixSort(v) {
+      proctorState.matrixSort = v === 'score' ? 'score' : 'join';
+      renderRoomMatrix();
+    },
     closeCandidateDetailModal() {
       proctorState.inspectingCandidateId = null;
       const modal = document.getElementById('candidateDetailModal');
@@ -1765,8 +2322,11 @@
     notifySubmit(results, timeUsedSeconds) {
       if (proctorState.role === 'candidate') {
         proctorState.myInfo.status = 'submitted';
+        if (proctorState.progressTimer) { clearTimeout(proctorState.progressTimer); proctorState.progressTimer = null; proctorState.pendingProgress = null; }
         if (proctorState.roomCode) {
           sessionStorage.setItem('omr_locked_room_' + cleanRoomCode(proctorState.roomCode), 'true');
+          try { localStorage.removeItem(roomKey('omr_room_ans_')); } catch (e) {}
+          saveCandidateIdentity();
         }
         broadcastMessage('CANDIDATE_SUBMIT', {
           id: proctorState.myInfo.id,
@@ -1804,8 +2364,12 @@
             id: proctorState.myInfo.id,
             name: proctorState.myInfo.name
           });
+        } else if (proctorState.role === 'proctor') {
+          // Giám thị chủ động rời phòng: không đề nghị khôi phục nữa
+          this.discardSavedHostRoom();
         }
-        window.location.href = window.location.pathname;
+        // Đợi tin rời phòng gửi xong rồi mới chuyển trang
+        setTimeout(() => { window.location.href = window.location.pathname; }, 350);
       }
     }
   };
@@ -1888,219 +2452,237 @@
     // Body content
     const bodyEl = document.getElementById('candidateDetailBody');
     if (!bodyEl) return;
-
-    const ans = cand.answersSummary || { part1: {}, part2: {}, part3: {} };
-    const p1 = ans.part1 || {};
-    const p2 = ans.part2 || {};
-    const p3 = ans.part3 || {};
-
-    const is1013 = cand.examCode === '1013';
-    const p1Count = is1013 ? 40 : 12;
-
-    // Speed Anomaly Section (if any)
-    let speedAnomalyHtml = '';
-    if (cand.speedAnomalies && cand.speedAnomalies.length > 0) {
-      speedAnomalyHtml = `
-        <div class="p-3.5 bg-amber-50 border-2 border-amber-400 rounded-2xl mb-4 text-amber-950">
-          <div class="font-extrabold text-xs uppercase flex items-center justify-between border-b border-amber-200 pb-1.5 mb-2">
-            <span class="flex items-center gap-1.5 text-amber-800">
-              <i data-lucide="zap" class="w-4 h-4 text-amber-600 animate-pulse"></i>
-              <span>CẢNH BÁO TỐC ĐỘ PHẦN III: NGHI VẤN GIAN LẬN (${cand.speedAnomalies.length} CÂU)</span>
-            </span>
-            <span class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-mono font-bold">GIẢI BẤT THƯỜNG</span>
-          </div>
-          <div class="space-y-1.5 text-xs">
-            ${cand.speedAnomalies.map(a => `
-              <div class="flex items-center justify-between p-2 rounded-xl bg-white border border-amber-200 shadow-xs">
-                <span>Câu <b>${a.qid}</b>: Điền đúng đáp án <b>${a.answer}</b></span>
-                <span class="font-mono font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">⏱️ ${a.elapsedSecs}s</span>
-              </div>
-            `).join('')}
-          </div>
-          <div class="mt-2 text-[11px] text-amber-800/80 italic">
-            * Các câu hỏi tính toán Phần III yêu cầu nháp giải bài. Điền đúng dưới 20 giây là dấu hiệu nghi vấn có đáp án tuồn từ ngoài vào.
-          </div>
-        </div>
-      `;
-    }
-
-    // Build Part 1 Bubble Map
-    let p1Html = '';
-    for (let i = 1; i <= p1Count; i++) {
-      const val = p1[i] || '';
-      const isFilled = !!val;
-      p1Html += `
-        <div class="flex items-center justify-between p-2 rounded-xl ${isFilled ? 'bg-indigo-50 border border-indigo-200' : 'bg-white border border-slate-200'}">
-          <span class="font-bold text-xs ${isFilled ? 'text-indigo-900' : 'text-slate-500'}">C${i}:</span>
-          <span class="w-7 h-7 rounded-full flex items-center justify-center font-extrabold text-xs ${isFilled ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-400 border border-slate-200'}">
-            ${val || '-'}
-          </span>
-        </div>
-      `;
-    }
-
-    // Build Part 2 True/False Map
-    let p2Html = '';
-    if (!is1013) {
-      for (let i = 1; i <= 4; i++) {
-        const qAns = p2[i] || {};
-        p2Html += `
-          <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
-            <div class="font-bold text-xs text-slate-700 flex items-center justify-between border-b border-slate-100 pb-1.5">
-              <span>Câu ${i} (Đúng / Sai)</span>
-            </div>
-            <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
-              ${['a', 'b', 'c', 'd'].map(opt => {
-                const choice = qAns[opt];
-                let badge = '<span class="text-slate-300">-</span>';
-                if (choice === true || choice === 'T' || choice === 'Đ' || choice === 'D') {
-                  badge = '<span class="font-extrabold text-emerald-600 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded">Đ</span>';
-                } else if (choice === false || choice === 'F' || choice === 'S') {
-                  badge = '<span class="font-extrabold text-rose-600 bg-rose-50 border border-rose-300 px-2 py-0.5 rounded">S</span>';
-                }
-                return `
-                  <div class="p-1 rounded bg-slate-50 border border-slate-100">
-                    <span class="text-[10px] text-slate-400 block font-semibold">${opt.toUpperCase()}</span>
-                    ${badge}
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    // Build Part 3 Short Answer Map
-    let p3Html = '';
-    if (!is1013) {
-      for (let i = 1; i <= 6; i++) {
-        const val = p3[i] || '';
-        const isFilled = val !== '' && val !== undefined && val !== null;
-        p3Html += `
-          <div class="flex items-center justify-between p-2 rounded-xl ${isFilled ? 'bg-amber-50 border border-amber-200' : 'bg-white border border-slate-200'}">
-            <span class="font-bold text-xs ${isFilled ? 'text-amber-900' : 'text-slate-500'}">Câu ${i}:</span>
-            <span class="font-mono font-bold text-xs ${isFilled ? 'text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300' : 'text-slate-400'}">
-              ${isFilled ? val : '(Trống)'}
-            </span>
-          </div>
-        `;
-      }
-    }
-
-    // Violations List
-    const violations = cand.violationLogs || [];
-    let violationsHtml = '';
-    if (violations.length === 0) {
-      violationsHtml = `<div class="text-xs text-slate-400 italic py-2">Chưa ghi nhận vi phạm nào. Thí sinh tuân thủ nghiêm túc chế độ Toàn màn hình.</div>`;
-    } else {
-      violationsHtml = `
-        <div class="space-y-1.5 max-h-40 overflow-y-auto">
-          ${violations.map((v, idx) => `
-            <div class="flex items-center justify-between p-2 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
-              <span class="flex items-center gap-1.5">
-                <span class="font-bold">#${idx + 1}</span>
-                <span>${v.desc || v.type}</span>
-              </span>
-              <span class="font-mono text-[11px] text-rose-600">${v.timestamp || '--:--:--'}</span>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    bodyEl.innerHTML = `
-      <!-- Summary Metric Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white border border-slate-200 rounded-2xl p-3">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase">Đã làm</div>
-          <div class="text-xl font-black text-indigo-700 font-mono mt-0.5">
-            ${cand.progress.answered}/${cand.progress.total} <span class="text-xs text-slate-500">(${cand.progress.pct}%)</span>
-          </div>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-3">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase">Vi phạm F11 / Rời tab</div>
-          <div class="text-xl font-black font-mono mt-0.5 ${(cand.tabViolations || 0) > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-            ${cand.tabViolations || 0} lần
-          </div>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-3">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase">Thời gian làm</div>
-          <div class="text-xl font-black text-slate-700 font-mono mt-0.5">
-            ${cand.timeUsedSeconds ? Math.floor(cand.timeUsedSeconds / 60) + 'p' + (cand.timeUsedSeconds % 60) + 's' : 'Đang thi'}
-          </div>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-3">
-          <div class="text-[11px] font-semibold text-slate-400 uppercase">Điểm số OMR</div>
-          <div class="text-xl font-black text-emerald-700 font-mono mt-0.5">
-            ${cand.score !== null ? cand.score.toFixed(2) + 'đ' : 'Chưa nộp'}
-          </div>
-        </div>
-      </div>
-
-      <!-- Part 1 Answer Grid -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
-            <span>PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN (${is1013 ? '40 câu' : '12 câu'})</span>
-          </h4>
-          <span class="text-[11px] text-slate-400">Đáp án chọn: A, B, C, D</span>
-        </div>
-        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
-          ${p1Html}
-        </div>
-      </div>
-
-      ${!is1013 ? `
-        <!-- Part 2 & Part 3 Grids -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Part 2 -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h4 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-                <span>PHẦN II: ĐÚNG / SAI (4 câu)</span>
-              </h4>
-              <span class="text-[11px] text-slate-400">Ý a, b, c, d</span>
-            </div>
-            <div class="space-y-2">
-              ${p2Html}
-            </div>
-          </div>
-
-          <!-- Part 3 -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h4 class="font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
-                <span>PHẦN III: TRẢ LỜI NGẮN (6 câu)</span>
-              </h4>
-              <span class="text-[11px] text-slate-400">Số điền OMR</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              ${p3Html}
-            </div>
-          </div>
-        </div>
-      ` : ''}
-
-      <!-- Violations Timeline -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
-        <h4 class="font-bold text-xs uppercase tracking-wider text-rose-700 flex items-center gap-2">
-          <i data-lucide="shield-alert" class="w-4 h-4"></i>
-          <span>NHẬT KÝ VI PHẠM & THOÁT TOÀN MÀN HÌNH F11</span>
-        </h4>
-        ${violationsHtml}
-      </div>
-    `;
-
+    const keepScroll = bodyEl.scrollTop;
+    bodyEl.innerHTML = buildInspectorHtml(cand);
+    bodyEl.scrollTop = keepScroll;
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
+      try { window.lucide.createIcons({ root: bodyEl }); } catch (e) { window.lucide.createIcons(); }
     }
+  }
+
+  // =====================================================================
+  // SOI BÀI TRỰC TIẾP (giám thị): đáp án đang tô, đúng/sai tạm tính, diễn biến đổi đáp án, bài tự luận
+  // =====================================================================
+  function findExamByCode(code) {
+    const c = String(code || '');
+    if (!c) return null;
+    const lists = [window.EXAM_DATA, window.PHYSICS_EXAM_DATA, window.CHEMISTRY_EXAM_DATA, window.BIOLOGY_EXAM_DATA, window.ENGLISH_EXAM_DATA, window.LITERATURE_EXAM_DATA];
+    for (const l of lists) {
+      if (!Array.isArray(l)) continue;
+      const e = l.find(x => String(x.code) === c);
+      if (e) return e;
+    }
+    return null;
+  }
+  function p3Str(v) {
+    if (Array.isArray(v)) return v.map(x => (x == null ? '' : String(x).trim())).join('').trim();
+    return String(v == null ? '' : v).trim();
+  }
+  function p3Match(u, t) {
+    if (Array.isArray(t)) return t.some(x => p3Match(u, x));
+    if (!u || t == null) return false;
+    const a = String(u).trim().replace(',', '.');
+    const b = String(t).trim().replace(',', '.');
+    if (a === b) return true;
+    const x = parseFloat(a), y = parseFloat(b);
+    return !isNaN(x) && !isNaN(y) && Math.abs(x - y) < 1e-4;
+  }
+  function tfAnsMatches(choice, key) {
+    if (choice === undefined || choice === null || choice === '') return null;
+    const v = (choice === true || choice === 'true' || choice === 'T' || choice === 'Đ' || choice === 'D');
+    return v === key;
+  }
+  // Điểm tạm tính phần trắc nghiệm theo đúng thang của đề (Phần II theo quy chế BGD)
+  function liveScore(exam, sum) {
+    if (!exam || !sum || !Array.isArray(exam.part1)) return null;
+    const sc = exam.scoring || null;
+    const p1List = exam.part1 || [], p2List = exam.part2 || [], p3List = exam.part3 || [];
+    const p1per = sc ? Number(sc.p1) : (p1List.length === 6 ? 0.5 : 0.25);
+    const p3per = sc ? Number(sc.p3) : (p3List.length === 3 ? 1.0 : 0.5);
+    const perQ = sc ? Number(sc.p2PerQ || 1) : 1;
+    const a1 = sum.part1 || {}, a2 = sum.part2 || {}, a3 = sum.part3 || {};
+    let p1c = 0, p2pts = 0, p2c = 0, p3c = 0, done = 0;
+    p1List.forEach(q => { if (a1[q.id]) { done++; if (a1[q.id] === q.answer) p1c++; } });
+    p2List.forEach(q => {
+      const qa = a2[q.id] || {};
+      let n = 0;
+      (q.statements || []).forEach(st => { if (tfAnsMatches(qa[st.id], st.answer)) n++; });
+      p2c += n;
+      if (Object.keys(qa).length) done++;
+      if (!sc && p2List.length === 2) p2pts += n * 0.5;
+      else p2pts += (n >= 4 ? 1 : n === 3 ? 0.5 : n === 2 ? 0.25 : n === 1 ? 0.1 : 0) * perQ;
+    });
+    p3List.forEach(q => { const u = p3Str(a3[q.id]); if (u) { done++; if (p3Match(u, q.accepted || q.answer)) p3c++; } });
+    const r = v => Math.round(v * 100) / 100;
+    const p1 = r(p1c * p1per), p2 = r(p2pts), p3 = r(p3c * p3per);
+    return { p1, p2, p3, total: r(p1 + p2 + p3), p1c, p2c, p3c, done, n1: p1List.length, n2: p2List.length, n3: p3List.length };
+  }
+  function fmtScore(v) { return (Math.round(Number(v || 0) * 100) / 100).toFixed(2).replace('.', ','); }
+  function secondsAgo(ts) {
+    if (!ts) return '—';
+    const d = Math.max(0, Math.round((Date.now() - ts) / 1000));
+    if (d < 60) return d + ' giây trước';
+    return Math.floor(d / 60) + ' phút trước';
+  }
+  function connState(c) {
+    if (c.status === 'submitted' || c.status === 'disqualified') return { cls: 'done', text: 'Đã kết thúc' };
+    if (c.status === 'disconnected') return { cls: 'off', text: 'Đã rời phòng' };
+    if (c.offline) return { cls: 'off', text: 'Mất tín hiệu' };
+    if (c.visible === false) return { cls: 'warn', text: 'Đang ẩn màn hình' };
+    return { cls: 'on', text: 'Đang kết nối' };
+  }
+  function buildInspectorHtml(cand) {
+    const exam = findExamByCode(cand.examCode);
+    const sum = cand.answersSummary || {};
+    const showKey = proctorState.showKey !== false;
+    const live = liveScore(exam, sum);
+    const conn = connState(cand);
+    const changes = Object.values(cand.changeCount || {}).reduce((t, n) => t + n, 0);
+    const cc = cand.changeCount || {};
+    const isLit = exam && String(exam.code).startsWith('40');
+
+    let html = `
+      <div class="pl-toolbar">
+        <span class="pl-conn" data-s="${conn.cls}">${conn.text}</span>
+        <span class="pl-muted">Cập nhật bài: ${secondsAgo(cand.lastAnswerAt)}</span>
+        <button type="button" class="pl-btn" onclick="window.Proctor.toggleShowKey()" aria-pressed="${showKey}">${showKey ? 'Ẩn đúng/sai' : 'Hiện đúng/sai'}</button>
+      </div>
+      <div class="pl-metrics">
+        <div><span>Đã làm</span><b>${cand.progress.answered}/${cand.progress.total}</b><small>${cand.progress.pct}%</small></div>
+        <div><span>${cand.score !== null && cand.score !== undefined ? 'Điểm chính thức' : 'Tạm tính trắc nghiệm'}</span><b class="pl-good">${cand.score !== null && cand.score !== undefined ? fmtScore(cand.score) : (live && showKey ? fmtScore(live.total) : '—')}</b><small>${live && showKey ? `I: ${fmtScore(live.p1)} · II: ${fmtScore(live.p2)} · III: ${fmtScore(live.p3)}` : (isLit ? 'Ngữ văn: giáo viên chấm' : '')}</small></div>
+        <div><span>Đổi đáp án</span><b class="${changes > 5 ? 'pl-warn' : ''}">${changes}</b><small>lần</small></div>
+        <div><span>Rời màn hình / F11</span><b class="${(cand.tabViolations || 0) > 0 ? 'pl-bad' : 'pl-good'}">${cand.tabViolations || 0}</b><small>lần</small></div>
+      </div>`;
+
+    if (!exam) {
+      html += `<div class="pl-note">Máy giám thị chưa có dữ liệu mã đề <b>${cand.examCode || '—'}</b> nên chỉ hiện đáp án thô.</div>`;
+    }
+
+    // ---- Phần I
+    const p1List = exam ? (exam.part1 || []) : Object.keys(sum.part1 || {}).map(k => ({ id: Number(k) }));
+    if (p1List.length && !isLit) {
+      html += `<section class="pl-sec"><h4>Phần I · Trắc nghiệm (${p1List.length} câu)${live && showKey ? ` <em>${live.p1c}/${live.n1} đúng</em>` : ''}</h4><div class="pl-grid p1">`;
+      p1List.forEach(q => {
+        const v = (sum.part1 || {})[q.id] || '';
+        const st = !v ? 'empty' : (!showKey || !q.answer ? 'set' : (v === q.answer ? 'ok' : 'bad'));
+        const ch = cc['I.' + q.id] ? `<i title="Đổi đáp án ${cc['I.' + q.id]} lần">↻${cc['I.' + q.id]}</i>` : '';
+        html += `<div class="pl-cell" data-s="${st}"><span>C${q.id}</span><b>${v || '–'}</b>${showKey && q.answer && v !== q.answer ? `<small>ĐA ${q.answer}</small>` : ''}${ch}</div>`;
+      });
+      html += `</div></section>`;
+    }
+    // ---- Phần II
+    const p2List = exam ? (exam.part2 || []) : [];
+    if (p2List.length && !isLit) {
+      html += `<section class="pl-sec"><h4>Phần II · Đúng/Sai (${p2List.length} câu)${live && showKey ? ` <em>${live.p2c}/${p2List.length * 4} ý đúng · ${fmtScore(live.p2)}đ</em>` : ''}</h4><div class="pl-p2">`;
+      p2List.forEach(q => {
+        const qa = (sum.part2 || {})[q.id] || {};
+        html += `<div class="pl-p2row"><span>Câu ${q.id}</span>`;
+        (q.statements || []).forEach(stt => {
+          const c = qa[stt.id];
+          const has = !(c === undefined || c === null || c === '');
+          const label = !has ? '–' : (tfAnsMatches(c, true) ? 'Đ' : 'S');
+          const m = tfAnsMatches(c, stt.answer);
+          const st = !has ? 'empty' : (!showKey ? 'set' : (m ? 'ok' : 'bad'));
+          const ch = cc['II.' + q.id + stt.id] ? `<i>↻${cc['II.' + q.id + stt.id]}</i>` : '';
+          html += `<div class="pl-cell sm" data-s="${st}"><span>${stt.id})</span><b>${label}</b>${showKey && has && !m ? `<small>ĐA ${stt.answer ? 'Đ' : 'S'}</small>` : ''}${ch}</div>`;
+        });
+        html += `</div>`;
+      });
+      html += `</div></section>`;
+    }
+    // ---- Phần III
+    const p3List = exam ? (exam.part3 || []) : [];
+    if (p3List.length && !isLit) {
+      html += `<section class="pl-sec"><h4>Phần III · Trả lời ngắn (${p3List.length} câu)${live && showKey ? ` <em>${live.p3c}/${live.n3} đúng</em>` : ''}</h4><div class="pl-grid p3">`;
+      p3List.forEach(q => {
+        const u = p3Str((sum.part3 || {})[q.id]);
+        const st = !u ? 'empty' : (!showKey ? 'set' : (p3Match(u, q.accepted || q.answer) ? 'ok' : 'bad'));
+        const ch = cc['III.' + q.id] ? `<i>↻${cc['III.' + q.id]}</i>` : '';
+        html += `<div class="pl-cell" data-s="${st}"><span>Câu ${q.id}</span><b class="mono">${u || '–'}</b>${showKey && st === 'bad' ? `<small>ĐA ${q.answer}</small>` : ''}${ch}</div>`;
+      });
+      html += `</div></section>`;
+    }
+    // ---- Phần IV (tự luận: ghi chú học sinh gõ)
+    const p4List = exam ? (exam.part4 || []) : [];
+    if (p4List.length && !isLit) {
+      html += `<section class="pl-sec"><h4>Phần IV · Tự luận (bài học sinh ghi trên máy)</h4>`;
+      p4List.forEach(q => {
+        const t = String((sum.part4 || {})[q.id] || '').trim();
+        html += `<div class="pl-essay"><span>Câu ${q.id}${q.points ? ` (${String(q.points).replace('.', ',')}đ)` : ''}</span>${t ? `<p>${t}</p>` : '<p class="pl-muted">Chưa ghi gì.</p>'}</div>`;
+      });
+      html += `</section>`;
+    }
+    // ---- Ngữ văn
+    if (sum.literature) {
+      const lit = sum.literature;
+      const ra = lit.readingAnswers || {}, wa = lit.writingAnswers || {};
+      html += `<section class="pl-sec"><h4>Bài làm Ngữ văn</h4>`;
+      Object.keys(ra).filter(k => SAFE_QKEY_RE.test(k)).forEach(k => { const t = String(ra[k] || '').trim(); html += `<div class="pl-essay"><span>Đọc hiểu · Câu ${k}</span>${t ? `<p>${t}</p>` : '<p class="pl-muted">Chưa làm.</p>'}</div>`; });
+      Object.keys(wa).filter(k => SAFE_QKEY_RE.test(k)).forEach(k => {
+        const t = String(wa[k] || '').trim();
+        const words = t ? t.split(/\s+/).filter(Boolean).length : 0;
+        html += `<div class="pl-essay"><span>Viết · ${k} <em>${words} chữ</em></span>${t ? `<p>${t}</p>` : '<p class="pl-muted">Chưa viết.</p>'}</div>`;
+      });
+      html += `</section>`;
+    }
+    // ---- Nghi vấn tốc độ
+    if (cand.speedAnomalies && cand.speedAnomalies.length) {
+      html += `<section class="pl-sec pl-alert"><h4>Điền đúng Phần III quá nhanh (${cand.speedAnomalies.length} câu)</h4><ul class="pl-list">${cand.speedAnomalies.map(a => `<li><span>Câu ${a.qid}: <b>${a.answer}</b></span><span class="mono">${a.elapsedSecs}s · ${a.timestamp || ''}</span></li>`).join('')}</ul></section>`;
+    }
+    // ---- Diễn biến bài làm
+    const act = (cand.activity || []).slice(-60).reverse();
+    html += `<section class="pl-sec"><h4>Diễn biến bài làm (mới nhất trước)</h4>${act.length ? `<ul class="pl-list pl-timeline">${act.map(a => `<li><span class="mono">${a.time}</span><span>${a.key.replace(/^I\./, 'P.I câu ').replace(/^II\.(\d+)/, 'P.II câu $1 ý ').replace(/^III\./, 'P.III câu ').replace(/^IV\./, 'Tự luận câu ')}</span><span><s>${a.from}</s> → <b>${a.to}</b></span></li>`).join('')}</ul>` : '<p class="pl-muted">Chưa có thao tác nào.</p>'}</section>`;
+    // ---- Vi phạm
+    const violations = cand.violationLogs || [];
+    html += `<section class="pl-sec"><h4>Nhật ký vi phạm (rời màn hình, thoát toàn màn hình)</h4>${violations.length ? `<ul class="pl-list pl-viol">${violations.map((v, i) => `<li><span>#${i + 1} ${v.desc || v.type}</span><span class="mono">${v.timestamp || ''}</span></li>`).join('')}</ul>` : '<p class="pl-muted">Chưa ghi nhận vi phạm.</p>'}</section>`;
+    return html;
+  }
+
+  // Bảng soi toàn phòng: mỗi hàng một thí sinh, mỗi ô một câu (cập nhật trực tiếp)
+  function renderRoomMatrix() {
+    const box = document.getElementById('proctorRoomMatrix');
+    if (!box) return;
+    const wrap = document.getElementById('proctorRoomMatrixWrap');
+    if (wrap) wrap.hidden = !proctorState.matrixOpen;
+    const btn = document.getElementById('proctorMatrixToggleBtn');
+    if (btn) btn.setAttribute('aria-pressed', proctorState.matrixOpen ? 'true' : 'false');
+    if (!proctorState.matrixOpen) return;
+    const showKey = proctorState.showKey !== false;
+    let cands = Object.values(proctorState.candidates);
+    if (!cands.length) { box.innerHTML = '<p class="pl-muted">Chưa có thí sinh.</p>'; return; }
+    const rows = cands.map(c => {
+      const exam = findExamByCode(c.examCode);
+      return { c, exam, live: liveScore(exam, c.answersSummary || {}) };
+    });
+    if (proctorState.matrixSort === 'score') {
+      rows.sort((a, b) => ((b.c.score != null ? b.c.score : (b.live ? b.live.total : -1)) - (a.c.score != null ? a.c.score : (a.live ? a.live.total : -1))));
+    }
+    let html = '<table class="pl-matrix"><thead><tr><th>Thí sinh</th><th>Mã đề</th><th>Tạm tính</th><th>Phần I</th><th>Phần II</th><th>Phần III</th></tr></thead><tbody>';
+    rows.forEach(({ c, exam, live }) => {
+      const sum = c.answersSummary || {};
+      const conn = connState(c);
+      const p1 = exam ? (exam.part1 || []).map(q => {
+        const v = (sum.part1 || {})[q.id] || '';
+        const st = !v ? 'empty' : (!showKey ? 'set' : (v === q.answer ? 'ok' : 'bad'));
+        return `<i data-s="${st}" title="Câu ${q.id}: ${v || 'chưa tô'}">${v || '·'}</i>`;
+      }).join('') : '';
+      const p2 = exam ? (exam.part2 || []).map(q => {
+        const qa = (sum.part2 || {})[q.id] || {};
+        let n = 0, filled = 0;
+        (q.statements || []).forEach(st => { if (qa[st.id] !== undefined) filled++; if (tfAnsMatches(qa[st.id], st.answer)) n++; });
+        const st = !filled ? 'empty' : (!showKey ? 'set' : (n === 4 ? 'ok' : (n >= 2 ? 'mid' : 'bad')));
+        return `<i data-s="${st}" title="Câu ${q.id}: ${filled}/4 ý đã chọn${showKey ? ', ' + n + ' ý đúng' : ''}">${showKey && filled ? n : (filled || '·')}</i>`;
+      }).join('') : '';
+      const p3 = exam ? (exam.part3 || []).map(q => {
+        const u = p3Str((sum.part3 || {})[q.id]);
+        const st = !u ? 'empty' : (!showKey ? 'set' : (p3Match(u, q.accepted || q.answer) ? 'ok' : 'bad'));
+        return `<i data-s="${st}" class="w" title="Câu ${q.id}: ${u || 'trống'}">${u || '·'}</i>`;
+      }).join('') : '';
+      const score = c.score != null ? `<b class="pl-good">${fmtScore(c.score)}</b>` : (live && showKey ? fmtScore(live.total) : '—');
+      html += `<tr><td><button type="button" class="pl-name" onclick="window.Proctor.inspectCandidate('${c.id}')"><span class="pl-dot" data-s="${conn.cls}" title="${conn.text}"></span>${c.name}<small>${c.className || ''}</small></button></td><td class="mono">${c.examCode || ''}</td><td class="mono">${score}</td><td><div class="pl-dots">${p1}</div></td><td><div class="pl-dots">${p2}</div></td><td><div class="pl-dots">${p3}</div></td></tr>`;
+    });
+    html += '</tbody></table>';
+    box.innerHTML = html;
   }
 
   // -------------------------------------------------------------
@@ -2151,6 +2733,8 @@
   }
 
   function updateProctorUI() {
+    saveHostState();
+    renderRoomMatrix();
     const candidates = Object.values(proctorState.candidates);
     const totalCount = candidates.length;
     const takingCount = candidates.filter(c => c.status === 'taking' || c.status === 'waiting').length;
@@ -2231,6 +2815,7 @@
                 </span>
               </td>
               <td class="p-3">
+                <div class="pl-rowlive"><span class="pl-dot" data-s="${connState(c).cls}"></span><span>${connState(c).text}</span>${(() => { const lv = (proctorState.showKey !== false && c.score == null) ? liveScore(findExamByCode(c.examCode), c.answersSummary || {}) : null; return lv ? `<b>Tạm tính ${fmtScore(lv.total)}</b>` : ''; })()}</div>
                 <div class="w-full max-w-[140px]">
                   <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
                     <span>${c.progress.answered}/${c.progress.total}</span>
@@ -2499,6 +3084,60 @@
         window.Proctor.notifyViolation('window_blur', tabBlurCount);
       }, 50);
     }
+  });
+
+  // Thanh "khôi phục" sau khi tải lại trang: giám thị mở lại phòng đang coi, thí sinh vào lại phòng đang thi
+  function showResumeBar(html, onYes, onNo) {
+    const old = document.getElementById('plResumeBar');
+    if (old) old.remove();
+    const bar = document.createElement('div');
+    bar.id = 'plResumeBar';
+    bar.className = 'pl-resume';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Khôi phục phòng thi');
+    bar.innerHTML = html;
+    document.body.appendChild(bar);
+    bar.querySelector('[data-yes]').addEventListener('click', () => { bar.remove(); onYes(); });
+    bar.querySelector('[data-no]').addEventListener('click', () => { bar.remove(); if (onNo) onNo(); });
+  }
+  function findActiveCandidateRoom() {
+    let best = null;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k.indexOf('omr_room_me_') !== 0) continue;
+        const v = JSON.parse(localStorage.getItem(k) || 'null');
+        if (!v || !v.name || !(v.status === 'taking' || v.status === 'waiting')) continue;
+        if (Date.now() - (v.t || 0) > 3 * 3600 * 1000) continue;
+        const room = k.slice('omr_room_me_'.length);
+        if (sessionStorage.getItem('omr_locked_room_' + room)) continue;
+        if (!best || v.t > best.t) best = Object.assign({ room }, v);
+      }
+    } catch (e) {}
+    return best;
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!document.getElementById('proctorDashboardScreen')) return;
+    setTimeout(() => {
+      if (proctorState.role) return;
+      const host = readSavedHostRoom();
+      if (host) {
+        const n = Object.keys(host.candidates || {}).length;
+        showResumeBar(
+          `<span><b>Phòng thi ${htmlEscapeStr(host.roomCode)}</b> bạn đang coi chưa kết thúc (${n} thí sinh${host.hostInfo && host.hostInfo.status === 'in_progress' ? ', đang làm bài' : ''}). <small>Your exam room is still open.</small></span><button type="button" data-yes>Mở lại phòng</button><button type="button" data-no>Bỏ qua</button>`,
+          () => { window.Proctor.resumeHostRoom(); },
+          () => { if (confirm('Bỏ phòng thi này? Thí sinh vẫn đang chờ sẽ không còn giám thị.')) window.Proctor.discardSavedHostRoom(); }
+        );
+        return;
+      }
+      const me = findActiveCandidateRoom();
+      if (me) {
+        showResumeBar(
+          `<span>Bạn đang thi <b>phòng ${htmlEscapeStr(formatRoomCode(me.room))}</b> (${htmlEscapeStr(me.name)}). Vào lại để làm tiếp, bài đã tô được giữ nguyên. <small>Rejoin your exam room.</small></span><button type="button" data-yes>Vào lại phòng</button><button type="button" data-no>Không</button>`,
+          () => { window.Proctor.joinRoom({ roomCode: me.room, name: me.name, className: me.className }); }
+        );
+      }
+    }, 1200);
   });
 
   // Check URL query parameters for auto-join (?room=PT-1234)

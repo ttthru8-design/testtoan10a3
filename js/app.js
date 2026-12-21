@@ -91,6 +91,39 @@
     return /^40|^C4/i.test(String(code || '').trim());
   }
 
+  // ===== Đề thi thử cuối HK I (Lí 2011, Hóa 5002, Sinh 6002): chỉ quản trị viên thấy trong danh sách đề.
+  // Tệp dữ liệu chỉ nạp cho quản trị viên, hoặc khi phòng thi phát đúng mã này cho thí sinh.
+  const MOCK_HK1_CODES = ['2011', '5002', '6002'];
+  window.MOCK_HK1_CODE_LIST = MOCK_HK1_CODES;
+  let mockHk1Promise = null;
+  function loadMockHk1Exams() {
+    if (window.MOCK_HK1_LOADED) return Promise.resolve(true);
+    if (!mockHk1Promise) {
+      mockHk1Promise = new Promise(resolve => {
+        const sc = document.createElement('script');
+        sc.src = 'data/mock_hk1_exams.js?v=1';
+        sc.onload = () => resolve(true);
+        sc.onerror = () => { mockHk1Promise = null; resolve(false); };
+        document.head.appendChild(sc);
+      });
+    }
+    return mockHk1Promise;
+  }
+  window.loadMockHk1Exams = loadMockHk1Exams;
+  // Đang thi trong phòng có giám thị (chưa nộp): khóa mọi chế độ xem đáp án
+  function inProctoredRoom() {
+    try { return !!(window.Proctor && typeof window.Proctor.getRoomCode === 'function' && window.Proctor.getRoomCode() && !state.isSubmitted); } catch (e) { return false; }
+  }
+  window.OMR_inProctoredRoom = inProctoredRoom;
+  function isSiteAdminUser() {
+    try { return !!(window.CloudAuth && typeof window.CloudAuth.isAdmin === 'function' && window.CloudAuth.isAdmin()); } catch (e) { return false; }
+  }
+  window.addEventListener('edustudio:auth-changed', () => {
+    if (isSiteAdminUser() && !window.MOCK_HK1_LOADED) {
+      loadMockHk1Exams().then(ok => { if (ok && state.currentScreen === 'lobby') renderLobbyExamList(); });
+    }
+  });
+
   // Get list of all available exams based on selected subject
   function getAvailableExams(explicitSubject) {
     const subj = explicitSubject || state.currentSubject;
@@ -585,7 +618,9 @@
     const listEl = document.getElementById('lobbyExamsList');
     if (!listEl) return;
     const hiddenSet = getSiteHiddenCodesSet();
-    const exams = getAvailableExams().filter(e => !e.isPrivate && e.code !== '1013' && e.code !== '2020' && e.code !== '3012' && !hiddenSet.has(String(e.code)));
+    const adminView = isSiteAdminUser();
+    if (adminView && !window.MOCK_HK1_LOADED) loadMockHk1Exams().then(ok => { if (ok) renderLobbyExamList(); });
+    const exams = getAvailableExams().filter(e => !e.isPrivate && (!e.adminOnly || adminView) && e.code !== '1013' && e.code !== '2020' && e.code !== '3012' && !hiddenSet.has(String(e.code)));
     const isPhys = state.currentSubject === 'physics';
     const isEng = state.currentSubject === 'english';
     const isLit = state.currentSubject === 'literature';
@@ -645,8 +680,14 @@
     else if (cStr.startsWith('10')) switchSubject('math');
 
     if (!checkExamLoginGate()) return;
+    if (MOCK_HK1_CODES.indexOf(cStr) >= 0 && isSiteAdminUser() && !window.MOCK_HK1_LOADED) {
+      loadMockHk1Exams().then(ok => { if (ok) startExamByCode(cStr); else showToast('Không tải được đề thi thử'); });
+      return;
+    }
     const exams = getAvailableExams();
-    const selectedExam = exams.find(e => String(e.code) === cStr);
+    let selectedExam = exams.find(e => String(e.code) === cStr);
+    // Đề chỉ quản trị viên mở (đề thi thử): học sinh chỉ nhận qua phòng thi
+    if (selectedExam && selectedExam.adminOnly && !isSiteAdminUser()) selectedExam = null;
     if (!selectedExam) {
       showToast(`Không tìm thấy mã đề ${cStr}`);
       return;
@@ -3139,7 +3180,7 @@ window.formatEnglishQuestion = formatEnglishQuestion;
             </button>
           `).join('')}
         </div>
-        ${!state.isSubmitted ? `
+        ${!state.isSubmitted && !inProctoredRoom() ? `
           <button type="button" id="examInstantModeToggle"
                   class="px-2 py-0.5 rounded-lg border text-[11px] font-bold transition cursor-pointer ${state.instantFeedbackMode ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800'}"
                   title="Bật/tắt chế độ xem đáp án & lời giải ngay sau khi chọn">
@@ -3179,6 +3220,11 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     const instBtn = document.getElementById('examInstantModeToggle');
     if (instBtn) {
       instBtn.addEventListener('click', () => {
+        if (inProctoredRoom()) {
+          state.instantFeedbackMode = false;
+          showToast('🔒 Đang thi trong phòng có giám thị: không xem đáp án.');
+          return;
+        }
         if (!state.instantFeedbackMode && window.SiteAdmin && typeof window.SiteAdmin.shouldLockInstantMode === 'function' && window.SiteAdmin.shouldLockInstantMode()) {
           showToast('🔒 Quản trị viên đã khóa chế độ Chữa bài ngay.');
           return;
@@ -3938,6 +3984,8 @@ window.formatEnglishQuestion = formatEnglishQuestion;
         if (state.isSubmitted) return;
         if (!state.answers.part4) state.answers.part4 = {};
         state.answers.part4[parseInt(ta.getAttribute('data-p4-note'))] = ta.value;
+        // Phòng thi: gửi bài tự luận cho giám thị xem trực tiếp (Proctor tự gộp tin, tối đa 1 tin/1,2 s)
+        if (window.Proctor && typeof window.Proctor.getRoomCode === 'function' && window.Proctor.getRoomCode()) updateProgress();
       });
     });
 
@@ -4137,7 +4185,8 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       window.Proctor.notifyProgress(answered, total, pct, {
         part1: state.answers.part1,
         part2: state.answers.part2,
-        part3: state.answers.part3
+        part3: state.answers.part3,
+        part4: state.answers.part4 || {}
       });
     }
   }
@@ -5893,6 +5942,12 @@ window.formatEnglishQuestion = formatEnglishQuestion;
     },
     state,
     startRoomExam(config) {
+      if (config && MOCK_HK1_CODES.indexOf(String(config.examCode || '')) >= 0 && !window.MOCK_HK1_LOADED && !config.__mockTried) {
+        // Phòng phát đề thi thử: nạp dữ liệu đề rồi mới vào phòng
+        showToast('Đang tải đề thi…');
+        loadMockHk1Exams().then(() => { window.OMR_APP.startRoomExam(Object.assign({}, config, { __mockTried: true })); });
+        return;
+      }
       let code = config.examCode;
       if (!code) {
         if (config.subject === 'literature') code = '4001';
@@ -5941,8 +5996,34 @@ window.formatEnglishQuestion = formatEnglishQuestion;
       };
 
       state.answers = { part1: {}, part2: {}, part3: {}, part4: {}, selfScore: {}, literature: { p1: "", p2: "" } };
+      // Vào lại phòng giữa giờ (tải lại trang, đổi máy): khôi phục bài đã tô
+      const ra = config.resumeAnswers;
+      if (ra && typeof ra === 'object' && (ra.part1 || ra.part2 || ra.part3 || ra.part4)) {
+        // Dữ liệu đi qua mạng: chỉ nhận đúng dạng đáp án hợp lệ
+        const okKey = k => /^[A-Za-z0-9_-]{1,16}$/.test(String(k));
+        const p1 = {}, p2 = {}, p3 = {}, p4 = {};
+        Object.entries(ra.part1 || {}).forEach(([k, v]) => { if (okKey(k) && /^[A-D]$/.test(String(v))) p1[k] = String(v); });
+        Object.entries(ra.part2 || {}).forEach(([k, o]) => {
+          if (!okKey(k) || !o || typeof o !== 'object') return;
+          const row = {};
+          Object.entries(o).forEach(([sk, v]) => { if (okKey(sk) && (v === true || v === false)) row[sk] = v; });
+          if (Object.keys(row).length) p2[k] = row;
+        });
+        Object.entries(ra.part3 || {}).forEach(([k, v]) => {
+          if (!okKey(k)) return;
+          if (Array.isArray(v)) p3[k] = v.slice(0, 4).map(c => (c != null && /^[0-9,.\-]$/.test(String(c))) ? String(c) : null);
+          else if (typeof v === 'string' && /^[0-9,.\-]{0,6}$/.test(v)) p3[k] = v;
+        });
+        Object.entries(ra.part4 || {}).forEach(([k, v]) => { if (okKey(k) && typeof v === 'string') p4[k] = v.slice(0, 4000); });
+        state.answers.part1 = p1; state.answers.part2 = p2; state.answers.part3 = p3; state.answers.part4 = p4;
+        // Học sinh đã tô mã đề từ lần trước: mở sẵn để làm tiếp
+        state.omrState.codeDigits = String(targetExam.code).split('');
+        state.omrState.isCodeUnlocked = true;
+        setTimeout(() => showToast('Đã khôi phục bài làm trước khi mất kết nối'), 600);
+      }
       state.isSubmitted = false;
       state.results = null;
+      state.instantFeedbackMode = false; // phòng thi: không bao giờ hiện đáp án khi đang làm
 
       const totalSecs = duration * 60;
       let elapsed = 0;
