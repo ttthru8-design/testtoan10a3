@@ -1454,6 +1454,11 @@
   }
 
   function handleBackToLobby() {
+    if (!state.isSubmitted && inProctoredRoom() && state.currentScreen === 'exam') {
+      if (!confirm('Em đang thi trong phòng có giám thị. Thoát khỏi bài sẽ được báo cho giám thị (bài đã tô vẫn được giữ, vào lại phòng để làm tiếp). Vẫn thoát?')) return;
+      try { if (window.OMR_RoomGuard) window.OMR_RoomGuard.report('left_exam'); } catch (e) {}
+    }
+    document.body.classList.remove('pl-in-room');
     const isLitMode = state.currentSubject === 'literature' || document.body.classList.contains('lit-active-room');
     if (!state.isSubmitted) {
       const msg = isLitMode
@@ -1563,6 +1568,11 @@
     const autoFillCodeBtn = document.getElementById('autoFillCodeBtn');
     if (autoFillCodeBtn) {
       autoFillCodeBtn.addEventListener('click', () => {
+        // Phòng thi: thí sinh phải TỰ TÔ mã đề, không có tô nhanh
+        if (inProctoredRoom() || document.body.classList.contains('pl-in-room')) {
+          showToast('Trong phòng thi, em phải tự tô 4 chữ số mã đề trên phiếu.');
+          return;
+        }
         state.omrState.codeDigits = state.assignedTicket.targetCode.split('');
         state.omrState.sbdDigits = state.assignedTicket.sbd.split('');
         renderOmrSheet();
@@ -1574,6 +1584,7 @@
     const drawNewExamBtn = document.getElementById('drawNewExamBtn');
     if (drawNewExamBtn) {
       drawNewExamBtn.addEventListener('click', () => {
+        if (inProctoredRoom() || document.body.classList.contains('pl-in-room')) return;
         if (confirm("Bạn có muốn bốc một mã đề thi ngẫu nhiên mới?")) {
           handleStartExam(true);
         }
@@ -6040,6 +6051,8 @@ window.formatEnglishQuestion = formatEnglishQuestion;
 
       // Hide pause button in room mode
       document.getElementById('pauseTimerBtn')?.classList.add('hidden');
+      // Phòng thi: ẩn tô nhanh mã đề, bốc đề khác
+      document.body.classList.add('pl-in-room');
 
       // Directly enter exam room! Start countdown immediately!
       enterExamRoom();

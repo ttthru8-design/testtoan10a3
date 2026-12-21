@@ -431,10 +431,15 @@
       }
       case 'CANDIDATE_JOIN': {
         const { id, name, className, sbd } = payload;
+        if (proctorState.rejectedIds && proctorState.rejectedIds[id]) {
+          broadcastMessage('PROCTOR_JOIN_REJECTED', { candidateId: id, reason: 'Giám thị không cho vào phòng thi.' });
+          return;
+        }
 
         // 1. Check if candidate was already registered by ID or SBD
         let existing = proctorState.candidates[id];
-        if (!existing && sbd) {
+        // Ghép lại theo SBD chỉ khi CHƯA bắt đầu (đang thi thì máy mới phải được giám thị duyệt → chống mạo danh)
+        if (!existing && sbd && proctorState.hostInfo.status === 'waiting') {
           existing = Object.values(proctorState.candidates).find(c => c.sbd === sbd && (!name || c.name === name));
           if (existing) {
             // Candidate reconnected with new session ID: update mapping
@@ -473,18 +478,41 @@
               playAlertSound();
             }
             return;
+          } else if (proctorState.hostInfo.status === 'ended') {
+            broadcastMessage('PROCTOR_JOIN_REJECTED', { candidateId: id, reason: 'Phòng thi đã kết thúc.' });
+            return;
           } else {
-            // REJECT JOIN! Room is locked!
-            broadcastMessage('PROCTOR_JOIN_REJECTED', {
-              candidateId: id,
-              reason: 'Phòng thi đã bắt đầu làm bài và đã bị KHÓA LẠI! Quy chế thi không cho phép thí sinh vào muộn hoặc thi lại.'
-            });
-            addLog(`<span class="text-rose-600 font-black">⛔ [TỪ CHỐI VÀO PHÒNG]</span> Thí sinh <b>${name}</b> (${className}, SBD: ${sbd}) cố gắng vào nhưng phòng đã bị KHÓA do đang trong giờ làm bài!`);
+            // Người mới khi phòng đã khóa / đang thi: KHÔNG tự cho vào, chờ giám thị quyết định
+            if (!proctorState.pendingAdmit) proctorState.pendingAdmit = {};
+            const known = proctorState.pendingAdmit[id];
+            if (!known) {
+              if (Object.keys(proctorState.pendingAdmit).length >= 40) return; // chống spam
+              proctorState.pendingAdmit[id] = { id, name: name || 'Thí sinh', className: className || '', sbd: sbd || '', at: Date.now() };
+              addLog(`<span class="text-amber-500 font-black">🕒 [XIN VÀO THI MUỘN]</span> <b>${name}</b> (${className || ''}) xin vào phòng. <button type="button" class="pl-approve" onclick="window.Proctor.approveLateJoin('${id}')">Cho vào thi</button> <button type="button" class="pl-approve pl-deny" onclick="window.Proctor.rejectLateJoin('${id}')">Từ chối</button>`, 'alert');
+              playAlertSound();
+              updatePendingBar();
+            }
+            const pk = proctorState.pendingAdmit[id];
+            if (!pk.lastReply || Date.now() - pk.lastReply > 4000) {
+              pk.lastReply = Date.now();
+              broadcastMessage('PROCTOR_WELCOME', {
+                candidateId: id,
+                hostName: proctorState.hostInfo.name,
+                subject: proctorState.hostInfo.subject,
+                durationMinutes: proctorState.hostInfo.durationMinutes,
+                status: 'pending_approval',
+                candidatesList: []
+              });
+            }
             return;
           }
         }
 
-        let assignedCode = payload.examCode;
+        // Mã đề do GIÁM THỊ quyết định; mã thí sinh tự gửi chỉ dùng khi phát ngẫu nhiên và đúng môn của phòng
+        let assignedCode = '';
+        if (payload.examCode && proctorState.hostInfo.codeMode !== 'same' && !(existing && existing.examCode) && examMatchesRoomSubject(payload.examCode)) {
+          assignedCode = payload.examCode;
+        }
         if (!assignedCode) {
           if (existing && existing.examCode) {
             assignedCode = existing.examCode;
@@ -535,6 +563,7 @@
           examCode: assignedCode,
           status: proctorState.hostInfo.status,
           remainingSeconds: proctorState.hostInfo.status === 'in_progress' ? proctorState.timer.remainingSeconds : null,
+          integrity: proctorState.hostInfo.integrity || 'record',
           // Vào lại giữa giờ: gửi kèm bài làm mới nhất giám thị đang giữ (phòng khi máy thí sinh mất dữ liệu)
           resumeAnswers: (proctorState.hostInfo.status === 'in_progress' && candRec && candRec.answersSummary) ? candRec.answersSummary : null,
           candidatesList: getCandidateListSummary().slice(0, 60)
@@ -544,15 +573,17 @@
 
       case 'CANDIDATE_PROGRESS': {
         const { id, answered, total, pct, answersSummary } = payload;
-        // Tin JOIN bị lạc (mạng chập chờn) nhưng thí sinh đang làm bài: tự thêm vào danh sách thay vì bỏ qua
-        if (!proctorState.candidates[id] && payload.name && proctorState.hostInfo.status !== 'waiting') {
-          proctorState.candidates[id] = {
-            id, name: payload.name, className: payload.className || '10A', sbd: payload.sbd || '',
-            examCode: payload.examCode || proctorState.hostInfo.specificCode || '', status: 'taking',
-            progress: { answered: 0, total: total || 0, pct: 0 }, tabViolations: 0, violationLogs: [], score: null, details: null,
-            joinedAt: new Date().toLocaleTimeString('vi-VN'), lastSeen: Date.now()
-          };
-          addLog(`Thí sinh <b>${payload.name}</b> (${payload.className || ''}) được ghi nhận từ dữ liệu bài làm (tin vào phòng bị lạc).`);
+        // Máy chưa có trong danh sách mà gửi bài làm → không tự nhận, đưa vào danh sách chờ giám thị duyệt
+        if (!proctorState.candidates[id]) {
+          if (payload.name && proctorState.hostInfo.status !== 'ended') {
+            handleMessageForProctor('CANDIDATE_JOIN', { id, name: payload.name, className: payload.className, sbd: payload.sbd }, senderId);
+          }
+          break;
+        }
+        // Đang làm bài khi giám thị CHƯA phát hiệu lệnh → tự mở đề trái phép
+        if (proctorState.hostInfo.status === 'waiting' && answered > 0 && !proctorState.candidates[id].earlyFlag) {
+          proctorState.candidates[id].earlyFlag = true;
+          handleMessageForProctor('CANDIDATE_VIOLATION', { id, type: 'early_open', count: proctorState.candidates[id].tabViolations || 0, timestamp: new Date().toLocaleTimeString('vi-VN') }, senderId);
         }
         if (proctorState.candidates[id]) {
           if (payload.examCode && proctorState.candidates[id].examCode !== payload.examCode) proctorState.candidates[id].examCode = payload.examCode;
@@ -561,7 +592,7 @@
           if (answersSummary) {
             proctorState.candidates[id].answersSummary = answersSummary;
           }
-          if (proctorState.candidates[id].status !== 'submitted' && proctorState.candidates[id].status !== 'disqualified') {
+          if (proctorState.candidates[id].status !== 'submitted' && proctorState.candidates[id].status !== 'disqualified' && proctorState.hostInfo.status === 'in_progress') {
             proctorState.candidates[id].status = 'taking';
           }
           if (payload.vis) proctorState.candidates[id].visible = payload.vis !== 'hidden';
@@ -575,7 +606,7 @@
         const cand = proctorState.candidates[id];
         // Ignore violations if candidate has already submitted their exam!
         if (cand && cand.status !== 'submitted' && cand.status !== 'disqualified') {
-          cand.tabViolations = count;
+          if (typeof count === 'number') cand.tabViolations = Math.max(cand.tabViolations || 0, count);
           let vDesc = 'Rời cửa sổ';
           let vIcon = '⚠️';
           if (vType === 'mobile_app_switch') {
@@ -598,7 +629,32 @@
             vDesc = 'Mất tiêu điểm cửa sổ';
           } else if (vType === 'mouse_leave') {
             vDesc = 'Rê chuột ra ngoài màn hình';
+          } else if (vType === 'away') {
+            vDesc = payload.how === 'split' ? '🪟 Thu nhỏ bài thi (chia đôi màn hình / cửa sổ nổi)'
+              : (payload.how === 'blur' ? '🖱️ Bấm sang cửa sổ khác ngoài bài thi' : '🚪 Rời màn hình bài thi (chuyển app/tab, tắt màn hình)');
+            vIcon = '🚪';
+          } else if (vType === 'paste') {
+            vDesc = '📋 Cố dán nội dung vào bài';
+            vIcon = '📋';
+          } else if (vType === 'blocked_key') {
+            vDesc = '⌨️ Bấm phím bị cấm (in, lưu, mở công cụ, chụp màn hình)';
+            vIcon = '⌨️';
+          } else if (vType === 'duplicate_tab') {
+            vDesc = '🗂️ Mở bài thi ở 2 tab cùng lúc';
+            vIcon = '🗂️';
+          } else if (vType === 'early_open') {
+            vDesc = '🚫 Mở đề khi giám thị chưa phát hiệu lệnh';
+            vIcon = '🚫';
+          } else if (vType === 'left_exam') {
+            vDesc = '↩️ Thoát khỏi màn hình làm bài về trang chủ';
+            vIcon = '↩️';
+          } else if (vType === 'auto_collected') {
+            vDesc = '📥 Hệ thống tự thu bài do rời màn hình quá số lần giám thị cho phép';
+            vIcon = '📥';
           }
+          const durTxt = (typeof payload.dur === 'number' && payload.dur > 0) ? ` · ${payload.dur >= 60 ? Math.floor(payload.dur / 60) + ' phút ' : ''}${payload.dur % 60} giây` : '';
+          if (durTxt) vDesc += durTxt;
+          if (typeof payload.dur === 'number' && payload.dur > 0) cand.awaySeconds = (cand.awaySeconds || 0) + payload.dur;
           else if (vType === 'disqualified') {
             vDesc = 'BỊ ĐÌNH CHỈ THI (Vi phạm quá 3 lần)';
             cand.status = 'disqualified';
@@ -621,6 +677,11 @@
         const { id, results, timeUsedSeconds, name, className, sbd, examCode } = payload;
         let cand = proctorState.candidates[id];
         if (!cand) {
+          // Bài nộp từ máy KHÔNG có trong danh sách phòng (chưa được duyệt): không đưa vào bảng điểm
+          addLog(`<span class="text-rose-500 font-black">⚠️ [BÀI NỘP LẠ]</span> Máy chưa được nhận vào phòng (<b>${name || 'không tên'}</b>) gửi bài nộp. Không tính vào bảng điểm.`, 'violation');
+          return;
+        }
+        if (!cand) {
           cand = {
             id,
             name: name || "Thí sinh",
@@ -635,6 +696,22 @@
           proctorState.candidates[id] = cand;
         }
 
+        // Chấm lại trên máy giám thị bằng đáp án cuối cùng (không tin hoàn toàn điểm máy thí sinh gửi)
+        if (payload.answers && typeof payload.answers === 'object') {
+          recordAnswerActivity(cand, payload.answers);
+          cand.answersSummary = payload.answers;
+        }
+        try {
+          const exR = findExamByCode(cand.examCode);
+          if (exR && !String(exR.code).startsWith('40') && cand.answersSummary && !results.forcedBy && typeof results.totalScore === 'number') {
+            const lv = liveScore(exR, cand.answersSummary);
+            if (lv && Math.abs(lv.total - results.totalScore) > 0.011) {
+              addLog(`<span class="text-rose-500 font-black">🧮 [ĐIỂM KHÔNG KHỚP]</span> <b>${cand.name}</b>: máy thí sinh báo <b>${results.totalScore}</b> nhưng chấm lại theo bài tô được <b>${lv.total}</b>. Bảng điểm dùng điểm chấm lại.`, 'violation');
+              cand.reportedScore = results.totalScore;
+              results.totalScore = lv.total;
+            }
+          }
+        } catch (e) {}
         const isForced = !!(results.forcedBy || cand.status === 'disqualified');
         if (isForced) {
           cand.status = 'disqualified';
@@ -728,6 +805,191 @@
       status: c.status
     }));
   }
+
+  function examMatchesRoomSubject(code) {
+    const c = String(code || '');
+    const ex = findExamByCode(c);
+    if (!ex || ex.adminOnly) return false;
+    const pre = { math: '10', physics: '20', english: '30', literature: '40', chemistry: '50', biology: '60' }[proctorState.hostInfo.subject];
+    return !pre || c.startsWith(pre);
+  }
+  function updatePendingBar() {
+    const bar = document.getElementById('proctorPendingBar');
+    if (!bar) return;
+    const list = Object.values(proctorState.pendingAdmit || {});
+    bar.hidden = !list.length;
+    bar.innerHTML = list.length ? `<b>${list.length} thí sinh xin vào thi muộn:</b> ` + list.map(p => `<span class="pl-pend">${p.name} <small>${p.className || ''}</small> <button type="button" class="pl-approve" onclick="window.Proctor.approveLateJoin('${p.id}')">Cho vào</button><button type="button" class="pl-approve pl-deny" onclick="window.Proctor.rejectLateJoin('${p.id}')">Từ chối</button></span>`).join('') : '';
+  }
+  function setWaitingApprovalUI(pending) {
+    let box = document.getElementById('plWaitApproval');
+    const host = document.getElementById('waitingRoomCodeDisplay');
+    if (!box && pending && host) {
+      box = document.createElement('div');
+      box.id = 'plWaitApproval';
+      box.className = 'pl-waitbox';
+      box.setAttribute('role', 'status');
+      box.innerHTML = '<b>Phòng đang thi: đang chờ giám thị cho bạn vào.</b><span>Giám thị sẽ quyết định cho bạn vào thi muộn. Giữ nguyên màn hình này. <small>Waiting for the proctor to admit you.</small></span>';
+      const anchor = host.closest('div');
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+    if (box) box.hidden = !pending;
+  }
+
+  // =====================================================================
+  // GIÁM SÁT TRUNG THỰC (thí sinh, chỉ khi đang làm bài trong phòng)
+  // Ghi nhận khách quan: thời điểm + thời lượng rời bài, gửi giám thị. Không còi hú, không tự chấm 0.
+  // Mức do giám thị chọn khi tạo phòng: off | record (ghi nhận, giám thị quyết định) | strict3/strict5 (tự thu bài).
+  // =====================================================================
+  const Guard = { on: false, away: 0, awayAt: 0, blurTimer: null, splitAt: 0, tabCh: null, wmTimer: null, handlers: [] };
+  function integrityLevel() { return (proctorState.hostInfo && proctorState.hostInfo.integrity) || 'record'; }
+  function reportIntegrity(type, extra) {
+    if (proctorState.role !== 'candidate' || proctorState.myInfo.status !== 'taking') return;
+    broadcastMessage('CANDIDATE_VIOLATION', Object.assign({
+      id: proctorState.myInfo.id, type, count: Guard.away,
+      timestamp: new Date().toLocaleTimeString('vi-VN')
+    }, extra || {}));
+  }
+  function guardNotice(title, text) {
+    let el = document.getElementById('plGuardNotice');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'plGuardNotice';
+      el.className = 'pl-guard';
+      el.setAttribute('role', 'alertdialog');
+      el.setAttribute('aria-modal', 'true');
+      el.innerHTML = '<div class="pl-guard-card"><b data-t></b><p data-x></p><button type="button" data-ok>Tôi hiểu, làm bài tiếp</button></div>';
+      document.body.appendChild(el);
+      el.querySelector('[data-ok]').addEventListener('click', () => { el.hidden = true; });
+    }
+    el.querySelector('[data-t]').textContent = title;
+    el.querySelector('[data-x]').textContent = text;
+    el.hidden = false;
+    try { el.querySelector('[data-ok]').focus(); } catch (e) {}
+  }
+  function guardMax() { const l = integrityLevel(); return l === 'strict3' ? 3 : (l === 'strict5' ? 5 : 0); }
+  function onAwayEnded(dur, how) {
+    Guard.away++;
+    reportIntegrity('away', { dur, how });
+    const max = guardMax();
+    if (max && Guard.away > max) {
+      reportIntegrity('auto_collected', { dur: 0 });
+      guardNotice('Bài thi đã được thu', `Bạn đã rời màn hình bài thi ${Guard.away} lần (giám thị cho phép tối đa ${max}). Hệ thống thu bài với các câu bạn đã tô.`);
+      try { if (window.OMR_APP && typeof window.OMR_APP.forceSubmitExam === 'function') window.OMR_APP.forceSubmitExam(); } catch (e) {}
+      return;
+    }
+    guardNotice('Bạn vừa rời màn hình bài thi',
+      `Lần ${Guard.away}${max ? '/' + max : ''}, ${dur} giây. Giám thị đã được báo thời điểm và thời lượng.` + (max ? ` Quá ${max} lần hệ thống sẽ tự thu bài.` : ' Giám thị sẽ xem xét.'));
+  }
+  function guardOn(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); Guard.handlers.push([target, ev, fn, opt]); }
+  function renderGuardWatermark() {
+    let wm = document.getElementById('plWatermark');
+    if (!wm) {
+      wm = document.createElement('div');
+      wm.id = 'plWatermark';
+      wm.className = 'pl-wm';
+      wm.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(wm);
+    }
+    const me = proctorState.myInfo;
+    const stamp = `${me.name} · ${me.className} · SBD ${me.sbd} · ${formatRoomCode(proctorState.roomCode)} · ${new Date().toLocaleTimeString('vi-VN')}`;
+    wm.textContent = '';
+    for (let i = 0; i < 24; i++) { const sp = document.createElement('span'); sp.textContent = stamp; wm.appendChild(sp); }
+  }
+  function startIntegrityGuard() {
+    if (Guard.on || integrityLevel() === 'off') return;
+    if (window.OMR_ANTICHEAT_ENABLED) return; // hệ thống chống gian lận toàn trang của quản trị đang bật → không đếm trùng
+    Guard.on = true; Guard.away = 0; Guard.awayAt = 0;
+    document.body.classList.add('pl-guarded');
+    const inExam = () => Guard.on && proctorState.myInfo.status === 'taking' && !(window.OMR_APP && window.OMR_APP.state && window.OMR_APP.state.isSubmitted);
+    const leave = (how) => { if (inExam() && !Guard.awayAt) { Guard.awayAt = Date.now(); Guard.how = how; } };
+    const back = () => {
+      if (!Guard.awayAt) return;
+      const dur = Math.max(1, Math.round((Date.now() - Guard.awayAt) / 1000));
+      const how = Guard.how; Guard.awayAt = 0;
+      if (inExam()) onAwayEnded(dur, how);
+    };
+    // Rời trang: chuyển tab/app, tắt màn hình, cuộc gọi đến
+    guardOn(document, 'visibilitychange', () => { if (document.hidden) leave('hidden'); else back(); });
+    // Máy tính: bấm sang cửa sổ khác > 2 giây (không tính máy tính Casio trong trang)
+    const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    if (!touch) {
+      guardOn(window, 'blur', () => {
+        clearTimeout(Guard.blurTimer);
+        Guard.blurTimer = setTimeout(() => {
+          if (document.hasFocus() || document.hidden) return;
+          if (document.activeElement && document.activeElement.tagName === 'IFRAME') return;
+          leave('blur');
+        }, 2000);
+      });
+      guardOn(window, 'focus', () => { clearTimeout(Guard.blurTimer); if (Guard.how === 'blur') back(); });
+    }
+    // Điện thoại: chia đôi màn hình / cửa sổ nổi (không tính lúc bàn phím mở)
+    const checkSplit = () => {
+      if (!touch || !inExam()) return;
+      const typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+      const sh = window.screen.height || 800, sw = window.screen.width || 400;
+      const landscape = window.innerWidth > window.innerHeight;
+      const small = !typing && ((!landscape && (window.innerHeight < sh * 0.6 || window.innerWidth < sw * 0.75)) || (landscape && window.innerWidth < Math.max(sw, sh) * 0.65));
+      if (small && !Guard.awayAt) leave('split');
+      else if (!small && Guard.how === 'split') back();
+    };
+    guardOn(window, 'resize', checkSplit);
+    // Chặn sao chép / dán / chuột phải / bôi đen trong bài (ô chat được dán)
+    const isChat = (t) => t && (t.id === 'roomChatTextInput' || (t.closest && t.closest('#roomChatFloatingContainer')));
+    guardOn(document, 'copy', (e) => { if (inExam() && !isChat(e.target)) e.preventDefault(); });
+    guardOn(document, 'cut', (e) => { if (inExam() && !isChat(e.target)) e.preventDefault(); });
+    guardOn(document, 'paste', (e) => {
+      if (!inExam() || isChat(e.target)) return;
+      e.preventDefault();
+      if (!Guard.pasteAt || Date.now() - Guard.pasteAt > 10000) { Guard.pasteAt = Date.now(); reportIntegrity('paste'); }
+      showFloatingToast('Không được dán nội dung vào bài thi.', 'alert');
+    });
+    guardOn(document, 'contextmenu', (e) => { if (inExam() && !isChat(e.target)) e.preventDefault(); });
+    // Phím in, lưu, xem mã nguồn, công cụ lập trình, chụp màn hình (Windows)
+    guardOn(document, 'keydown', (e) => {
+      if (!inExam()) return;
+      const k = (e.key || '').toLowerCase();
+      const ctrl = e.ctrlKey || e.metaKey;
+      const bad = k === 'f12' || k === 'printscreen' || (ctrl && (k === 'p' || k === 's' || k === 'u')) || (ctrl && e.shiftKey && (k === 'i' || k === 'j' || k === 'c'));
+      if (!bad) return;
+      e.preventDefault();
+      if (!Guard.keyAt || Date.now() - Guard.keyAt > 10000) { Guard.keyAt = Date.now(); reportIntegrity('blocked_key', { key: k.slice(0, 12) }); }
+    });
+    guardOn(document, 'keyup', (e) => { if (inExam() && (e.key || '').toLowerCase() === 'printscreen') { try { navigator.clipboard.writeText(''); } catch (err) {} } });
+    // Tải lại / đóng trang giữa giờ: hỏi lại (bài vẫn được lưu và vào lại được)
+    guardOn(window, 'beforeunload', (e) => { if (inExam()) { e.preventDefault(); e.returnValue = ''; } });
+    // Mở cùng bài ở 2 tab
+    try {
+      Guard.tabCh = new BroadcastChannel('omr_tab_' + cleanRoomCode(proctorState.roomCode) + '_' + proctorState.myInfo.id);
+      Guard.tabId = Math.random().toString(36).slice(2);
+      Guard.tabCh.onmessage = (m) => {
+        if (!m.data || m.data.tab === Guard.tabId) return;
+        if (m.data.t === 'hello') { Guard.tabCh.postMessage({ t: 'here', tab: Guard.tabId }); }
+        if (m.data.t === 'here' && inExam()) {
+          reportIntegrity('duplicate_tab');
+          guardNotice('Bài thi đang mở ở tab khác', 'Chỉ làm bài trên một tab. Hãy đóng tab còn lại. Giám thị đã được báo.');
+        }
+      };
+      Guard.tabCh.postMessage({ t: 'hello', tab: Guard.tabId });
+    } catch (e) {}
+    // Dấu chìm tên + SBD + giờ (ảnh chụp/quay bài bị lộ là biết của ai)
+    renderGuardWatermark();
+    Guard.wmTimer = setInterval(renderGuardWatermark, 30000);
+  }
+  function stopIntegrityGuard() {
+    if (!Guard.on) return;
+    Guard.on = false;
+    Guard.handlers.forEach(([t, ev, fn, opt]) => { try { t.removeEventListener(ev, fn, opt); } catch (e) {} });
+    Guard.handlers = [];
+    clearTimeout(Guard.blurTimer);
+    clearInterval(Guard.wmTimer);
+    try { if (Guard.tabCh) Guard.tabCh.close(); } catch (e) {}
+    Guard.tabCh = null;
+    document.body.classList.remove('pl-guarded');
+    const wm = document.getElementById('plWatermark'); if (wm) wm.remove();
+    const n = document.getElementById('plGuardNotice'); if (n) n.hidden = true;
+  }
+  window.OMR_RoomGuard = { report: reportIntegrity, isOn: () => Guard.on };
 
   function normName(v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); }
   function findSameNameCandidate(name, className, exceptId) {
@@ -932,7 +1194,7 @@
         }
 
         // Auto-start if host status is in_progress while candidate is waiting
-        if (payload.status === 'in_progress' && proctorState.role === 'candidate' && proctorState.myInfo.status === 'waiting') {
+        if (payload.status === 'in_progress' && proctorState.role === 'candidate' && proctorState.myInfo.status === 'waiting' && proctorState.member) {
           proctorState.hostInfo.status = 'in_progress';
           proctorState.isLocked = true;
           if (payload.specificCode) proctorState.myInfo.examCode = payload.specificCode;
@@ -953,6 +1215,9 @@
         }
 
         proctorState.candidatesAcknowledged = true;
+        setWaitingApprovalUI(payload.status === 'pending_approval');
+        if (payload.status !== 'pending_approval') proctorState.member = true;
+        if (payload.integrity) proctorState.hostInfo.integrity = String(payload.integrity);
         proctorState.hostInfo.name = payload.hostName || proctorState.hostInfo.name;
         proctorState.hostInfo.subject = payload.subject || proctorState.hostInfo.subject;
         proctorState.hostInfo.durationMinutes = payload.durationMinutes || proctorState.hostInfo.durationMinutes;
@@ -986,6 +1251,7 @@
         // If candidate was in waiting room and host has already started the exam, start immediately!
         if (payload.status === 'in_progress' && proctorState.myInfo.status !== 'taking' && proctorState.myInfo.status !== 'submitted') {
           proctorState.isLocked = true;
+          proctorState.admitted = true;
           startCandidateExam();
         }
         break;
@@ -994,12 +1260,21 @@
       case 'PROCTOR_START_EXAM': {
         // Hiệu lệnh được gửi 3 lần (và qua nhiều kênh): đã vào bài thì bỏ qua, tránh làm mới bài đang tô
         if (proctorState.myInfo.status === 'taking' || proctorState.myInfo.status === 'submitted') break;
+        // Máy chưa được giám thị nhận vào phòng (đang chờ duyệt) không được mở đề theo hiệu lệnh chung
+        if (Array.isArray(payload.ids) && payload.ids.length < 120 && payload.ids.indexOf(proctorState.myInfo.id) < 0) {
+          setWaitingApprovalUI(true);
+          break;
+        }
+        if (!Array.isArray(payload.ids) && !proctorState.member) break;
+        proctorState.member = true;
         proctorState.hostInfo.status = 'in_progress';
         proctorState.isLocked = true;
         // Tính giờ theo đồng hồ của chính máy thí sinh (đồng hồ điện thoại lệch không làm mất giờ);
         // PROCTOR_TIMER_SYNC 15 s/lần sẽ chỉnh theo số giây còn lại của giám thị.
         proctorState.examStartTime = Date.now();
         proctorState.hostInfo.durationMinutes = payload.durationMinutes || proctorState.hostInfo.durationMinutes;
+        if (payload.integrity) proctorState.hostInfo.integrity = String(payload.integrity);
+        proctorState.admitted = true;
         startCandidateExam();
         break;
       }
@@ -1010,10 +1285,9 @@
           window.OMR_APP.syncTimer(remaining);
         }
         // FAIL-SAFE START: If candidate is still in waiting room when host syncs timer, exam is live!
-        if (proctorState.role === 'candidate' && proctorState.myInfo.status === 'waiting') {
+        if (proctorState.role === 'candidate' && proctorState.myInfo.status === 'waiting' && proctorState.member) {
           proctorState.hostInfo.status = 'in_progress';
           proctorState.isLocked = true;
-          if (payload.examCode) proctorState.myInfo.examCode = payload.examCode;
           startCandidateExam();
         }
         break;
@@ -1042,6 +1316,11 @@
       }
 
       case 'PROCTOR_FORCE_SUBMIT': {
+        // Chỉ thu bài của máy đang làm bài (máy đang chờ duyệt / chưa vào bài thì không có gì để nộp)
+        if (proctorState.myInfo.status !== 'taking') {
+          if (!proctorState.member) { hideWaitingRoomModal(); alert('Phòng thi đã thu bài.'); window.location.href = window.location.pathname; }
+          break;
+        }
         if (window.OMR_APP && typeof window.OMR_APP.forceSubmitExam === 'function') {
           window.OMR_APP.forceSubmitExam();
         }
@@ -1081,6 +1360,8 @@
   }
 
   function startCandidateExam() {
+    // Chốt cuối: chỉ máy đã được giám thị nhận vào phòng mới mở được đề
+    if (!proctorState.member) { setWaitingApprovalUI(true); return; }
     proctorState.myInfo.status = 'taking';
     if (proctorState.candidateHeartbeatTimer) {
       clearInterval(proctorState.candidateHeartbeatTimer);
@@ -1124,6 +1405,7 @@
 
     // Attach in-exam proctor badge
     showInExamProctorBadge();
+    setTimeout(startIntegrityGuard, 400);
   }
 
 
@@ -1792,6 +2074,7 @@
         durationMinutes: parseInt(options.durationMinutes) || (options.subject === 'english' ? 40 : (options.subject === 'physics' || options.subject === 'literature' ? 45 : 90)),
         codeMode: options.codeMode || "random",
         specificCode: options.specificCode || "",
+        integrity: ['off', 'record', 'strict3', 'strict5'].indexOf(options.integrity) >= 0 ? options.integrity : 'record',
         classId: options.classId || "",
         className: options.className || "",
         status: "waiting"
@@ -1850,9 +2133,13 @@
     },
 
     // Candidate joins an existing room
+    // Thí sinh KHÔNG tự mở đề được: chỉ vào bài khi giám thị đã phát hiệu lệnh/duyệt
     forceStartCandidateExam() {
-      if (proctorState.role === 'candidate') {
+      if (proctorState.role !== 'candidate') return;
+      if (proctorState.admitted && proctorState.hostInfo.status === 'in_progress' && proctorState.myInfo.status !== 'taking' && proctorState.myInfo.status !== 'submitted') {
         startCandidateExam();
+      } else {
+        showFloatingToast('⏳ Chờ giám thị phát hiệu lệnh bắt đầu làm bài.', 'info');
       }
     },
 
@@ -1876,6 +2163,8 @@
       pruneOldRoomKeys();
       proctorState.role = 'candidate';
       proctorState.roomCode = roomCode;
+      proctorState.admitted = false;
+      proctorState.member = false;
       proctorState.myInfo.status = 'waiting';
       proctorState.myInfo.name = options.name || "Thí sinh";
       proctorState.myInfo.className = options.className || "10A";
@@ -1964,7 +2253,10 @@
         timestamp: Date.now(),
         examCode: proctorState.hostInfo.specificCode || '2999',
         subject: proctorState.hostInfo.subject,
-        status: 'in_progress'
+        status: 'in_progress',
+        integrity: proctorState.hostInfo.integrity || 'record',
+        // Chỉ thí sinh có trong danh sách của giám thị mới được mở đề (máy đang chờ duyệt thì không)
+        ids: Object.keys(proctorState.candidates).slice(0, 120)
       };
       broadcastMessage('PROCTOR_START_EXAM', startPayload);
       setTimeout(() => { broadcastMessage('PROCTOR_START_EXAM', startPayload); }, 500);
@@ -2092,6 +2384,47 @@
       if (proctorState.progressTimer) return;
       const wait = Math.max(0, 1200 - (Date.now() - (proctorState.lastProgressAt || 0)));
       proctorState.progressTimer = setTimeout(flush, wait);
+    },
+
+    // Giám thị duyệt thí sinh vào muộn
+    approveLateJoin(id) {
+      if (proctorState.role !== 'proctor') return;
+      const p = proctorState.pendingAdmit && proctorState.pendingAdmit[id];
+      if (!p) return;
+      delete proctorState.pendingAdmit[id];
+      const inProg = proctorState.hostInfo.status === 'in_progress';
+      const code = proctorState.hostInfo.codeMode === 'same' && proctorState.hostInfo.specificCode ? proctorState.hostInfo.specificCode : pickRandomExamCode(proctorState.hostInfo.subject);
+      const total = { english: 40, physics: 25, chemistry: 55, biology: 50, literature: 2 }[proctorState.hostInfo.subject] || 22;
+      proctorState.candidates[id] = {
+        id, name: p.name, className: p.className || '10A', sbd: p.sbd || '', examCode: code,
+        status: inProg ? 'taking' : 'waiting', progress: { answered: 0, total, pct: 0 }, tabViolations: 0, violationLogs: [],
+        score: null, details: null, joinedAt: new Date().toLocaleTimeString('vi-VN'), lastSeen: Date.now(), lateAdmitted: true, lastWelcome: Date.now()
+      };
+      addLog(`Đã cho <b>${p.name}</b> vào thi${inProg ? ' muộn' : ''}. Mã đề: <b>${code}</b>`, 'start');
+      broadcastMessage('PROCTOR_WELCOME', {
+        candidateId: id,
+        hostName: proctorState.hostInfo.name,
+        subject: proctorState.hostInfo.subject,
+        durationMinutes: proctorState.hostInfo.durationMinutes,
+        examCode: code,
+        status: proctorState.hostInfo.status,
+        integrity: proctorState.hostInfo.integrity || 'record',
+        remainingSeconds: inProg ? proctorState.timer.remainingSeconds : null,
+        candidatesList: getCandidateListSummary().slice(0, 60)
+      });
+      updatePendingBar();
+      updateProctorUI();
+    },
+    rejectLateJoin(id) {
+      if (proctorState.role !== 'proctor') return;
+      const p = proctorState.pendingAdmit && proctorState.pendingAdmit[id];
+      if (!p) return;
+      delete proctorState.pendingAdmit[id];
+      proctorState.rejectedIds = proctorState.rejectedIds || {};
+      proctorState.rejectedIds[id] = true;
+      broadcastMessage('PROCTOR_JOIN_REJECTED', { candidateId: id, reason: 'Giám thị không cho vào phòng thi.' });
+      addLog(`Đã từ chối <b>${p.name}</b> vào phòng.`);
+      updatePendingBar();
     },
 
     // Giám thị cho thí sinh vào lại từ máy khác: chuyển hồ sơ cũ sang máy mới, gửi kèm bài đang làm
@@ -2328,12 +2661,19 @@
           try { localStorage.removeItem(roomKey('omr_room_ans_')); } catch (e) {}
           saveCandidateIdentity();
         }
+        stopIntegrityGuard();
+        let finalAnswers = null;
+        try {
+          const a = window.OMR_APP && window.OMR_APP.state && window.OMR_APP.state.answers;
+          if (a) finalAnswers = { part1: a.part1 || {}, part2: a.part2 || {}, part3: a.part3 || {} };
+        } catch (e) {}
         broadcastMessage('CANDIDATE_SUBMIT', {
           id: proctorState.myInfo.id,
           name: proctorState.myInfo.name,
           className: proctorState.myInfo.className,
           sbd: proctorState.myInfo.sbd,
           examCode: proctorState.myInfo.examCode,
+          answers: finalAnswers,
           results,
           timeUsedSeconds
         });
@@ -2551,7 +2891,7 @@
         <div><span>Đã làm</span><b>${cand.progress.answered}/${cand.progress.total}</b><small>${cand.progress.pct}%</small></div>
         <div><span>${cand.score !== null && cand.score !== undefined ? 'Điểm chính thức' : 'Tạm tính trắc nghiệm'}</span><b class="pl-good">${cand.score !== null && cand.score !== undefined ? fmtScore(cand.score) : (live && showKey ? fmtScore(live.total) : '—')}</b><small>${live && showKey ? `I: ${fmtScore(live.p1)} · II: ${fmtScore(live.p2)} · III: ${fmtScore(live.p3)}` : (isLit ? 'Ngữ văn: giáo viên chấm' : '')}</small></div>
         <div><span>Đổi đáp án</span><b class="${changes > 5 ? 'pl-warn' : ''}">${changes}</b><small>lần</small></div>
-        <div><span>Rời màn hình / F11</span><b class="${(cand.tabViolations || 0) > 0 ? 'pl-bad' : 'pl-good'}">${cand.tabViolations || 0}</b><small>lần</small></div>
+        <div><span>Rời màn hình bài</span><b class="${(cand.tabViolations || 0) > 0 ? 'pl-bad' : 'pl-good'}">${cand.tabViolations || 0}</b><small>lần${cand.awaySeconds ? ' · tổng ' + (cand.awaySeconds >= 60 ? Math.floor(cand.awaySeconds / 60) + ' phút ' : '') + (cand.awaySeconds % 60) + ' giây' : ''}</small></div>
       </div>`;
 
     if (!exam) {
@@ -2634,7 +2974,7 @@
     html += `<section class="pl-sec"><h4>Diễn biến bài làm (mới nhất trước)</h4>${act.length ? `<ul class="pl-list pl-timeline">${act.map(a => `<li><span class="mono">${a.time}</span><span>${a.key.replace(/^I\./, 'P.I câu ').replace(/^II\.(\d+)/, 'P.II câu $1 ý ').replace(/^III\./, 'P.III câu ').replace(/^IV\./, 'Tự luận câu ')}</span><span><s>${a.from}</s> → <b>${a.to}</b></span></li>`).join('')}</ul>` : '<p class="pl-muted">Chưa có thao tác nào.</p>'}</section>`;
     // ---- Vi phạm
     const violations = cand.violationLogs || [];
-    html += `<section class="pl-sec"><h4>Nhật ký vi phạm (rời màn hình, thoát toàn màn hình)</h4>${violations.length ? `<ul class="pl-list pl-viol">${violations.map((v, i) => `<li><span>#${i + 1} ${v.desc || v.type}</span><span class="mono">${v.timestamp || ''}</span></li>`).join('')}</ul>` : '<p class="pl-muted">Chưa ghi nhận vi phạm.</p>'}</section>`;
+    html += `<section class="pl-sec"><h4>Nhật ký giám sát (rời bài, dán, phím cấm, mở 2 tab…)</h4>${violations.length ? `<ul class="pl-list pl-viol">${violations.map((v, i) => `<li><span>#${i + 1} ${v.desc || v.type}</span><span class="mono">${v.timestamp || ''}</span></li>`).join('')}</ul>` : '<p class="pl-muted">Chưa ghi nhận vi phạm.</p>'}</section>`;
     return html;
   }
 
