@@ -16,7 +16,7 @@
     document.querySelectorAll('#snSubjectBar .lb-orb[data-s]').forEach(function (o) {
       var s = C.by(o.dataset.s); if (o.firstChild) return;
       o.style.setProperty('--c', s.c); o.innerHTML = svg(s.id);
-      var n = document.createElement('small'); n.textContent = s.exams + ' đề'; o.parentNode.appendChild(n);
+      var n = o.parentNode.querySelector('small') || o.parentNode.appendChild(document.createElement('small')); n.textContent = s.exams + ' đề'; // HTML đã giữ sẵn chỗ để không nhảy bố cục
     });
     document.querySelectorAll('#snSubjectBar .mo-world-tab').forEach(function (b) {
       if (b.querySelector('.lb-orb')) return;
@@ -92,8 +92,13 @@
     var s = Math.sin(t); if ((s >= 0) !== front) return; var u = Math.cos(t) * P.r * k, v = s * P.r * k * .3, mx = P.x + u * cr - v * sr, my = P.y + u * sr + v * cr;
     g.globalAlpha = 1; g.fillStyle = r > 6 ? '#f2b866' : '#c9d4f7'; g.beginPath(); g.arc(mx, my, r * (.85 + .25 * s), 0, 7); g.fill();
   }
+  // Quả cầu quay rất chậm khi đứng yên: vẽ 30 khung/giây (máy yếu 15) là đủ mượt, đỡ giật cho điện thoại;
+  // chỉ khi đang chuyển môn mới vẽ mỗi khung.
+  var idleGap = (window.EduLite && EduLite.on) || root.classList.contains('mo-q-low') || (navigator.hardwareConcurrency || 8) <= 4 ? 66 : 33;
   function frame(now) {
-    raf = 0; var dt = Math.min(.05, (now - last) / 1000); last = now;
+    raf = 0;
+    if (!next && flip >= 1 && last && now - last < idleGap) { kick(); return; }
+    var dt = Math.min(.05, (now - last) / 1000); last = now;
     if (next) { flip = Math.max(0, flip - dt * 5); if (!flip) { cur = next; next = null; } } else if (flip < 1) flip = Math.min(1, flip + dt * 2.4);
     var to = rgb(C.by(next || cur).c); col = col.map(function (v, i) { return v + (to[i] - v) * Math.min(1, dt * 6); });
     a += dt * (.16 + 3.2 * (next ? 1 - flip * .4 : Math.pow(1 - flip, 2)));

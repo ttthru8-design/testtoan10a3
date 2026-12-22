@@ -1,6 +1,6 @@
-// Đề thi thử cuối học kì I (chỉ quản trị viên thấy; học sinh chỉ nhận đề trong phòng thi).
+// Đề thi thử cuối học kì I (công khai cho mọi người từ 22/12/2026).
 // Nguồn: 3 file PDF đề thi thử của quản trị viên (Vật lí mã 101, Hóa học mã 301, Sinh học mã 201).
-// Đáp án và lời giải do Claude giải, chưa có đáp án gốc kèm đề.
+// Đáp án đã đối chiếu với file đáp án gốc của quản trị viên.
 // Mã trên web: 2011 (Vật lí), 5002 (Hóa học), 6002 (Sinh học). Sinh bởi perf/mkthi.js.
 (function () {
   'use strict';
@@ -14,7 +14,7 @@
    "setName": "Đề thi thử cuối học kì I",
    "number": 11,
    "timeMinutes": 45,
-   "adminOnly": true,
+   "adminOnly": false,
    "mockHk1": true,
    "scoring": {
     "p1": 0.25,
@@ -406,7 +406,7 @@
    "setName": "Đề thi thử cuối học kì I",
    "number": 2,
    "timeMinutes": 45,
-   "adminOnly": true,
+   "adminOnly": false,
    "mockHk1": true,
    "scoring": {
     "p1": 0.25,
@@ -750,7 +750,7 @@
    "setName": "Đề thi thử cuối học kì I",
    "number": 1,
    "timeMinutes": 45,
-   "adminOnly": true,
+   "adminOnly": false,
    "mockHk1": true,
    "scoring": {
     "p1": 0.25,

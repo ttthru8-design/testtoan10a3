@@ -45,6 +45,8 @@
     bar.insertBefore(pill, bar.firstChild);
     var MAP = { math: 'subjectTabMath', physics: 'subjectTabPhysics', chemistry: 'subjectTabChemistry', biology: 'subjectTabBiology', english: 'subjectTabEnglish', literature: 'subjectTabLiterature' };
     function move() {
+      // Con trượt bị ẩn ở giao diện hiện tại: khỏi đo kích thước (đo = ép dàn trang, gây giật lúc tải)
+      if (getComputedStyle(pill).display === 'none') { var cur = document.getElementById(MAP[subj()] || MAP.math); bar.querySelectorAll('.subject-tab-btn').forEach(function (b) { var on = b === cur; if (b.classList.contains('sn-on') !== on) b.classList.toggle('sn-on', on); }); return; }
       var w = document.documentElement.getAttribute('data-mo-world');
       var btn = (w && bar.querySelector('.mo-world-tab[data-world="' + w + '"]')) || document.getElementById(MAP[subj()] || MAP.math); if (!btn) return;
       bar.querySelectorAll('.subject-tab-btn').forEach(function (b) { var on = b === btn; if (b.classList.contains('sn-on') !== on) b.classList.toggle('sn-on', on); });
@@ -55,7 +57,7 @@
       pill.style.bottom = 'auto';
       pill.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
     }
-    move();
+    requestAnimationFrame(move); // đo sau khi trình duyệt tự dàn trang, không ép dàn trang giữa lúc tải
     window.SNPillMove = move;
     new MutationObserver(move).observe(document.body, { attributes: true, attributeFilter: ['data-subject'] });
     window.addEventListener('resize', move);

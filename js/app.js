@@ -101,7 +101,7 @@
     if (!mockHk1Promise) {
       mockHk1Promise = new Promise(resolve => {
         const sc = document.createElement('script');
-        sc.src = 'data/mock_hk1_exams.js?v=1';
+        sc.src = 'data/mock_hk1_exams.js?v=2';
         sc.onload = () => resolve(true);
         sc.onerror = () => { mockHk1Promise = null; resolve(false); };
         document.head.appendChild(sc);
@@ -389,11 +389,13 @@
       if (startBtnText) startBtnText.innerText = "Bốc đề Toán ngẫu nhiên";
     }
 
-    if (bannerWrapper && bannerWrapper.classList) {
+    // Lần đầu (lúc tải trang) không chạy lại hiệu ứng: đọc offsetWidth sẽ ép trình duyệt dàn trang cả trang ngay giữa lúc tải → giật trên máy yếu
+    if (bannerWrapper && bannerWrapper.classList && switchSubject.__ran) {
       bannerWrapper.classList.remove('ed-banner-morph');
       if (typeof bannerWrapper.offsetWidth === 'number') void bannerWrapper.offsetWidth;
       bannerWrapper.classList.add('ed-banner-morph');
     }
+    switchSubject.__ran = true;
 
     if (window.lucide) window.lucide.createIcons();
     updateTimerDisplay();
@@ -619,7 +621,6 @@
     if (!listEl) return;
     const hiddenSet = getSiteHiddenCodesSet();
     const adminView = isSiteAdminUser();
-    if (adminView && !window.MOCK_HK1_LOADED) loadMockHk1Exams().then(ok => { if (ok) renderLobbyExamList(); });
     const exams = getAvailableExams().filter(e => !e.isPrivate && (!e.adminOnly || adminView) && e.code !== '1013' && e.code !== '2020' && e.code !== '3012' && !hiddenSet.has(String(e.code)));
     const isPhys = state.currentSubject === 'physics';
     const isEng = state.currentSubject === 'english';
@@ -680,7 +681,7 @@
     else if (cStr.startsWith('10')) switchSubject('math');
 
     if (!checkExamLoginGate()) return;
-    if (MOCK_HK1_CODES.indexOf(cStr) >= 0 && isSiteAdminUser() && !window.MOCK_HK1_LOADED) {
+    if (MOCK_HK1_CODES.indexOf(cStr) >= 0 && !window.MOCK_HK1_LOADED) {
       loadMockHk1Exams().then(ok => { if (ok) startExamByCode(cStr); else showToast('Không tải được đề thi thử'); });
       return;
     }

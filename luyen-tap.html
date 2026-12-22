@@ -74,7 +74,7 @@
   <link rel="stylesheet" href="css/heliora.css?v=3">
   <link rel="stylesheet" href="css/proctor-live.css?v=2">
   <link rel="stylesheet" href="css/windows.css?v=1">
-  <link rel="stylesheet" href="css/practice.css?v=1">
+  <link rel="stylesheet" href="css/practice.css?v=2">
   <link rel="stylesheet" href="css/room.css?v=1">
   <link rel="stylesheet" href="css/literature.css?v=1">
 </head>
@@ -119,17 +119,17 @@
       <div class="lb-in">
         <div id="lobbyBannerWrapper">
           <div id="snSubjectBar"><div>
-            <button id="subjectTabMath" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="math"></span><span>Toán 10</span></button>
-            <button id="subjectTabPhysics" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="physics"></span><span>Vật Lí 10</span></button>
-            <button id="subjectTabChemistry" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="chemistry"></span><span>Hóa 10</span></button>
-            <button id="subjectTabBiology" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="biology"></span><span>Sinh 10</span></button>
-            <button id="subjectTabEnglish" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="english"></span><span>Tiếng Anh 10</span></button>
-            <button id="subjectTabLiterature" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="literature"></span><span>Ngữ Văn 10</span></button>
+            <button id="subjectTabMath" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="math"></span><span>Toán 10</span><small>13 đề</small></button>
+            <button id="subjectTabPhysics" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="physics"></span><span>Vật Lí 10</span><small>13 đề</small></button>
+            <button id="subjectTabChemistry" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="chemistry"></span><span>Hóa 10</span><small>2 đề</small></button>
+            <button id="subjectTabBiology" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="biology"></span><span>Sinh 10</span><small>2 đề</small></button>
+            <button id="subjectTabEnglish" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="english"></span><span>Tiếng Anh 10</span><small>15 đề</small></button>
+            <button id="subjectTabLiterature" type="button" class="subject-tab-btn"><span class="lb-orb" data-s="literature"></span><span>Ngữ Văn 10</span><small>24 đề</small></button>
           </div></div>
           <div id="lobbyBannerIcon" hidden></div>
-          <div id="lobbyTermBadge">Toán học 10</div>
-          <h1 id="lobbyBannerTitle">Ôn tập cuối học kì I</h1>
-          <p id="lobbyBannerDesc">10 mã đề 1001–1010 theo ma trận 4 phần. Tô mã đề, làm bài, hệ thống chấm và mở lời giải chi tiết.</p>
+          <div id="lobbyTermBadge">TOÁN HỌC 10 • ÔN TẬP CUỐI HỌC KÌ I</div>
+          <h1 id="lobbyBannerTitle">Ôn cuối học kì&nbsp;I môn Toán 10</h1>
+          <p id="lobbyBannerDesc">10 mã đề 1001–1010 theo ma trận 4 phần. Tô phiếu như thi thật, nộp là có điểm và lời giải.</p>
           <div id="lobbyBannerLearnCallout" class="hidden"><a href="hoc-tap.html">Cần học lại lí thuyết? Mở bài học và 7 mô phỏng Vật Lí 10</a></div>
         </div>
 
@@ -209,7 +209,7 @@
                 </select>
               </label>
               <div id="proctorMockPick" class="lb-fld" hidden>
-                <span>Đề thi thử cuối học kì I (chỉ quản trị viên thấy):</span>
+                <span>Đề thi thử cuối học kì I:</span>
                 <div class="pl-mock" role="group" aria-label="Đề thi thử cuối học kì I">
                   <button type="button" data-mock="2011" data-subj="physics">Vật lí · mã 2011</button>
                   <button type="button" data-mock="5002" data-subj="chemistry">Hóa học · mã 5002</button>
@@ -1235,6 +1235,7 @@
   <script src="data/physics_exams.js?v=hk4-id2"></script>
   <script src="data/chemistry_exams.js?v=1"></script>
   <script src="data/biology_exams.js?v=1"></script>
+  <script src="data/mock_hk1_exams.js?v=2"></script>
   <script src="data/physics_tags.js?v=5"></script>
   <script src="data/physics_hints.js?v=4"></script>
   <script src="data/english_exams.js?v=3-id2"></script>
@@ -1254,21 +1255,21 @@
   <script src="js/learning-plus.js?v=5"></script>
   <script src="js/casio-exam.js?v=12"></script>
   <script src="js/solution-permissions.js?v=3"></script>
-  <script src="js/app.js?v=30"></script>
+  <script src="js/app.js?v=31"></script>
   <script src="js/proctor.js?v=11"></script>
   <script src="maytinh580/js/mn/mn-quest-gen.js?v=3"></script>
   <script src="maytinh580/js/mn/mn-quest.js?v=7"></script>
   <script src="js/fx.js?v=3"></script>
-  <script src="js/studio-night.js?v=7"></script>
+  <script src="js/studio-night.js?v=8"></script>
   <!-- v12: lớp chuyển động (chỉ trình bày, thư viện lỗi thì trang vẫn chạy) -->
   <script src="js/subject-registry.js?v=5"></script>
-  <script src="js/cosmos-data.js?v=5"></script>
+  <script src="js/cosmos-data.js?v=6"></script>
   <script src="js/motion/worlds.js?v=5"></script>
   <script src="js/motion/motion-core.js?v=5"></script>
   <script src="js/motion/motion-ui.js?v=3"></script>
   <script src="js/motion/motion-nav.js?v=2"></script>
   <script src="js/motion/omr-reveal.js?v=2"></script>
-  <script src="js/practice.js?v=4"></script>
+  <script src="js/practice.js?v=5"></script>
   <script src="js/chill-music.js?v=2"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -1394,8 +1395,7 @@
       function refresh() {
         const box = document.getElementById('proctorMockPick');
         if (!box) return;
-        const isAdmin = !!(window.CloudAuth && typeof window.CloudAuth.isAdmin === 'function' && window.CloudAuth.isAdmin());
-        box.hidden = !isAdmin;
+        box.hidden = false; // đề thi thử đã công khai: giáo viên nào tạo phòng cũng chọn nhanh được
       }
       document.addEventListener('click', (ev) => {
         const b = ev.target && ev.target.closest ? ev.target.closest('#proctorMockPick [data-mock]') : null;
@@ -1468,14 +1468,7 @@
           const prefixSubj = { '10': 'math', '20': 'physics', '30': 'english', '40': 'literature', '50': 'chemistry', '60': 'biology' }[customCode.slice(0, 2)];
           if (prefixSubj) subject = prefixSubj;
           const mockList = window.MOCK_HK1_CODE_LIST || [];
-          if (mockList.indexOf(customCode) >= 0) {
-            const isAdmin = !!(window.CloudAuth && typeof window.CloudAuth.isAdmin === 'function' && window.CloudAuth.isAdmin());
-            if (!isAdmin) {
-              alert("Mã đề " + customCode + " là đề thi thử chỉ quản trị viên được phát.");
-              return;
-            }
-            if (typeof window.loadMockHk1Exams === 'function') await window.loadMockHk1Exams();
-          }
+          if (mockList.indexOf(customCode) >= 0 && typeof window.loadMockHk1Exams === 'function') await window.loadMockHk1Exams();
           const allLists = [window.EXAM_DATA, window.PHYSICS_EXAM_DATA, window.CHEMISTRY_EXAM_DATA, window.BIOLOGY_EXAM_DATA, window.ENGLISH_EXAM_DATA, window.LITERATURE_EXAM_DATA];
           const exists = allLists.some(l => Array.isArray(l) && l.some(e => String(e.code) === customCode));
           if (!exists && !confirm("Không tìm thấy mã đề " + customCode + " trên máy này. Học sinh có thể nhận đề khác. Vẫn tạo phòng?")) {
