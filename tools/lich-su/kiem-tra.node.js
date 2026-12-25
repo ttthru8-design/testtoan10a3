@@ -5,7 +5,7 @@ const { bank, exams, topics } = ctx.window.SU10, DC = require('./de-cuong.js');
 let n = 0, fail = 0; const ok = (c, m) => { n++; if (!c) { fail++; console.log('  ✗ ' + m); } };
 const B = Object.entries(bank), sel = (k, s) => B.filter(([, q]) => q.k === k && (s === 'dc' ? q.s === 'de_cuong' : q.s !== 'de_cuong')).map(x => x[0]);
 /* ngân hàng */
-ok(sel('tn', 'dc').length === 67, '67 câu trắc nghiệm đề cương'); ok(sel('ds', 'dc').length === 13, '13 câu Đúng/Sai đề cương'); ok(sel('tl', 'dc').length === 6, '6 câu tự luận đề cương');
+ok(sel('tn', 'dc').length === 67, '67 câu trắc nghiệm đề cương'); ok(sel('ds', 'dc').length === 13, '13 câu Đúng/Sai đề cương'); ok(sel('tl', 'dc').length === 5 && !bank['TL5-1'], '5 câu tự luận đề cương (đã bỏ TL5-1)');
 ok(sel('tn').length === 20, '20 câu trắc nghiệm mới'); ok(sel('ds').length === 10, '10 câu Đúng/Sai mới'); ok(sel('tl').length === 10, '10 câu tự luận mới');
 B.forEach(([id, q]) => {
   ok(q.t >= 1 && q.t <= 6 && topics[q.t], id + ' chủ đề'); ok(['de_cuong', 'moi', 'tham_khao'].includes(q.s), id + ' nguồn');

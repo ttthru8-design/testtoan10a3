@@ -79,6 +79,15 @@ for (let i = 0; i < N; i++) {
   });
   exams.push({ code: String(7001 + i), n: i + 1, p1, p2: mix(e[8]).concat(e[9]), p3: [e[10][0], e[11][0]] });
 }
+/* Câu đề cương đã bỏ (bo: true): thay đúng ô tự luận đó, không ráp lại, để các đề còn lại giữ nguyên. */
+const THAY = { 1: 'TL5-2', 7: 'TL4A-1' }, BO = DC.tl.filter(d => d.bo).map(d => d.id);
+exams.forEach(e => {
+  if (!BO.includes(e.p3[0])) return;
+  const m = THAY[e.n], all = [...e.p1.map(x => x[0]), ...e.p2, e.p3[1]];
+  if (!m || BO.includes(m) || all.some(x => bad.has(m + '|' + x))) { console.error('Đề', e.n, 'cần câu thay khác cho', e.p3[0]); process.exit(1); }
+  e.p3[0] = m;
+});
+BO.forEach(id => delete bank[id]);
 const topics = ['', 'Lịch sử và Sử học', 'Vai trò của Sử học', 'Một số nền văn minh thế giới thời cổ - trung đại', 'Các cuộc cách mạng công nghiệp trong lịch sử thế giới', 'Văn minh Đông Nam Á thời cổ - trung đại', 'Một số nền văn minh trên đất nước Việt Nam (trước năm 1858)'];
 const out = '/* TỆP SINH TỰ ĐỘNG bởi tools/lich-su/rap-de.node.js (seed ' + SEED + '). Đừng sửa tay: sửa de-cuong.js / cau-moi.js rồi chạy lại. */\nwindow.SU10=' + JSON.stringify({ seed: SEED, topics, bank, exams }) + ';\n';
 fs.writeFileSync(path.join(__dirname, '../../data/history10.js'), out);

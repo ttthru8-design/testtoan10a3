@@ -35,7 +35,7 @@ Khi chốt một đáp án, sửa hoặc xóa `alt` của câu đó.
 ## 4. Chỗ đề cương và KNTT viết khác nhau
 
 - **CĐ4B câu 1, mốc lần thứ ba**: KNTT ghi "nửa sau thế kỉ XX", đề cương (tư liệu Cánh Diều) ghi khoảng những năm 40. Web giữ A (những năm 40) theo đề cương; câu tự luận so sánh lần ba và lần tư nhận cả hai cách ghi.
-- **Nhóm tín ngưỡng Đông Nam Á**: KNTT chia ba nhóm là sùng bái tự nhiên, phồn thực, thờ cúng người đã mất. Đề cương chia thờ thần tự nhiên, thần động vật, thờ cúng tổ tiên. Thang điểm tự luận CĐ5 câu 1 nhận cả hai.
+- **Nhóm tín ngưỡng Đông Nam Á**: KNTT chia ba nhóm là sùng bái tự nhiên, phồn thực, thờ cúng người đã mất. Đề cương chia thờ thần tự nhiên, thần động vật, thờ cúng tổ tiên. Câu tự luận CĐ5 câu 1 dùng cách chia này đã được bỏ khỏi web.
 - **CĐ5 câu 11** (thần Lúa): chọn C (thần tự nhiên), theo gợi ý tự luận của đề cương. Lời giải KNTT chỉ ghi thần Lúa bảo trợ nông nghiệp, không nói thuộc nhóm nào.
 
 ## 5. Chỗ nghi in sai trong đề cương (web giữ nguyên bản in)
@@ -50,6 +50,7 @@ Khi chốt một đáp án, sửa hoặc xóa `alt` của câu đó.
 
 ## 6. Phần do web tự đặt, thầy cô nên duyệt
 
-- Thang điểm 6 câu tự luận đề cương (đề cương chỉ có gợi ý, không chia điểm).
+- Thang điểm 5 câu tự luận đề cương đang dùng (đề cương chỉ có gợi ý, không chia điểm).
+- Đã bỏ câu tự luận CĐ5 câu 1 (quan hệ giữa nông nghiệp lúa nước và tín ngưỡng) theo yêu cầu ngày 25/12/2026. Đề 1 thay bằng câu tự luận CĐ5 câu 2, Đề 7 thay bằng câu tự luận CĐ4A.
 - 40 câu bổ sung trong `tools/lich-su/cau-moi.js`: 36 câu tự soạn (`moi`) và 4 câu trắc nghiệm `tham_khao` lấy nguyên văn từ i-quiz. Đáp án 4 câu này do người soạn tự giải.
 - Tư liệu có ghi tên sách trong câu mới được chép qua trang web trung gian, chưa đối chiếu sách giấy. Luật Di sản văn hóa năm 2001 dùng làm tư liệu nay đã được thay bằng luật mới.
