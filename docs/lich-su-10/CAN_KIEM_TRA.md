@@ -2,35 +2,41 @@
 
 Đề cương không in đáp án. Đáp án trên web được giải theo kiến thức SGK Lịch sử 10 (CT 2018), rồi đối chiếu với bảng tham khảo. Người soạn **không có bản SGK giấy để tra từng trang**, chỉ đối chiếu với các trang web ghi trong tệp này và `PHUC_HOI.md`.
 
-Kết quả đối chiếu: 67/67 câu trắc nghiệm khớp bảng tham khảo. Đúng/Sai khớp 50/52 ý.
+**Bộ sách dùng để chốt: Kết nối tri thức với cuộc sống (KNTT).** Đã đối chiếu qua lời giải SGK và sách bài tập (SBT) KNTT trên VietJack, Loigiaihay. Số trang ghi theo các trang đó, bản in của trường có thể lệch.
+
+Kết quả đối chiếu: 67/67 câu trắc nghiệm khớp bảng tham khảo (hai câu nhận thêm một đáp án). Đúng/Sai khớp 50/52 ý.
 
 Muốn đổi đáp án: sửa `tools/lich-su/de-cuong.js`, chạy `node tools/lich-su/rap-de.node.js`, rồi `node tools/lich-su/kiem-tra.node.js`. Bộ đề giữ nguyên, chỉ đáp án thay đổi.
 
-## 1. Hai ý web chọn KHÁC bảng tham khảo (cần chốt trước)
+## 1. Hai ý web chọn KHÁC bảng tham khảo
 
 | Câu | Bảng tham khảo | Web đang dùng | Lí do |
 |---|---|---|---|
-| CĐ4B, câu 2, ý d: "Cách mạng công nghiệp lần thứ ba đã mở ra kỷ nguyên chinh phục vũ trụ" | S (?) | **Đúng** | Tài liệu tóm tắt bài 9 (bộ Cánh Diều) liệt kê "chinh phục vũ trụ" trong thành tựu thời hiện đại. Các mốc 1957, 1961, 1969 đều thuộc giai đoạn của lần thứ ba. Chưa đối chiếu được với SGK giấy. |
-| CĐ5, câu 3, ý c: "Lễ hội té nước … được tổ chức ở nhiều thời điểm khác nhau" | Đ | **Sai** | Bản đầy đủ của tư liệu (phần đề cương đã lược) ghi lễ hội "được tổ chức cùng một mốc thời gian". VietJack và Toploigiai cũng chấm ý này sai. |
+| CĐ4B câu 2, ý d: "mở ra kỷ nguyên chinh phục vũ trụ" | S (?) | **Đúng** | **SBT KNTT câu 3 tr. 44**: thành tựu cơ bản của lần thứ ba là "máy tính, rô-bốt, internet, vệ tinh nhân tạo". |
+| CĐ5 câu 3, ý c: lễ hội té nước "ở nhiều thời điểm khác nhau" | Đ | **Sai** | Không tìm thấy mục này trong phần KNTT đã tra. Dựa vào bản đầy đủ của chính tư liệu (Chân trời sáng tạo): "được tổ chức cùng một mốc thời gian". |
 
-## 2. Câu có hai đáp án đều có lý
+## 2. Câu web nhận hai đáp án
 
-- **CĐ3, câu 8** (yếu tố thúc đẩy toán học Ai Cập): bảng tham khảo ghi C (?). Phương án B "nhu cầu tính toán trong xây dựng" cũng có cơ sở. **Web đang tính đúng cả B và C.** Khi chốt một đáp án, sửa hoặc xóa `alt` của câu `DC3-08`.
+- **CĐ5 câu 13** (đặc điểm tín ngưỡng bản địa): bảng tham khảo ghi D. Lời giải KNTT tr. 54 viết tín ngưỡng bản địa có trước khi chịu ảnh hưởng bên ngoài và "được bảo tồn trong quá trình phát triển", **gần trùng phương án A**. D trùng gợi ý tự luận của đề cương. Web tính đúng cả A và D. **Nên hỏi thầy cô câu này.**
+- **CĐ3 câu 8** (toán học Ai Cập): lời giải KNTT chỉ liệt kê thành tựu, không nêu nguyên nhân, nên chưa phân định được B hay C. Web tính đúng cả hai.
 
-## 3. Các chỗ có dấu (?) mà web theo bảng tham khảo
+Khi chốt một đáp án, sửa hoặc xóa `alt` của câu đó.
 
-| Câu | Web dùng | Điều cần xem lại |
+## 3. Các chỗ có dấu (?) sau khi đối chiếu KNTT
+
+| Câu | Web dùng | KNTT |
 |---|---|---|
-| CĐ4A câu 1, ý a | S | Đoạn trích chủ yếu nói về sản xuất, chưa "toàn diện". Có trang chọn Đúng. |
-| CĐ4A câu 1, ý b | Đ | Toploigiai chọn Sai (máy kéo sợi, máy dệt có trước máy hơi nước). Lazi chọn Đúng. |
-| CĐ4A câu 2, ý c | Đ | Cách nói Anh, Mỹ, Đức cùng "khởi đầu" lần thứ hai tùy bộ sách. |
-| CĐ4A câu 4, ý d | Đ | Tư liệu ghi Ê-đi-xơn "hoàn thiện phát minh", ý hỏi ghi "phát minh". |
-| CĐ5 câu 2, ý d | Đ | Người Bồ Đào Nha chiếm Ma-lắc-ca từ 1511, nhưng tư liệu coi thánh lễ 1521 ở Phi-líp-pin là đầu tiên ở Đông Nam Á. |
+| CĐ4A câu 1, ý a | S | Phù hợp: KNTT tr. 44 xét ý nghĩa trên kinh tế, xã hội, văn hóa; đoạn trích chỉ nói sản xuất, kinh tế. |
+| CĐ4A câu 1, ý b | Đ | **Chưa chắc.** Tư liệu ủng hộ Đúng, nhưng KNTT tr. 40 có máy kéo sợi Gien-ni (1764) trước máy hơi nước (1784), nên chữ "lần đầu tiên" có thể bị chấm Sai. **Nên hỏi thầy cô.** |
+| CĐ4A câu 2, ý c | Đ | Ủng hộ: SBT KNTT câu 6 tr. 40, lần thứ hai diễn ra mạnh mẽ ở Anh, Pháp, Đức, Mỹ, Nhật Bản. |
+| CĐ4A câu 4, ý d | Đ | Ủng hộ: SBT KNTT câu 8 tr. 40, Ê-đi-xơn phát minh ra bóng đèn sợi đốt trong. |
+| CĐ5 câu 2, ý d | Đ | Ủng hộ: KNTT tr. 54, Công giáo vào Phi-líp-pin đầu thế kỉ XVI rồi mới tới nhiều nước khác. |
 
-## 4. Câu trắc nghiệm có thể bị hỏi lại
+## 4. Chỗ đề cương và KNTT viết khác nhau
 
-- **CĐ5 câu 11**: thờ thần Lúa. Chọn C (thần tự nhiên) theo gợi ý tự luận của chính đề cương. Một số tài liệu xếp vào tín ngưỡng phồn thực.
-- **CĐ5 câu 13**: chọn D. Phương án A cũng có ý đúng.
+- **CĐ4B câu 1, mốc lần thứ ba**: KNTT ghi "nửa sau thế kỉ XX", đề cương (tư liệu Cánh Diều) ghi khoảng những năm 40. Web giữ A (những năm 40) theo đề cương; câu tự luận so sánh lần ba và lần tư nhận cả hai cách ghi.
+- **Nhóm tín ngưỡng Đông Nam Á**: KNTT chia ba nhóm là sùng bái tự nhiên, phồn thực, thờ cúng người đã mất. Đề cương chia thờ thần tự nhiên, thần động vật, thờ cúng tổ tiên. Thang điểm tự luận CĐ5 câu 1 nhận cả hai.
+- **CĐ5 câu 11** (thần Lúa): chọn C (thần tự nhiên), theo gợi ý tự luận của đề cương. Lời giải KNTT chỉ ghi thần Lúa bảo trợ nông nghiệp, không nói thuộc nhóm nào.
 
 ## 5. Chỗ nghi in sai trong đề cương (web giữ nguyên bản in)
 
