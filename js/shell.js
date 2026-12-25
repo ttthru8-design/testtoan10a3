@@ -35,6 +35,7 @@
       { h: 'cosmic-academy.html', t: { vi: 'Cosmic Academy', en: 'Cosmic Academy' }, d: { vi: 'Luyện chuyên lớp 8 và 9', en: 'Advanced maths for Grades 8 and 9' }, soon: 1 }] },
     { id: 'practice', t: { vi: 'Luyện tập', en: 'Practice' }, d: { vi: 'Làm đề, sai, sửa, làm lại.', en: 'Attempt, miss, fix, repeat.' }, items: [
       { h: 'luyen-tap.html', t: { vi: 'Phòng luyện đề', en: 'Practice exams' }, d: { vi: 'Tô phiếu OMR, chấm ngay', en: 'OMR answer sheet, instant marking' } },
+      { h: 'lich-su.html', t: { vi: 'Lịch sử 10', en: 'History 10' }, d: { vi: '10 đề thi thử, ôn đề cương theo chủ đề', en: '10 mock papers and study guide review' } },
       { h: go('join'), t: { vi: 'Vào phòng thi', en: 'Join an exam room' }, d: { vi: 'Nhập mã do giáo viên gửi', en: 'Enter the code from your teacher' } },
       { h: 'solution-library.html', t: { vi: 'Thư viện lời giải', en: 'Solution library' }, d: { vi: 'Tra câu hỏi bằng mã sáu chữ số', en: 'Look up any question by its six-digit ID' } },
       { h: go('sprint'), t: { vi: 'Luyện nhanh 10 câu', en: '10-question sprint' }, d: { vi: 'Giải thích ngay sau mỗi câu', en: 'An explanation after every question' } },
@@ -56,7 +57,7 @@
       { h: go('admin'), t: { vi: 'Quản trị', en: 'Administration' }, d: { vi: 'Người dùng, duyệt giáo viên', en: 'Users and teacher approval' }, role: 'admin', sec: { vi: 'Quản trị', en: 'Admin' } },
       { h: 'do-phu-song-ngu.html', t: { vi: 'Độ phủ song ngữ', en: 'Language coverage' }, d: { vi: 'Nội dung nào đã có tiếng Anh', en: 'What has been translated so far' }, role: 'admin' }] }
   ];
-  var BELONG = { 'mon-hoc': 'explore', 'mo-phong': 'explore', 'kho-cong-thuc': 'explore', 'tu-vung': 'explore', 'giang-sinh': 'explore', 'hoc-tap': 'learn', 'toan-song-ngu': 'learn', sat: 'learn', 'cosmic-academy': 'learn', 'luyen-tap': 'practice', 'solution-library': 'practice', 'khong-gian': 'me', 'do-phu-song-ngu': 'me' };
+  var BELONG = { 'mon-hoc': 'explore', 'mo-phong': 'explore', 'kho-cong-thuc': 'explore', 'tu-vung': 'explore', 'giang-sinh': 'explore', 'hoc-tap': 'learn', 'toan-song-ngu': 'learn', sat: 'learn', 'cosmic-academy': 'learn', 'luyen-tap': 'practice', 'lich-su': 'practice', 'solution-library': 'practice', 'khong-gian': 'me', 'do-phu-song-ngu': 'me' };
   // Khách: báo trước mục nào sẽ hỏi đăng nhập (chỉ là nhãn; cổng quyền vẫn ở cloud-auth.js và máy chủ)
   var LOCK = /#go=(geo|note|sprint|handbook|notebook|class|join|teacher|proctor)$|hoc-tap\.html#sim=/;
   var guest = function () { return !hasSession(); };

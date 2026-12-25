@@ -42,10 +42,10 @@
       b.className = 'mo-world-tab';
       b.setAttribute('data-world', s.id);
       b.setAttribute('aria-pressed', 'false');
-      b.setAttribute('aria-label', s.name + ' — đang được chuẩn bị');
+      b.setAttribute('aria-label', s.name + (s.href ? ', ' + s.note + ', mở trang riêng' : ' — đang được chuẩn bị'));
       b.style.setProperty('--wt-acc', s.accent);
-      b.innerHTML = svg(s.icon) + '<span>' + s.label + '</span><em>Sắp có</em>';
-      b.addEventListener('click', function () { openPrep(s.id); });
+      b.innerHTML = svg(s.icon) + '<span>' + s.label + '</span><em>' + (s.note || 'Sắp có') + '</em>';
+      b.addEventListener('click', function () { if (s.href) location.href = s.href; else openPrep(s.id); });
       bar.appendChild(b);
     });
     // 4 môn AVAILABLE: chỉ NGHE thêm (listener của app.js vẫn chạy như cũ)

@@ -1,7 +1,7 @@
 /* =====================================================================
    Heliora — Danh mục 7 môn học (metadata, chỉ đọc)
    - AVAILABLE: môn đang chạy thật — mọi hành vi do app.js (switchSubject) xử lý.
-   - PREPARING: chỉ có không gian giới thiệu. KHÔNG có đề, bài tập, lời giải.
+   - PREPARING: chưa nối vào app.js. Có `href` thì tab dẫn sang trang riêng của môn (Lịch sử: lich-su.html).
    Khi có PDF học liệu chính thức, bổ sung vào `resources` (chapters/lessons…)
    rồi chuyển status → 'AVAILABLE' và nối vào app.js. Không cần đổi giao diện.
    ===================================================================== */
@@ -14,7 +14,7 @@
     { id: 'literature', label: 'Ngữ Văn 10',    name: 'Ngữ Văn 10',    status: 'AVAILABLE', appSubject: 'literature', tabId: 'subjectTabLiterature', accent: '#fb7185', world: 'Literature World' },
     { id: 'chemistry',  label: 'Hóa 10',    name: 'Hóa học 10',    status: 'AVAILABLE', appSubject: 'chemistry',  tabId: 'subjectTabChemistry',  accent: '#a78bfa', world: 'Chemistry World' },
     { id: 'biology',    label: 'Sinh 10',   name: 'Sinh học 10',   status: 'AVAILABLE', appSubject: 'biology',    tabId: 'subjectTabBiology',    accent: '#86efac', world: 'Biology World' },
-    { id: 'history',    label: 'Sử 10',     name: 'Lịch sử 10',    status: 'PREPARING', appSubject: null, accent: '#fcd34d', world: 'History World', icon: 'landmark',
+    { id: 'history',    label: 'Sử 10',     name: 'Lịch sử 10',    status: 'PREPARING', appSubject: null, accent: '#fcd34d', world: 'History World', icon: 'landmark', href: 'lich-su.html', note: '10 đề',
       resources: { pdf: [], chapters: [], lessons: [], questions: [], solutions: [] } }
   ];
   var byId = {};

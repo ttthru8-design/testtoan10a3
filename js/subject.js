@@ -45,9 +45,10 @@
       model: { vi: 'Một quyển sách đang mở với các dòng chữ. Đây là hình minh họa.', en: 'An open book with lines of text. This is an illustration.' }
     },
     history: {
-      lead: { vi: 'Không gian đã mở, nội dung thì chưa. Đề và bài học sẽ xuất hiện khi có tài liệu được kiểm chứng.', en: 'The space is open but the content is not ready. Papers and lessons will appear once sources have been checked.' },
-      start: [], gap: { vi: 'Chưa có đề, bài học hay mô phỏng Lịch sử.', en: 'No history papers, lessons or simulations yet.' },
-      model: { vi: 'Một trục thời gian không gắn năm, vì chưa có nội dung đã kiểm chứng để đặt lên đó.', en: 'A timeline without dates, because there is no verified content to place on it yet.' }
+      lead: { vi: '10 đề thi thử cuối học kì I và 6 chủ đề ôn đề cương, câu nào cũng có giải thích.', en: '10 mock papers for the end of semester 1 and 6 study guide topics, every question explained.' },
+      start: [['lich-su.html#on=1', { vi: 'Ôn đề cương từ chủ đề 1, câu sai sẽ quay lại', en: 'Review the study guide from topic 1; missed questions come back' }], ['lich-su.html#de=1', { vi: 'Làm Đề 1 trong 45 phút', en: 'Take Paper 1 in 45 minutes' }], ['lich-su.html', { vi: 'Xem lại câu sai rồi làm đề tiếp theo', en: 'Redo what you missed, then take the next paper' }]],
+      gap: { vi: 'Chưa có bài học theo giáo trình hay mô phỏng Lịch sử.', en: 'No textbook lessons or history simulations yet.' },
+      model: { vi: 'Một trục thời gian không gắn năm, chỉ là hình minh họa.', en: 'A timeline without dates, for illustration only.' }
     }
   };
   var ids = C.subjects.map(function (s) { return s.id; }), cur = ids.indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : 'math';
@@ -67,7 +68,7 @@
     var sims = (window.SimRegistry || []).filter(function (x) { return x.subject === cur; }), arts = (window.VaultIndex || []).filter(function (x) { return x.s === cur; }), cols = '';
     if (sims.length) cols += '<section><h2>' + L({ vi: sims.length + ' mô phỏng', en: sims.length + ' simulations' }) + '</h2><ul class="rows">' + sims.map(function (x) { return row(x.existing ? x.href : sim(x.id), L(x.title), L(LV[x.level - 1])); }).join('') + '</ul></section>';
     if (arts.length) cols += '<section><h2>' + L({ vi: arts.length + ' kỹ thuật Dark Arts', en: arts.length + ' Dark Arts techniques' }) + '</h2><ul class="rows">' + arts.slice(0, 10).map(function (x) { return row('kho-cong-thuc.html#v=' + x.id, L(x.t), DF[x.d] ? L(DF[x.d]) : ''); }).join('') + '</ul>' + (arts.length > 10 ? '<a class="b2" href="kho-cong-thuc.html">' + L({ vi: 'Xem tất cả trong Dark Arts', en: 'See all of them in Dark Arts' }) + '</a>' : '') + '</section>';
-    var rest = []; if (s.exams) rest.push(row(go(cur), L({ vi: s.exams + ' đề luyện tập', en: s.exams + (s.exams === 1 ? ' practice paper' : ' practice papers') }))); (d.more || []).forEach(function (x) { rest.push(row(x[0], L(x[1]))); });
+    var rest = []; if (s.exams) rest.push(row(s.href || go(cur), L({ vi: s.exams + ' đề luyện tập', en: s.exams + (s.exams === 1 ? ' practice paper' : ' practice papers') }))); (d.more || []).forEach(function (x) { rest.push(row(x[0], L(x[1]))); });
     if (rest.length) cols += '<section><h2>' + L({ vi: 'Luyện và học thêm', en: 'Practise and go further' }) + '</h2><ul class="rows">' + rest.join('') + '</ul></section>';
     H += '<div class="sj-cols">' + cols + '</div>';
     $('sjBody').innerHTML = H; $('sjFall').innerHTML = s.art;
