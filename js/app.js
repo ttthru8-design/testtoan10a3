@@ -188,7 +188,9 @@
     const practice2020Box = document.getElementById('lobbyPractice2020Box');
     const practice3012Box = document.getElementById('lobbyPractice3012Box');
     const physicsLearnBox = document.getElementById('lobbyPhysicsLearnBox');
+    const englishSpeakingBox = document.getElementById('lobbyEnglishSpeakingBox');
     const bannerLearnCallout = document.getElementById('lobbyBannerLearnCallout');
+    const bannerSpeakingCallout = document.getElementById('lobbyBannerSpeakingCallout');
     const startBtnText = document.getElementById('lobbyStartBtnText');
     const catalogBadge = document.getElementById('examCatalogBadge');
 
@@ -241,7 +243,9 @@
       if (practice2020Box) practice2020Box.classList.add('hidden');
       if (practice3012Box) practice3012Box.classList.add('hidden');
       if (physicsLearnBox) physicsLearnBox.classList.add('hidden');
+      if (englishSpeakingBox) englishSpeakingBox.classList.add('hidden');
       if (bannerLearnCallout) bannerLearnCallout.classList.add('hidden');
+      if (bannerSpeakingCallout) bannerSpeakingCallout.classList.add('hidden');
       if (startBtnText) startBtnText.innerText = "Bốc đề Văn ngẫu nhiên";
 
       // Toggle dedicated Literature Atelier Hub vs standard STEM catalog
@@ -289,7 +293,9 @@
       if (practice2020Box) practice2020Box.classList.add('hidden');
       if (practice3012Box) practice3012Box.classList.remove('hidden');
       if (physicsLearnBox) physicsLearnBox.classList.add('hidden');
+      if (englishSpeakingBox) englishSpeakingBox.classList.remove('hidden');
       if (bannerLearnCallout) bannerLearnCallout.classList.add('hidden');
+      if (bannerSpeakingCallout) bannerSpeakingCallout.classList.remove('hidden');
       if (startBtnText) startBtnText.innerText = "Bốc đề Anh ngẫu nhiên";
     } else if (subject === 'physics') {
       setTabClassPreservingAdmin(tabPhysics, "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-md cursor-pointer");
@@ -316,7 +322,9 @@
       if (practice2020Box) practice2020Box.classList.remove('hidden');
       if (practice3012Box) practice3012Box.classList.add('hidden');
       if (physicsLearnBox) physicsLearnBox.classList.remove('hidden');
+      if (englishSpeakingBox) englishSpeakingBox.classList.add('hidden');
       if (bannerLearnCallout) bannerLearnCallout.classList.remove('hidden');
+      if (bannerSpeakingCallout) bannerSpeakingCallout.classList.add('hidden');
       if (startBtnText) startBtnText.innerText = "Bốc đề Vật Lí ngẫu nhiên";
     } else if (subject === 'chemistry') {
       setTabClassPreservingAdmin(tabChem, "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-teal-600 text-white shadow-md cursor-pointer");
@@ -337,7 +345,7 @@
       if (p2Count) p2Count.innerText = "7 câu Đúng/Sai (2,8đ)";
       if (p3Count) p3Count.innerText = "8 câu trả lời ngắn (1,2đ)";
       if (catalogBadge) catalogBadge.innerText = "Đề cương 5001";
-      [practiceBox, practice2020Box, practice3012Box, physicsLearnBox, bannerLearnCallout].forEach(b => { if (b) b.classList.add('hidden'); });
+      [practiceBox, practice2020Box, practice3012Box, physicsLearnBox, englishSpeakingBox, bannerLearnCallout, bannerSpeakingCallout].forEach(b => { if (b) b.classList.add('hidden'); });
       if (startBtnText) startBtnText.innerText = "Làm đề cương Hóa";
     } else if (subject === 'biology') {
       setTabClassPreservingAdmin(tabBio, "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-emerald-600 text-white shadow-md cursor-pointer");
@@ -358,7 +366,7 @@
       if (p2Count) p2Count.innerText = "5 câu Đúng/Sai (2,0đ)";
       if (p3Count) p3Count.innerText = "5 câu trả lời ngắn (1,0đ)";
       if (catalogBadge) catalogBadge.innerText = "Đề cương 6001";
-      [practiceBox, practice2020Box, practice3012Box, physicsLearnBox, bannerLearnCallout].forEach(b => { if (b) b.classList.add('hidden'); });
+      [practiceBox, practice2020Box, practice3012Box, physicsLearnBox, englishSpeakingBox, bannerLearnCallout, bannerSpeakingCallout].forEach(b => { if (b) b.classList.add('hidden'); });
       if (startBtnText) startBtnText.innerText = "Làm đề cương Sinh";
     } else {
       setTabClassPreservingAdmin(tabMath, "subject-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap bg-blue-600 text-white shadow-md cursor-pointer");
@@ -385,7 +393,9 @@
       if (practice2020Box) practice2020Box.classList.add('hidden');
       if (practice3012Box) practice3012Box.classList.add('hidden');
       if (physicsLearnBox) physicsLearnBox.classList.add('hidden');
+      if (englishSpeakingBox) englishSpeakingBox.classList.add('hidden');
       if (bannerLearnCallout) bannerLearnCallout.classList.add('hidden');
+      if (bannerSpeakingCallout) bannerSpeakingCallout.classList.add('hidden');
       if (startBtnText) startBtnText.innerText = "Bốc đề Toán ngẫu nhiên";
     }
 

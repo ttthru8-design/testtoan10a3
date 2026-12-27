@@ -25,7 +25,8 @@
       ['kho-cong-thuc.html#tab=saved', { vi: 'Dark Arts', en: 'Dark Arts' }, P.vaultSaved + P.vaultKnown + P.vaultNotes.length, L({ vi: P.vaultKnown + ' kỹ thuật đã hiểu, ' + P.vaultSaved + ' đã lưu', en: P.vaultKnown + ' understood, ' + P.vaultSaved + ' saved' })],
       ['sat.html', { vi: 'SAT Math', en: 'SAT Math' }, P.satN + P.satTests, L({ vi: P.satN + ' câu đã làm, đúng ' + P.satC + '; ' + P.satTests + ' bài thi thử', en: P.satN + ' answered, ' + P.satC + ' correct; ' + P.satTests + ' full tests' })],
       ['toan-song-ngu.html', { vi: 'Toán song ngữ', en: 'Bilingual maths' }, P.biTests + P.biWrong, L({ vi: P.biTests + ' bài kiểm tra, ' + P.biWrong + ' câu sai đang lưu', en: P.biTests + ' tests, ' + P.biWrong + ' mistakes saved' })],
-      ['tu-vung.html', { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }, P.vocab, L({ vi: P.vocab + ' từ đã lưu', en: P.vocab + ' words saved' })]
+      ['tu-vung.html', { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }, P.vocab, L({ vi: P.vocab + ' từ đã lưu', en: P.vocab + ' words saved' })],
+      ['luyen-noi.html', { vi: 'Luyện Speaking', en: 'Speaking Practice' }, P.speakingTried || P.speakingTrees, L({ vi: (P.speakingTrees || 0) + '/10 cây xanh (Living Green)', en: (P.speakingTrees || 0) + '/10 green trees (Living Green)' })]
     ];
     $('sp').innerHTML = '<h1>' + L({ vi: 'Của tôi', en: 'My space' }) + '</h1>' +
       '<section class="sp-n"><div><h2>' + L(n[1]) + '</h2><p>' + L(n[2], true) + '</p></div><a class="b1" href="' + n[0] + '">' + L({ vi: 'Mở', en: 'Open' }) + '</a></section>' + chart(P.exams) +

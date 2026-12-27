@@ -33,9 +33,9 @@
       model: { vi: 'Tế bào nhân thực với nhân, ti thể, lưới nội chất, ribosome và một đoạn DNA. Kích thước các bào quan đã phóng to khác nhau để dễ nhìn.', en: 'A eukaryotic cell with its nucleus, mitochondria, endoplasmic reticulum, ribosomes and a strand of DNA. Organelles are enlarged by different amounts so you can see them.' }
     },
     english: {
-      lead: { vi: 'Đề 40 câu theo từng Unit, sổ ngữ pháp và từ vựng khoa học.', en: '40-question papers by unit, a grammar handbook and science vocabulary.' },
-      start: [[go('english'), { vi: 'Làm một đề Tiếng Anh 10', en: 'Take a Grade 10 English paper' }], [go('handbook'), { vi: 'Mở sổ ngữ pháp và xem lại điểm yếu', en: 'Open the grammar handbook and review a weak point' }], [go('notebook'), { vi: 'Làm lại những câu sai', en: 'Retry the questions you missed' }]],
-      more: [['tu-vung.html', { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }], ['toan-song-ngu.html', { vi: 'Toán bằng tiếng Anh', en: 'Maths in English' }]],
+      lead: { vi: 'Đề 40 câu theo từng Unit, luyện Speaking Living Green, sổ ngữ pháp và từ vựng khoa học.', en: '40-question papers by unit, Living Green speaking practice, a grammar handbook and science vocabulary.' },
+      start: [[go('english'), { vi: 'Làm một đề Tiếng Anh 10', en: 'Take a Grade 10 English paper' }], ['luyen-noi.html', { vi: 'Luyện Speaking · Living Green (4 chặng & thi thử)', en: 'Practise Speaking · Living Green (4 stages & mock test)' }], [go('handbook'), { vi: 'Mở sổ ngữ pháp và xem lại điểm yếu', en: 'Open the grammar handbook and review a weak point' }]],
+      more: [['luyen-noi.html', { vi: 'Luyện Speaking · Living Green', en: 'Speaking Practice · Living Green' }], [go('notebook'), { vi: 'Làm lại những câu sai', en: 'Retry the questions you missed' }], ['tu-vung.html', { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }], ['toan-song-ngu.html', { vi: 'Toán bằng tiếng Anh', en: 'Maths in English' }]],
       model: { vi: 'Các từ nối nhau thành câu. Đây là hình minh họa, không phải cây cú pháp đầy đủ.', en: 'Words linking into sentences. This is an illustration, not a full syntax tree.' }
     },
     literature: {

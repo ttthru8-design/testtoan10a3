@@ -46,7 +46,10 @@
   function rd(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   var n = function (o) { return o && typeof o === 'object' ? Object.keys(o).length : 0; };
   function progress() {
-    var ex = rd('omr_exam_history', []), sim = rd('edu_sim_v1', {}), sat = rd('edu_sat_v1', {}), bi = rd('edu_bimath_v1', {}), vo = rd('edu_vocab_v1', {}), va = rd('edu_vault_v2', {}), ph = rd('vl10_progress', {});
+    var ex = rd('omr_exam_history', []), sim = rd('edu_sim_v1', {}), sat = rd('edu_sat_v1', {}), bi = rd('edu_bimath_v1', {}), vo = rd('edu_vocab_v1', {}), va = rd('edu_vault_v2', {}), ph = rd('vl10_progress', {}), spk = rd('edu_speaking_v1', {});
+    var spkProg = (spk && spk.progress && spk.progress['living-green']) || {}, spkIds = Object.keys(spkProg);
+    var spkTrees = spkIds.filter(function (k) { return spkProg[k] && typeof spkProg[k].bestScore === 'number' && spkProg[k].bestScore >= 80; }).length;
+    var spkTried = spkIds.filter(function (k) { return spkProg[k] && (spkProg[k].attempts > 0 || spkProg[k].personalDone); }).length;
     if (!Array.isArray(ex)) ex = [];
     var sk = sat.sk || {}, satN = 0, satC = 0; Object.keys(sk).forEach(function (k) { satN += sk[k].n || 0; satC += sk[k].c || 0; });
     var phA = Object.keys(ph || {}).map(function (k) { return ph[k]; }).filter(function (p) { return p && p.solved; });
@@ -55,11 +58,11 @@
       exams: ex, avg: sc.length ? sc.reduce(function (a, b) { return a + b; }, 0) / sc.length : null, best: sc.length ? Math.max.apply(null, sc) : null,
       simOpened: Object.keys(sim).filter(function (k) { return sim[k].visited; }), simDone: Object.keys(sim).filter(function (k) { return sim[k].challenge; }),
       satN: satN, satC: satC, satTests: (sat.hist || []).length, biTests: (bi.hist || []).length, biWrong: (bi.wrong || []).length,
-      vocab: n(vo.nb), vaultSaved: n(va.bookmarks), vaultKnown: Object.keys(va.status || {}).filter(function (k) { return va.status[k] === 'understood'; }).length, vaultNotes: Object.keys(va.notes || {}).filter(function (k) { return String(va.notes[k] || '').trim(); }),
+      vocab: n(vo.nb), speakingTrees: spkTrees, speakingTried: spkTried, vaultSaved: n(va.bookmarks), vaultKnown: Object.keys(va.status || {}).filter(function (k) { return va.status[k] === 'understood'; }).length, vaultNotes: Object.keys(va.notes || {}).filter(function (k) { return String(va.notes[k] || '').trim(); }),
       phys: phA.length, physOk: phA.filter(function (p) { return p.correct; }).length, mistakes: (rd('omr_review_notebook', []) || []).length, days: rd('omr_study_days', []) || [], last: rd('hl_last', null), start: rd('hl_start', null),
       notes: va.notes || {}
     };
-    P.any = !!(ex.length || P.simOpened.length || satN || P.biTests || P.vocab || P.vaultSaved || P.vaultKnown || P.phys || P.mistakes);
+    P.any = !!(ex.length || P.simOpened.length || satN || P.biTests || P.vocab || P.speakingTried || P.vaultSaved || P.vaultKnown || P.phys || P.mistakes);
     return P;
   }
   window.Cosmos = { subjects: S, glyph: GLYPH, by: function (id) { return S.filter(function (s) { return s.id === id; })[0]; }, facts: facts, progress: progress, go: go };
