@@ -45,8 +45,8 @@
       model: { vi: 'Một quyển sách đang mở với các dòng chữ. Đây là hình minh họa.', en: 'An open book with lines of text. This is an illustration.' }
     },
     history: {
-      lead: { vi: '10 đề thi thử cuối học kì I và 6 chủ đề ôn đề cương, câu nào cũng có giải thích.', en: '10 mock papers for the end of semester 1 and 6 study guide topics, every question explained.' },
-      start: [['lich-su.html#on=1', { vi: 'Ôn đề cương từ chủ đề 1, câu sai sẽ quay lại', en: 'Review the study guide from topic 1; missed questions come back' }], ['lich-su.html#de=1', { vi: 'Làm Đề 1 trong 45 phút', en: 'Take Paper 1 in 45 minutes' }], ['lich-su.html', { vi: 'Xem lại câu sai rồi làm đề tiếp theo', en: 'Redo what you missed, then take the next paper' }]],
+      lead: { vi: '10 đề thi thử cuối học kì I, mục Luyện Đúng/Sai 56 câu và 6 chủ đề ôn đề cương, câu nào cũng có giải thích.', en: '10 mock papers for the end of semester 1, 56 True/False practice sets and 6 study guide topics, every question explained.' },
+      start: [['lich-su.html#ds', { vi: 'Luyện Đúng/Sai (56 câu, lọc Đề cương / Bổ sung / Mở rộng)', en: 'True/False Practice (56 sets with group filters)' }], ['lich-su.html#on=1', { vi: 'Ôn đề cương từ chủ đề 1, câu sai sẽ quay lại', en: 'Review the study guide from topic 1; missed questions come back' }], ['lich-su.html#de=1', { vi: 'Làm Đề 1 trong 45 phút', en: 'Take Paper 1 in 45 minutes' }]],
       gap: { vi: 'Chưa có bài học theo giáo trình hay mô phỏng Lịch sử.', en: 'No textbook lessons or history simulations yet.' },
       model: { vi: 'Một trục thời gian không gắn năm, chỉ là hình minh họa.', en: 'A timeline without dates, for illustration only.' }
     }

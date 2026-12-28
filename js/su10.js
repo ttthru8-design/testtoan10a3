@@ -59,6 +59,7 @@
       var b = S.best[e.n], l = S.last[e.n], doing = c && c.n === e.n;
       return '<li><a class="su-ex" href="#de=' + e.n + '"><b>' + L({ vi: 'Đề ' + e.n, en: 'Paper ' + e.n }) + '</b><span>' + (doing ? L({ vi: 'Đang làm', en: 'In progress' }) : b != null ? L({ vi: 'Cao nhất ' + num(b), en: 'Best ' + num(b) }) : L({ vi: 'Chưa làm', en: 'Not started' })) + '</span></a>' + (l && !doing ? '<a class="su-last" href="#kq=' + e.n + '">' + L({ vi: 'Xem bài đã nộp', en: 'See last attempt' }) + '</a>' : '') + '</li>';
     }).join('') + '</ol></section>';
+    if (window.SU10DS) H += window.SU10DS.homeCard();
     H += '<section><h2>' + L({ vi: 'Ôn đề cương', en: 'Study guide review' }) + '</h2><p class="su-dim">' + L({ vi: 'Làm từng câu, biết đúng sai ngay. Câu sai sẽ quay lại cho đến khi bạn đúng 2 lần liên tiếp.', en: 'One question at a time with instant feedback. A missed question comes back until you get it right twice in a row.' }) + '</p><ul class="su-topics">' + [1, 2, 3, 4, 5, 6].map(function (t) {
       var ids = topicIds(t), o = S.on[t], d = o ? ids.filter(function (id) { return o.done[id]; }).length : 0;
       return '<li><a href="#on=' + t + '"><i>' + t + '</i><span><b>' + esc(D.topics[t]) + '</b><small>' + L({ vi: ids.length + ' câu', en: ids.length + ' questions' }) + (d ? ', ' + P({ vi: 'đã xong ' + d, en: d + ' done' }) : '') + '</small></span><span class="su-bar" aria-hidden="true"><u style="width:' + Math.round(d / ids.length * 100) + '%"></u></span></a></li>';
@@ -183,22 +184,25 @@
   function ready() { var d = drill, id = d.st.q[0]; return B[id].k === 'tn' ? d.val != null : !!d.val && [0, 1, 2, 3].every(function (i) { return d.val[i] != null; }); }
 
   /* ───────── Điều hướng ───────── */
-  function paint() { main.innerHTML = view === 'home' ? home() : view[0] === 'de' ? (S.cur && S.cur.n === view[1] ? doing(view[1]) : intro(view[1])) : view[0] === 'kq' ? result(view[1]) : drillView(); }
+  function paint() { main.innerHTML = view === 'home' ? home() : view[0] === 'ds' ? window.SU10DS.render(view[1]) : view[0] === 'de' ? (S.cur && S.cur.n === view[1] ? doing(view[1]) : intro(view[1])) : view[0] === 'kq' ? result(view[1]) : drillView(); }
   function render(top) {
-    var m = /^#(de|kq|sai|on)=(\d+)$/.exec(location.hash), n = m ? +m[2] : 0; clearInterval(timer);
+    var dsMode = window.SU10DS ? window.SU10DS.parseHash(location.hash) : null;
+    var m = dsMode ? null : /^#(de|kq|sai|on)=(\d+)$/.exec(location.hash), n = m ? +m[2] : 0; clearInterval(timer);
     if (S.cur && Date.now() >= S.cur.end) { submit(true); return; }
     if (m && (n < 1 || n > (m[1] === 'on' ? 6 : 10))) m = null;
-    view = m ? [m[1], n] : 'home'; if (m && m[1] === 'sai' && !S.last[n]) view = ['kq', n];
+    view = dsMode ? ['ds', dsMode] : m ? [m[1], n] : 'home'; if (m && m[1] === 'sai' && !S.last[n]) view = ['kq', n];
     if (view[0] === 'on' || view[0] === 'sai') { if (!drill || drill.kind !== view[0] || drill.k !== n) mkDrill(view[0], n); } else drill = null;
     var live = view[0] === 'de' && S.cur && S.cur.n === n;
-    root.classList.toggle('hl-off', !!live); document.body.classList.toggle('su-doing', !!live);
+    var dsPrac = view[0] === 'ds' && view[1] !== 'hub';
+    root.classList.toggle('hl-off', !!live); document.body.classList.toggle('su-doing', !!live); document.body.classList.toggle('su-ds-prac', !!dsPrac);
     paint(); if (live) { count(); tick(); timer = setInterval(tick, 500); }
     else if (S.cur) timer = setInterval(tick, 1000); // đang ở trang khác mà hết giờ vẫn tự nộp
     document.querySelectorAll('.u-lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === E.mode)); });
-    document.title = (view === 'home' ? '' : view[0] === 'on' ? P({ vi: 'Ôn chủ đề ' + n, en: 'Topic ' + n + ' review' }) + ' · ' : P({ vi: 'Đề ' + n, en: 'Paper ' + n }) + ' · ') + P({ vi: 'Lịch sử 10', en: 'History 10' }) + ' · Heliora';
+    document.title = (view === 'home' ? '' : view[0] === 'ds' ? window.SU10DS.titleFor(view[1]) + ' · ' : view[0] === 'on' ? P({ vi: 'Ôn chủ đề ' + n, en: 'Topic ' + n + ' review' }) + ' · ' : P({ vi: 'Đề ' + n, en: 'Paper ' + n }) + ' · ') + P({ vi: 'Lịch sử 10', en: 'History 10' }) + ' · Heliora';
     if (top) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
   }
   main.addEventListener('click', function (ev) {
+    if (window.SU10DS && window.SU10DS.handleClick(ev, paint)) return;
     var q = ev.target.closest('[data-q]'); if (q) { ev.preventDefault(); var box = $('q' + q.dataset.q); box.scrollIntoView({ block: 'start' }); var f = box.querySelector('input:checked,input,textarea'); if (f) f.focus({ preventScroll: true }); return; }
     var b = ev.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
     if (a === 'start') start(+b.dataset.n); else if (a === 'submit') ask();
@@ -206,8 +210,9 @@
     else if (a === 'next') { nextQ(); paint(); window.scrollTo(0, 0); var i = main.querySelector('#suDrill input'); if (i) i.focus({ preventScroll: true }); }
     else if (a === 'redo') { if (drill.kind === 'on') delete S.on[drill.k]; else delete S.last[drill.k].re; mkDrill(drill.kind, drill.k); paint(); window.scrollTo(0, 0); }
   });
-  $('suDlg').addEventListener('click', function (ev) { var b = ev.target.closest('[data-act]'); if (!b) return; $('suDlg').close(); if (b.dataset.act === 'submit2') submit(false); });
+  $('suDlg').addEventListener('click', function (ev) { if (window.SU10DS && window.SU10DS.handleClick(ev, paint)) return; var b = ev.target.closest('[data-act]'); if (!b) return; $('suDlg').close(); if (b.dataset.act === 'submit2') submit(false); });
   main.addEventListener('change', function (ev) {
+    if (window.SU10DS && window.SU10DS.handleChange(ev)) return;
     var t = ev.target;
     if (t.dataset.self) { var at = S.last[view[1]], id = t.dataset.self; at.self = at.self || {}; (at.self[id] = at.self[id] || [])[+t.dataset.k] = t.checked ? 1 : 0; var g = grade(at); S.best[at.n] = Math.max(S.best[at.n] || 0, g.sum); save(); log(at, g.sum); $('suScore').innerHTML = scores(at); main.querySelector('[data-p="' + id + '"]').textContent = num(g.items[id]) + '/' + num(isDc(id) ? 2 : 1) + ' ' + P({ vi: 'điểm tự chấm', en: 'pts, self-marked' }); say(P({ vi: 'Tổng ' + num(g.sum) + ' điểm', en: 'Total ' + num(g.sum) + ' points' })); return; }
     if (t.type !== 'radio') return;
@@ -218,7 +223,7 @@
     save(); count();
   });
   main.addEventListener('input', function (ev) { var t = ev.target; if (t.tagName !== 'TEXTAREA' || !S.cur) return; S.cur.a[t.dataset.id] = t.value; save(); count(); });
-  main.addEventListener('submit', function (ev) { ev.preventDefault(); if (drill && !drill.shown && ready()) check(); });
+  main.addEventListener('submit', function (ev) { if (window.SU10DS && window.SU10DS.handleSubmit(ev, paint)) return; ev.preventDefault(); if (drill && !drill.shown && ready()) check(); });
   document.querySelector('.u-lang').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) E.set(b.dataset.l); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.cur) tick(); });
   window.addEventListener('storage', function (ev) { if (ev.key === KEY) { S = load(); drill = null; render(); } }); // mở hai thẻ: luôn theo bản mới nhất
