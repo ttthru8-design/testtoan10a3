@@ -46,10 +46,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   padding: 8px 0 14px;
   border-bottom: 1px solid var(--h-line);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .sp-back-link {
@@ -74,7 +75,8 @@
 .sp-top-r {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
 }
 
 .sp-chip-btn {
@@ -1430,4 +1432,377 @@
 .edu-lite .sp-plot.lv-3 .sp-canopy,
 .edu-lite .sp-mic-btn.is-active {
   animation: none !important;
+}
+
+/* ---------- In-app browser warning (Zalo / Messenger / Facebook) ---------- */
+.sp-inapp[hidden],
+.sp-check-panel[hidden],
+.sp-audio-status[hidden] {
+  display: none !important;
+}
+
+.sp-inapp {
+  margin-bottom: 12px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid rgba(251, 113, 133, .48);
+  background: rgba(251, 113, 133, .12);
+  color: #ffe2e8;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.sp-inapp strong {
+  display: block;
+  color: #ffb8c6;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.sp-inapp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+
+.sp-inapp-copied {
+  font-size: 12.5px;
+  color: var(--lg-2);
+  font-weight: 600;
+}
+
+/* ---------- Audio check button & panel ---------- */
+.sp-check-btn {
+  border-color: var(--lg-line);
+  background: var(--lg-soft);
+  color: var(--lg-2);
+  font-family: var(--h-sans);
+  font-weight: 600;
+}
+
+.sp-check-btn:hover {
+  background: rgba(52, 211, 153, .22);
+}
+
+.sp-check-panel {
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--lg-line);
+  background: rgba(11, 24, 32, .88);
+  color: #dbe3f7;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.sp-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sp-check-head h2 {
+  font-family: var(--h-serif);
+  font-size: 20px;
+  margin: 0;
+  color: var(--lg-2);
+}
+
+.sp-check-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 13.5px;
+  color: #c8d2ec;
+}
+
+.sp-check-list b {
+  color: var(--h-ink);
+}
+
+.sp-check-result {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--h-line);
+  background: rgba(7, 11, 26, .52);
+  font-size: 13.5px;
+}
+
+.sp-check-result.ok {
+  border-color: var(--lg-line);
+  color: var(--lg-2);
+}
+
+.sp-check-result.err {
+  border-color: var(--lg-bad-line);
+  color: #ffc5cf;
+}
+
+/* ---------- Global audio status strip ---------- */
+.sp-audio-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--h-line);
+  background: rgba(11, 17, 36, .78);
+  color: #dbe3f7;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.sp-audio-status.is-loading {
+  border-color: rgba(242, 184, 102, .42);
+  color: #ffe9c4;
+}
+
+.sp-audio-status.is-playing {
+  border-color: var(--lg-line);
+  background: rgba(15, 59, 49, .32);
+  color: var(--lg-2);
+}
+
+.sp-audio-status.is-fallback {
+  border-color: rgba(125, 211, 252, .42);
+  color: #cfefff;
+}
+
+.sp-audio-status.is-error {
+  border-color: var(--lg-bad-line);
+  background: var(--lg-bad-soft);
+  color: #ffd1da;
+}
+
+/* ---------- Button audio states: loading / playing / error ---------- */
+.sp-wave {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  width: 14px;
+  flex: none;
+}
+
+.sp-wave i {
+  display: block;
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: sp-eq 780ms ease-in-out infinite;
+}
+
+.sp-wave i:nth-child(2) {
+  animation-delay: 140ms;
+  height: 10px;
+}
+
+.sp-wave i:nth-child(3) {
+  animation-delay: 280ms;
+  height: 6px;
+}
+
+.sp-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .28);
+  border-top-color: currentColor;
+  animation: sp-spin 700ms linear infinite;
+  flex: none;
+}
+
+.sp-btn.primary .sp-spinner {
+  border-color: rgba(5, 34, 25, .25);
+  border-top-color: #052219;
+}
+
+.sp-btn.is-loading,
+.sp-chip-btn.is-loading {
+  border-color: var(--lg-warn);
+  opacity: .92;
+}
+
+.sp-btn.is-playing,
+.sp-chip-btn.is-playing,
+.sp-ipa-item.is-playing,
+.sp-word.is-playing-single {
+  border-color: var(--lg-2) !important;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, .28);
+}
+
+.sp-btn.is-error,
+.sp-chip-btn.is-error,
+.sp-ipa-item.is-error {
+  border-color: var(--lg-bad) !important;
+  background: var(--lg-bad-soft) !important;
+  color: #ffd4dc !important;
+}
+
+.sp-word.is-loading-single {
+  border-color: var(--lg-warn);
+  background: var(--lg-warn-soft);
+}
+
+.sp-word.is-playing-single {
+  background: var(--lg-soft);
+  color: var(--lg-2);
+}
+
+.sp-word.is-error-single {
+  border-color: var(--lg-bad);
+  background: var(--lg-bad-soft);
+  color: #ffd4dc;
+}
+
+/* Chunk highlighting during MP3 / fallback playback */
+.sp-word.is-chunk-active {
+  background: rgba(242, 184, 102, .24);
+  border-color: rgba(242, 184, 102, .7);
+  color: #fff3d6;
+}
+
+.sp-word.is-chunk-active.is-kw {
+  border-bottom-color: var(--h-amber);
+}
+
+.sp-chunk-hint {
+  margin-top: 8px;
+  min-height: 20px;
+  font: 500 13px/1.35 var(--h-sans);
+  color: var(--h-amber);
+}
+
+/* ---------- Live microphone level meter ---------- */
+.sp-meter-box {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--h-line);
+  background: rgba(7, 11, 26, .55);
+  text-align: left;
+}
+
+.sp-meter-box.is-hearing {
+  border-color: var(--lg-line);
+}
+
+.sp-meter-box.is-silent {
+  border-color: rgba(242, 184, 102, .45);
+}
+
+.sp-meter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--h-mute);
+  margin-bottom: 7px;
+}
+
+.sp-meter-box.is-hearing .sp-meter-head {
+  color: var(--lg-2);
+}
+
+.sp-meter-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(170, 186, 235, .14);
+  overflow: hidden;
+  position: relative;
+}
+
+.sp-meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399 0%, #86efac 68%, #f2b866 100%);
+  transition: width 70ms linear;
+}
+
+.sp-meter-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 22px;
+}
+
+.sp-meter-bars i {
+  flex: 1;
+  min-width: 6px;
+  height: 4px;
+  border-radius: 3px;
+  background: rgba(170, 186, 235, .24);
+  transition: height 90ms ease, background-color 120ms ease;
+}
+
+.sp-meter-box.is-hearing .sp-meter-bars i.on {
+  background: var(--lg);
+}
+
+.sp-meter-box.is-silent .sp-meter-bars i.on {
+  background: var(--lg-warn);
+}
+
+.sp-alert.is-bad {
+  border-color: var(--lg-bad-line);
+  background: var(--lg-bad-soft);
+  color: #ffd4dc;
+}
+
+.sp-alert.is-bad strong {
+  color: #ffb0bf;
+}
+
+.sp-alert.is-net {
+  border-color: rgba(125, 211, 252, .45);
+  background: rgba(56, 189, 248, .12);
+  color: #dff4ff;
+}
+
+.sp-alert.is-net strong {
+  color: #7dd3fc;
+}
+
+@keyframes sp-eq {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+
+@keyframes sp-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 520px) {
+  .sp-top {
+    gap: 8px;
+  }
+  .sp-top-r {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .sp-chip-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-wave i,
+  .sp-spinner {
+    animation: none !important;
+  }
 }

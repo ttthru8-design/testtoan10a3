@@ -30,3 +30,9 @@
   Cache-Control: no-cache, must-revalidate
 /learn/*
   Cache-Control: no-cache, must-revalidate
+/audio/living-green/manifest.js
+  Cache-Control: no-cache, must-revalidate
+/audio/living-green/manifest.json
+  Cache-Control: no-cache, must-revalidate
+/audio/*
+  Cache-Control: public, max-age=604800

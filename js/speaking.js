@@ -1,21 +1,30 @@
 /* =====================================================================
    Heliora — Giao diện Luyện Speaking (Living Green & mở rộng đa chủ đề)
-   Lưu tiến độ trong localStorage 'edu_speaking_v1' (KHÔNG lưu audio, KHÔNG upload).
+   - Nguồn âm thanh chính: file MP3 giọng Anh-Mỹ (/audio/living-green/) phát qua 1 thẻ <audio> dùng chung.
+   - Chỉnh chậm bằng playbackRate = 0.75 (giữ cao độ).
+   - speechSynthesis chỉ làm dự phòng khi file MP3 lỗi hoặc không có file.
+   - Lưu tiến độ trong localStorage 'edu_speaking_v1' (KHÔNG lưu audio, KHÔNG upload).
    ===================================================================== */
 (function () {
   'use strict';
 
   var Topics = window.SpeakingTopics;
   var Eng = window.SpeakingEngine;
+  var Manifest = window.SpeakingAudioManifest || null;
   var B = Eng && Eng.browser;
   var viewEl = document.getElementById('spkView');
   var liveEl = document.getElementById('spkLive');
   var rateBtn = document.getElementById('spRateBtn');
   var soundBtn = document.getElementById('spSoundBtn');
+  var checkAudioBtn = document.getElementById('spCheckAudioBtn');
+  var checkPanelEl = document.getElementById('spAudioCheckPanel');
+  var audioStatusEl = document.getElementById('spAudioStatus');
+  var inAppBannerEl = document.getElementById('spInAppBanner');
   if (!Topics || !Eng || !B || !viewEl) return;
 
   var STORE_KEY = 'edu_speaking_v1';
   var PASS_SCORE = 80;
+  var SLOW_RATE = 0.75;
   var MOCK_PREP_SEC = 5;
   var MOCK_ANSWER_SEC = 40;
   var MOCK_COUNT = 3;
@@ -34,13 +43,21 @@
     trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4a2 2 0 0 1 0-4h2M18 9h2a2 2 0 0 0 0-4h-2"/><path d="M6 4h12v5a6 6 0 0 1-12 0zM12 15v4M8 21h8"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg>',
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>',
-    leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>'
+    leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
+    wave: '<span class="sp-wave" aria-hidden="true"><i></i><i></i><i></i></span>',
+    spinner: '<span class="sp-spinner" aria-hidden="true"></span>'
   };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
+  }
+
+  function normAudioKey(s) {
+    return String(s || '').trim().toLowerCase().replace(/\u2019/g, "'").replace(/\s+/g, ' ');
   }
 
   function announce(msg) {
@@ -54,12 +71,49 @@
     return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
   }
 
-  // ---------- Persistence ----------
+  // ---------- Audio manifest lookup ----------
+  function getManifestForTopic(topicId) {
+    if (Manifest && Manifest.topicId === topicId) return Manifest;
+    return null;
+  }
+
+  function getQuestionClip(item) {
+    var m = getManifestForTopic(currentTopic().id);
+    var it = m && m.items && m.items[item.id];
+    return it && it.question && it.question.src ? it.question : null;
+  }
+
+  function getAnswerClip(item) {
+    var m = getManifestForTopic(currentTopic().id);
+    var it = m && m.items && m.items[item.id];
+    return it && it.answer && it.answer.src ? it.answer : null;
+  }
+
+  function getChunkClip(item, chunkIdx) {
+    if (chunkIdx === 'full') return getAnswerClip(item);
+    var m = getManifestForTopic(currentTopic().id);
+    var it = m && m.items && m.items[item.id];
+    if (!it || !Array.isArray(it.chunks)) return null;
+    return it.chunks[chunkIdx] && it.chunks[chunkIdx].src ? it.chunks[chunkIdx] : null;
+  }
+
+  function getWordClip(word) {
+    var m = getManifestForTopic(currentTopic().id);
+    var k = normAudioKey(word);
+    return m && m.words && m.words[k] && m.words[k].src ? m.words[k] : null;
+  }
+
+  function getTestClip() {
+    if (Manifest && Manifest.testAudio && Manifest.testAudio.src) return Manifest.testAudio;
+    return null;
+  }
+
+  // ---------- Persistence (giữ nguyên key edu_speaking_v1 và dữ liệu đã lưu) ----------
   function defaultStore() {
     return {
       v: 1,
       settings: { soundOn: true, rate: 1.0 },
-      progress: {},     // { [topicId]: { [itemId]: { bestScore, lastScore, attempts, stages:{listen,shadow,recall,speak}, personalDone, personalText, selfGraded, updatedAt } } }
+      progress: {},
       mockHistory: []
     };
   }
@@ -70,7 +124,8 @@
       if (!raw || typeof raw !== 'object') return defaultStore();
       raw.settings = raw.settings && typeof raw.settings === 'object' ? raw.settings : { soundOn: true, rate: 1.0 };
       if (typeof raw.settings.soundOn !== 'boolean') raw.settings.soundOn = true;
-      raw.settings.rate = raw.settings.rate === 0.72 ? 0.72 : 1.0;
+      // Nâng cấp mượt mức chậm cũ 0.72 -> 0.75 (giữ nguyên lựa chọn của học sinh)
+      raw.settings.rate = (typeof raw.settings.rate === 'number' && raw.settings.rate < 0.9) ? SLOW_RATE : 1.0;
       raw.progress = raw.progress && typeof raw.progress === 'object' ? raw.progress : {};
       raw.mockHistory = Array.isArray(raw.mockHistory) ? raw.mockHistory.slice(0, 10) : [];
       return raw;
@@ -208,49 +263,79 @@
     showChunks: false,
     chunkIdx: 0,             // 0..chunks.length-1, or 'full'
     recallLevel: 1,          // 1..4
-    recallPeeks: {},         // { [wordIdx]: true }
+    recallPeeks: {},
     recallRevealed: false,
     speakMode: 'model',      // 'model' | 'personal'
     hideAnswerSpeak: false,
-    speakingWordIdx: -1,
-    speakingArea: '',        // 'q' | 'a' | 'word' | 'chunk' | 'mock'
+    activeChunkIdx: -1,
+    activeChunkArea: '',     // 'a' | ''
+    qaSeqToken: 0,
     ttsStatusNote: '',
     justGrewId: '',
-    // Stage 2 recordings (in memory only! Never saved/uploaded)
-    recordings: {},          // { [key]: { url, durationSec } }
+    // Global audio playback UI state
+    audioKey: '',
+    audioStatus: 'idle',     // 'idle' | 'loading' | 'playing' | 'error'
+    audioSource: '',         // 'mp3' | 'tts' | 'blob'
+    audioFallback: false,
+    audioMessage: '',
+    // Audio check panel
+    checkPanelOpen: false,
+    checkFeedback: '',       // '' | 'heard' | 'not-heard'
+    inAppDismissed: false,
+    inAppCopied: false,
+    // Mic test (Stage 4 pre-check, zero contention with SpeechRecognition)
+    micTestActive: false,
+    micTestCtrl: null,
+    micTestSummary: '',
+    micTestError: null,
+    // Stage 2 recordings (in memory only!)
+    recordings: {},          // { [key]: { url, durationSec, hadSound } }
     recActive: false,
     recController: null,
     recSeconds: 0,
     recTimerId: null,
-    recError: '',
+    recError: null,          // errorInfo object
+    recSilentWarn: false,
     // Stage 4 speaking check
     sttActive: false,
     sttController: null,
     sttLive: '',
-    sttError: '',
-    speakResult: null,       // result from compareAnswer() or personalResult
+    sttError: null,          // errorInfo object
+    sttActivityPhase: 'waiting',
+    sttActivityLevel: 0,
+    speakResult: null,
     personalDraft: '',
-    fallbackRecUrl: '',      // temporary MediaRecorder clip in Stage 4 fallback
+    fallbackRecUrl: '',
     fallbackRecActive: false,
     fallbackRecCtrl: null,
     fallbackRecSec: 0,
     fallbackRecTimer: null,
+    fallbackRecSilent: false,
+    fallbackRecError: null,
     busyAudio: false,
     // Mock exam
     mock: {
       phase: 'intro',        // 'intro' | 'question' | 'prep' | 'answer' | 'results'
       items: [],
       index: 0,
-      modeByIdx: {},         // { [idx]: 'model' | 'personal' }
-      answers: [],           // [{ item, mode, transcript, compare, personal, fallbackUsed, selfScore }]
+      modeByIdx: {},
+      answers: [],
       timeLeft: 0,
       timerId: null,
+      audioError: '',
       sttCtrl: null,
       sttLive: '',
-      sttError: '',
+      sttError: null,
+      sttActivityPhase: 'waiting',
+      sttActivityLevel: 0,
       recCtrl: null,
       recActive: false,
       recUrl: '',
+      recSec: 0,
+      recTimerId: null,
+      recSilent: false,
+      recError: null,
+      selfScoreDraft: null,
       manualDraft: ''
     }
   };
@@ -296,13 +381,20 @@
       clearInterval(state.fallbackRecTimer);
       state.fallbackRecTimer = null;
     }
+    if (state.mock.recTimerId) {
+      clearInterval(state.mock.recTimerId);
+      state.mock.recTimerId = null;
+    }
   }
 
   function stopAllMediaClean() {
+    state.qaSeqToken++;
     clearMockTimer();
     clearRecTimer();
     state.recActive = false;
     state.recController = null;
+    state.micTestActive = false;
+    state.micTestCtrl = null;
     state.sttActive = false;
     state.sttController = null;
     state.fallbackRecActive = false;
@@ -310,22 +402,392 @@
     state.mock.sttCtrl = null;
     state.mock.recCtrl = null;
     state.mock.recActive = false;
-    state.speakingWordIdx = -1;
-    state.speakingArea = '';
+    state.busyAudio = false;
+    clearChunkHighlight();
     return B.releaseAll();
   }
 
+  // ---------- In-app browser warning (Zalo / Messenger / Facebook) ----------
+  var inAppInfo = B.detectInAppBrowser();
+
+  function renderInAppBanner() {
+    if (!inAppBannerEl) return;
+    if (!inAppInfo.isInApp || state.inAppDismissed) {
+      inAppBannerEl.hidden = true;
+      inAppBannerEl.innerHTML = '';
+      return;
+    }
+    inAppBannerEl.hidden = false;
+    inAppBannerEl.innerHTML =
+      '<strong>Đang mở trong trình duyệt của ' + esc(inAppInfo.appName) + '</strong>' +
+      'Trình duyệt trong ' + esc(inAppInfo.appName) + ' thường chặn âm thanh hoặc micro. Em hãy bấm dấu <b>⋯</b> (góc trên/dưới) → chọn <b>Mở bằng Chrome</b> (Android) hoặc <b>Mở bằng Safari</b> (iPhone).' +
+      '<div class="sp-inapp-actions">' +
+        '<button type="button" class="sp-btn sm primary" id="spCopyLinkBtn">' + IC.copy + '<span>Sao chép link</span></button>' +
+        '<button type="button" class="sp-btn sm ghost" id="spDismissInAppBtn">Đã hiểu</button>' +
+        (state.inAppCopied ? '<span class="sp-inapp-copied">✓ Đã sao chép link! Dán vào Chrome/Safari để mở.</span>' : '') +
+      '</div>';
+  }
+
+  function copyCurrentLink() {
+    var url = location.href;
+    function done(ok) {
+      if (ok) {
+        state.inAppCopied = true;
+        renderInAppBanner();
+        announce('Đã sao chép đường link trang');
+      } else {
+        window.prompt('Em giữ và sao chép đường link này rồi mở bằng Chrome hoặc Safari:', url);
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(url).then(function () { done(true); }).catch(function () {
+        fallbackCopy(url, done);
+      });
+    } else {
+      fallbackCopy(url, done);
+    }
+  }
+
+  function fallbackCopy(text, cb) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      cb(!!ok);
+    } catch (e) {
+      cb(false);
+    }
+  }
+
+  if (inAppBannerEl) {
+    inAppBannerEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.id === 'spCopyLinkBtn') copyCurrentLink();
+      else if (btn.id === 'spDismissInAppBtn') {
+        state.inAppDismissed = true;
+        renderInAppBanner();
+      }
+    });
+  }
+
+  // ---------- Audio check panel (top header button) ----------
+  function renderAudioCheckPanel() {
+    if (!checkPanelEl || !checkAudioBtn) return;
+    checkAudioBtn.setAttribute('aria-expanded', String(state.checkPanelOpen));
+    if (!state.checkPanelOpen) {
+      checkPanelEl.hidden = true;
+      return;
+    }
+    checkPanelEl.hidden = false;
+    var isThis = state.audioKey === 'test-audio';
+    var statusText = '';
+    var statusCls = 'sp-check-result';
+    if (isThis && state.audioStatus === 'loading') {
+      statusText = 'Đang tải âm thanh kiểm tra…';
+    } else if (isThis && state.audioStatus === 'playing') {
+      statusText = state.audioFallback
+        ? 'Đang phát bằng giọng đọc dự phòng (MP3 chưa tải được)… Em có nghe rõ không?'
+        : 'Đang phát câu thử bằng MP3 Anh-Mỹ… Em có nghe rõ tiếng không?';
+      statusCls += ' ok';
+    } else if (isThis && state.audioStatus === 'error') {
+      statusText = state.audioMessage || 'Không phát được âm thanh kiểm tra.';
+      statusCls += ' err';
+    } else if (state.checkFeedback === 'heard') {
+      statusText = 'Tuyệt vời! Loa và trình duyệt đã sẵn sàng. Em bấm các câu để luyện nghe nhé.';
+      statusCls += ' ok';
+    } else if (state.checkFeedback === 'not-heard') {
+      statusText = 'Chưa nghe thấy tiếng? Hãy tăng âm lượng MEDIA (biểu tượng nốt nhạc), tắt nút gạt im lặng trên iPhone, ngắt tai nghe Bluetooth cũ hoặc thử nút “Thử giọng đọc dự phòng” bên dưới.';
+      statusCls += ' err';
+    }
+
+    var testClip = getTestClip();
+    var testBtnInner = isThis && state.audioStatus === 'loading'
+      ? IC.spinner + '<span>Đang tải…</span>'
+      : isThis && state.audioStatus === 'playing'
+        ? IC.wave + '<span>Đang phát…</span>'
+        : IC.play + '<span>Phát lại âm kiểm tra</span>';
+
+    checkPanelEl.innerHTML =
+      '<div class="sp-check-head">' +
+        '<h2>Kiểm tra âm thanh</h2>' +
+        '<button type="button" class="sp-btn sm ghost" data-close-check>Đóng</button>' +
+      '</div>' +
+      '<div class="sp-controls" style="margin-top:0;">' +
+        '<button type="button" class="sp-btn primary sm' + (isThis && state.audioStatus === 'loading' ? ' is-loading' : isThis && state.audioStatus === 'playing' ? ' is-playing' : isThis && state.audioStatus === 'error' ? ' is-error' : '') + '" data-run-audio-test data-play-key="test-audio">' + testBtnInner + '</button>' +
+        '<button type="button" class="sp-btn sm" data-run-tts-test data-play-key="test-tts">Thử giọng đọc dự phòng</button>' +
+        '<button type="button" class="sp-btn sm ghost" data-stop-audio>' + IC.stop + '<span>Dừng</span></button>' +
+      '</div>' +
+      (statusText ? '<div class="' + statusCls + '">' + esc(statusText) + '</div>' : '') +
+      '<ul class="sp-check-list">' +
+        '<li><b>Tăng âm lượng media</b> (âm lượng phát nhạc/video, không phải âm lượng chuông).</li>' +
+        '<li><b>Tắt chế độ im lặng</b> (gạt nút bên hông iPhone lên / tắt chế độ Im lặng, Không làm phiền).</li>' +
+        '<li>Kiểm tra loa điện thoại hoặc <b>tai nghe Bluetooth</b> xem âm thanh có đang phát sang thiết bị khác không.</li>' +
+        '<li>Nếu mở link từ <b>Zalo / Messenger / Facebook</b>, hãy mở lại bằng <b>Chrome</b> hoặc <b>Safari</b>.</li>' +
+      '</ul>' +
+      '<div class="sp-controls" style="margin-top:10px;">' +
+        '<button type="button" class="sp-btn sm" data-check-fb="heard">Tôi nghe rõ ✓</button>' +
+        '<button type="button" class="sp-btn sm ghost" data-check-fb="not-heard">Chưa nghe thấy</button>' +
+      '</div>' +
+      (testClip ? '<p class="sp-disclaimer" style="margin-top:8px;">Câu thử MP3: “' + esc(testClip.text) + '”</p>' : '');
+  }
+
+  function runAudioTest() {
+    state.qaSeqToken++;
+    state.checkFeedback = '';
+    var testClip = getTestClip();
+    B.playClip({
+      key: 'test-audio',
+      src: testClip ? testClip.src : '',
+      text: (testClip && testClip.text) || "Hello! Your audio is working clearly. Let's practice Living Green!",
+      rate: store.settings.rate
+    });
+    renderAudioCheckPanel();
+  }
+
+  if (checkPanelEl) {
+    checkPanelEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('button');
+      if (!btn) return;
+      var d = btn.dataset;
+      if (d.closeCheck !== undefined) {
+        state.checkPanelOpen = false;
+        renderAudioCheckPanel();
+      } else if (d.runAudioTest !== undefined) {
+        runAudioTest();
+      } else if (d.runTtsTest !== undefined) {
+        state.qaSeqToken++;
+        state.checkFeedback = '';
+        B.speak("Hello! Your browser speech voice is working.", {
+          key: 'test-tts',
+          rate: store.settings.rate
+        });
+        renderAudioCheckPanel();
+      } else if (d.stopAudio !== undefined) {
+        state.qaSeqToken++;
+        B.stopPlayback();
+        clearChunkHighlight();
+      } else if (d.checkFb) {
+        state.checkFeedback = d.checkFb;
+        renderAudioCheckPanel();
+      }
+    });
+  }
+
+  // ---------- Global playback state -> buttons & status strip ----------
+  function restoreBtnContent(btn) {
+    if (btn.dataset.origHtml !== undefined) {
+      btn.innerHTML = btn.dataset.origHtml;
+      delete btn.dataset.origHtml;
+    }
+    btn.classList.remove('is-loading', 'is-playing', 'is-error', 'is-loading-single', 'is-playing-single', 'is-error-single');
+  }
+
+  function syncPlayButtonsUI() {
+    var btns = document.querySelectorAll('[data-play-key]');
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      var key = btn.dataset.playKey;
+      var isWord = btn.classList.contains('sp-word');
+      var isMatch = key && key === state.audioKey && state.audioStatus !== 'idle';
+
+      if (!isMatch) {
+        restoreBtnContent(btn);
+        continue;
+      }
+
+      if (isWord) {
+        btn.classList.remove('is-loading-single', 'is-playing-single', 'is-error-single');
+        if (state.audioStatus === 'loading') btn.classList.add('is-loading-single');
+        else if (state.audioStatus === 'playing') btn.classList.add('is-playing-single');
+        else if (state.audioStatus === 'error') btn.classList.add('is-error-single');
+        continue;
+      }
+
+      if (btn.classList.contains('sp-ipa-item')) {
+        btn.classList.remove('is-loading', 'is-playing', 'is-error');
+        if (state.audioStatus === 'loading') btn.classList.add('is-loading');
+        else if (state.audioStatus === 'playing') btn.classList.add('is-playing');
+        else if (state.audioStatus === 'error') btn.classList.add('is-error');
+        continue;
+      }
+
+      if (btn.dataset.origHtml === undefined) {
+        btn.dataset.origHtml = btn.innerHTML;
+      }
+      btn.classList.remove('is-loading', 'is-playing', 'is-error');
+      var labelSpan = btn.querySelector('span');
+      var baseText = '';
+      if (labelSpan) {
+        var tmp = document.createElement('div');
+        tmp.innerHTML = btn.dataset.origHtml;
+        var s = tmp.querySelector('span');
+        baseText = s ? s.textContent : '';
+      }
+
+      if (state.audioStatus === 'loading') {
+        btn.classList.add('is-loading');
+        btn.innerHTML = IC.spinner + '<span>Đang tải…</span>';
+      } else if (state.audioStatus === 'playing') {
+        btn.classList.add('is-playing');
+        btn.innerHTML = IC.wave + '<span>' + esc(baseText ? 'Đang phát…' : 'Đang phát') + '</span>';
+      } else if (state.audioStatus === 'error') {
+        btn.classList.add('is-error');
+        btn.innerHTML = IC.alert + '<span>Lỗi phát âm</span>';
+      }
+    }
+  }
+
+  function renderAudioStatusStrip() {
+    if (!audioStatusEl) return;
+    if (state.audioStatus === 'idle' || (!state.audioMessage && state.audioStatus !== 'error')) {
+      audioStatusEl.hidden = true;
+      audioStatusEl.className = 'sp-audio-status';
+      audioStatusEl.innerHTML = '';
+      return;
+    }
+    var cls = 'sp-audio-status';
+    var icon = '';
+    if (state.audioStatus === 'loading') {
+      cls += ' is-loading';
+      icon = IC.spinner;
+    } else if (state.audioStatus === 'playing') {
+      cls += state.audioFallback ? ' is-fallback' : ' is-playing';
+      icon = IC.wave;
+    } else if (state.audioStatus === 'error') {
+      cls += ' is-error';
+      icon = IC.alert;
+    }
+    audioStatusEl.className = cls;
+    audioStatusEl.hidden = false;
+    audioStatusEl.innerHTML = icon + '<span>' + esc(state.audioMessage || 'Đang xử lý âm thanh…') + '</span>';
+  }
+
+  B.onPlaybackChange(function (info) {
+    state.audioKey = info.key || '';
+    state.audioStatus = info.status || 'idle';
+    state.audioSource = info.source || '';
+    state.audioFallback = !!info.fallbackFromMp3;
+    state.audioMessage = info.message || '';
+
+    // Cập nhật nhãn thẻ ở Chặng 1 nếu có
+    var qNote = document.getElementById('spQLabelNote');
+    var aNote = document.getElementById('spALabelNote');
+    if (qNote) {
+      if (state.audioKey.indexOf('q:') === 0 && state.audioStatus === 'loading') qNote.textContent = 'Đang tải MP3…';
+      else if (state.audioKey.indexOf('q:') === 0 && state.audioStatus === 'playing') qNote.textContent = state.audioFallback ? 'Đang đọc dự phòng…' : 'Đang phát MP3…';
+      else if (state.audioKey.indexOf('q:') === 0 && state.audioStatus === 'error') qNote.textContent = 'Lỗi âm thanh — bấm thử lại';
+      else qNote.textContent = 'Chạm vào từng từ để nghe riêng';
+    }
+    if (aNote) {
+      if ((state.audioKey.indexOf('a:') === 0 || state.audioKey.indexOf('qa:') === 0) && state.audioStatus === 'loading') aNote.textContent = 'Đang tải MP3…';
+      else if ((state.audioKey.indexOf('a:') === 0 || state.audioKey.indexOf('qa:') === 0) && state.audioStatus === 'playing') aNote.textContent = state.audioFallback ? 'Đang đọc dự phòng (tô theo cụm)…' : 'Đang phát MP3 (tô theo cụm)…';
+      else if ((state.audioKey.indexOf('a:') === 0 || state.audioKey.indexOf('qa:') === 0) && state.audioStatus === 'error') aNote.textContent = 'Lỗi âm thanh — bấm thử lại';
+      else aNote.textContent = 'Gạch chân xanh: từ khóa';
+    }
+
+    syncPlayButtonsUI();
+    renderAudioStatusStrip();
+    if (state.checkPanelOpen) renderAudioCheckPanel();
+    if (state.audioStatus === 'error' && state.audioMessage) {
+      announce(state.audioMessage);
+    }
+  });
+
   function syncTopControls() {
-    rateBtn.textContent = store.settings.rate === 0.72 ? '0.72× Chậm' : '1.0× Thường';
+    rateBtn.textContent = store.settings.rate < 0.9 ? '0.75× Chậm' : '1.0× Thường';
     soundBtn.setAttribute('aria-pressed', String(store.settings.soundOn));
-    soundBtn.innerHTML = (store.settings.soundOn ? IC.vol : IC.volOff) + '<span>' + (store.settings.soundOn ? 'Âm bật' : 'Đã tắt âm') + '</span>';
+    soundBtn.innerHTML = (store.settings.soundOn ? IC.vol : IC.volOff) + '<span>' + (store.settings.soundOn ? 'Hiệu ứng bật' : 'Hiệu ứng tắt') + '</span>';
+    renderInAppBanner();
+    renderAudioCheckPanel();
+  }
+
+  // ---------- Meter DOM helper (live RMS hoặc sự kiện STT, KHÔNG gọi render() lặp) ----------
+  function renderMeterBoxHtml(idPrefix, labelText, isSttEventMode) {
+    var bars = '';
+    for (var i = 0; i < 12; i++) bars += '<i></i>';
+    return '<div class="sp-meter-box" id="' + idPrefix + '">' +
+      '<div class="sp-meter-head">' +
+        '<span id="' + idPrefix + 'Text">' + esc(labelText) + '</span>' +
+        '<span id="' + idPrefix + 'Pct">' + (isSttEventMode ? 'Theo tín hiệu' : '0%') + '</span>' +
+      '</div>' +
+      '<div class="sp-meter-bars" id="' + idPrefix + 'Bars" aria-hidden="true">' + bars + '</div>' +
+    '</div>';
+  }
+
+  function updateMeterDOM(idPrefix, level, peak, customLabel) {
+    var box = document.getElementById(idPrefix);
+    var txt = document.getElementById(idPrefix + 'Text');
+    var pctEl = document.getElementById(idPrefix + 'Pct');
+    var barsWrap = document.getElementById(idPrefix + 'Bars');
+    if (!box || !barsWrap) return;
+    var lv = Math.max(0, Math.min(1, level || 0));
+    var pk = Math.max(lv, peak || 0);
+    var hearing = lv >= 0.055;
+    box.classList.toggle('is-hearing', hearing);
+    box.classList.toggle('is-silent', !hearing && pk < 0.045);
+    var pct = Math.round(lv * 100);
+    if (pctEl && customLabel === undefined) pctEl.textContent = pct + '%';
+    if (txt) {
+      if (customLabel !== undefined) {
+        txt.textContent = customLabel;
+      } else if (hearing) {
+        txt.textContent = 'Máy đang nghe thấy giọng của em ✓';
+      } else if (pk >= 0.055) {
+        txt.textContent = 'Đang thu… nói tiếp hoặc bấm Dừng';
+      } else {
+        txt.textContent = 'Chưa thấy tiếng — kiểm tra micro hoặc nói to hơn';
+      }
+    }
+    var bars = barsWrap.children;
+    var activeCount = Math.round(lv * bars.length);
+    for (var i = 0; i < bars.length; i++) {
+      var on = i < activeCount;
+      bars[i].classList.toggle('on', on);
+      var h = on ? Math.min(22, 6 + Math.round(((i + 1) / bars.length) * 16)) : 4;
+      bars[i].style.height = h + 'px';
+    }
+  }
+
+  function updateSttMeterLabel(phase) {
+    if (phase === 'speech') return 'Đang nhận giọng nói của em ✓';
+    if (phase === 'result') return 'Đã bắt được từ tiếng Anh ✓';
+    if (phase === 'sound') return 'Phát hiện âm thanh…';
+    if (phase === 'audio') return 'Micro đã mở — em hãy nói câu trả lời';
+    return 'Đang chờ tín hiệu micro…';
+  }
+
+  function alertBoxHtml(infoOrMsg) {
+    if (!infoOrMsg) return '';
+    var info = typeof infoOrMsg === 'string' ? { kind: 'other', title: 'Lưu ý', detail: infoOrMsg } : infoOrMsg;
+    var cls = 'sp-alert';
+    if (info.kind === 'perm' || info.kind === 'nomic' || info.kind === 'insecure') cls += ' is-bad';
+    else if (info.kind === 'network') cls += ' is-net';
+    return '<div class="' + cls + '"><strong>' + esc(info.title) + '</strong>' + esc(info.detail) + '</div>';
   }
 
   // ---------- Render helpers ----------
+  function buildWordChunkMap(chunks) {
+    var map = [];
+    if (!Array.isArray(chunks)) return map;
+    for (var ci = 0; ci < chunks.length; ci++) {
+      var len = Eng.tokenizeDisplay(chunks[ci]).length;
+      for (var k = 0; k < len; k++) map.push(ci);
+    }
+    return map;
+  }
+
   function renderWordSpans(text, area, opts) {
     var o = opts || {};
     var tokens = Eng.tokenizeDisplay(text);
     var kwSet = o.highlightKw ? Eng.keywordIndexSet(text, o.keywords || []) : {};
+    var chunkMap = Array.isArray(o.chunks) ? buildWordChunkMap(o.chunks) : [];
     var chunkBreaks = {};
     if (o.showChunks && Array.isArray(o.chunks)) {
       var cursor = 0;
@@ -338,10 +800,23 @@
     for (var i = 0; i < tokens.length; i++) {
       if (chunkBreaks[i]) html.push('<span class="sp-chunk-slash" aria-hidden="true">/</span>');
       var cls = ['sp-word'];
-      if (state.speakingArea === area && state.speakingWordIdx === i) cls.push('is-speaking');
+      var cIdx = chunkMap[i];
+      if (state.activeChunkArea === area && state.activeChunkIdx >= 0 && cIdx === state.activeChunkIdx) {
+        cls.push('is-chunk-active');
+      }
       if (kwSet[i]) cls.push('is-kw');
       var label = esc(tokens[i].raw);
-      html.push('<button type="button" class="' + cls.join(' ') + '" data-say-word="' + esc(tokens[i].clean) + '" data-widx="' + i + '" data-area="' + area + '">' + label + '</button>');
+      var clean = tokens[i].clean;
+      var wKey = 'word:' + normAudioKey(clean);
+      html.push(
+        '<button type="button" class="' + cls.join(' ') + '"' +
+        ' data-say-word="' + esc(clean) + '"' +
+        ' data-play-key="' + esc(wKey) + '"' +
+        ' data-widx="' + i + '"' +
+        ' data-area="' + area + '"' +
+        (cIdx !== undefined ? ' data-chunk-idx="' + cIdx + '"' : '') +
+        '>' + label + '</button>'
+      );
     }
     return html.join('');
   }
@@ -349,7 +824,8 @@
   function renderCompareSpans(wordResults) {
     return wordResults.map(function (w) {
       var cls = w.matched ? 'sp-word is-ok' : 'sp-word is-miss';
-      return '<button type="button" class="' + cls + '" data-say-word="' + esc(w.clean) + '" title="' + (w.matched ? 'Nhận ra được — bấm để nghe' : 'Thiếu hoặc chưa khớp — bấm để nghe') + '">' + esc(w.raw) + '</button>';
+      var wKey = 'word:' + normAudioKey(w.clean);
+      return '<button type="button" class="' + cls + '" data-say-word="' + esc(w.clean) + '" data-play-key="' + esc(wKey) + '" title="' + (w.matched ? 'Nhận ra được — bấm để nghe' : 'Thiếu hoặc chưa khớp — bấm để nghe') + '">' + esc(w.raw) + '</button>';
     }).join('');
   }
 
@@ -359,6 +835,32 @@
         ? '<span>' + esc(w.raw) + '</span>'
         : '<span style="color:#fda4af;text-decoration:underline dotted;" title="Từ nghe được ngoài câu mẫu">' + esc(w.raw) + '</span>';
     }).join(' ');
+  }
+
+  // ---------- Chunk highlighting (dựa vào timestamps MP3, không phụ thuộc onboundary) ----------
+  function clearChunkHighlight() {
+    state.activeChunkIdx = -1;
+    state.activeChunkArea = '';
+    var els = viewEl.querySelectorAll('.sp-word.is-chunk-active');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('is-chunk-active');
+    var hint = document.getElementById('spActiveChunkHint');
+    if (hint) hint.textContent = '';
+  }
+
+  function applyChunkHighlight(area, chunkIdx, chunkText) {
+    var prev = viewEl.querySelectorAll('.sp-word.is-chunk-active');
+    for (var i = 0; i < prev.length; i++) prev[i].classList.remove('is-chunk-active');
+    state.activeChunkArea = area;
+    state.activeChunkIdx = chunkIdx;
+    if (chunkIdx < 0) {
+      var h0 = document.getElementById('spActiveChunkHint');
+      if (h0) h0.textContent = '';
+      return;
+    }
+    var targets = viewEl.querySelectorAll('.sp-word[data-area="' + area + '"][data-chunk-idx="' + chunkIdx + '"]');
+    for (var j = 0; j < targets.length; j++) targets[j].classList.add('is-chunk-active');
+    var hint = document.getElementById('spActiveChunkHint');
+    if (hint) hint.textContent = chunkText ? 'Đang đọc cụm ' + (chunkIdx + 1) + ': “' + chunkText + '”' : '';
   }
 
   // ---------- VIEW 1: HOME (Garden + Review Queue + Mock CTA) ----------
@@ -449,7 +951,7 @@
     if (!B.isSecure) {
       capHint = ' Lưu ý: trang chưa chạy trên HTTPS nên micro sẽ bị khóa bởi trình duyệt.';
     } else if (!B.hasSTT) {
-      capHint = ' Lưu ý: trình duyệt này chưa hỗ trợ nhận giọng nói trực tiếp, nhưng em vẫn dùng tốt phần Nghe, Ghi âm (nếu có) và Tự chấm.';
+      capHint = ' Lưu ý: trình duyệt này chưa hỗ trợ nhận dạng giọng nói để chấm %, nhưng em vẫn nghe tốt MP3 Anh-Mỹ, ghi âm nghe lại (nếu có) và tự chấm.';
     }
 
     viewEl.innerHTML =
@@ -485,7 +987,7 @@
       '<section class="sp-qlist" aria-label="Danh sách câu hỏi">' + listHtml + '</section>' +
 
       '<div class="sp-footnote">' +
-        '<b>Lưu ý nhỏ:</b> Điểm chấm trong mục này là <b>độ khớp từ</b> dựa trên nhận diện giọng nói của trình duyệt (bỏ qua hoa thường, dấu câu và dạng viết tắt như don\'t = do not), <b>không phải</b> chấm phát âm chính xác. Bản ghi âm chỉ lưu tạm trên máy của em và không bao giờ tải lên máy chủ.' + capHint +
+        '<b>Lưu ý nhỏ:</b> Giọng đọc mẫu dùng file <b>MP3 Anh-Mỹ</b> rõ ràng (tự dự phòng bằng giọng trình duyệt nếu lỗi mạng). Điểm chấm trong mục này là <b>độ khớp từ</b> dựa trên nhận diện giọng nói của trình duyệt (bỏ qua hoa thường, dấu câu và dạng viết tắt như don\'t = do not), <b>không phải</b> chấm phát âm chính xác. Bản ghi âm chỉ lưu tạm trên máy của em và không bao giờ tải lên máy chủ.' + capHint +
       '</div>';
 
     if (state.justGrewId) {
@@ -540,12 +1042,15 @@
         '<button type="button" class="sp-btn ghost" data-nav-delta="-1"' + prevDisabled + '>' + IC.prev + '<span>Câu trước</span></button>' +
         '<button type="button" class="sp-btn ghost" data-nav-delta="1"' + nextDisabled + '><span>Câu sau</span>' + IC.next + '</button>' +
       '</div>';
+
+    syncPlayButtonsUI();
   }
 
   function renderStageListen(item) {
-    var rateSlow = store.settings.rate === 0.72;
+    var rateSlow = store.settings.rate < 0.9;
     var ipaHtml = (item.ipa || []).map(function (entry) {
-      return '<button type="button" class="sp-ipa-item" data-say-word="' + esc(entry.word) + '">' +
+      var wKey = 'word:' + normAudioKey(entry.word);
+      return '<button type="button" class="sp-ipa-item" data-say-word="' + esc(entry.word) + '" data-play-key="' + esc(wKey) + '">' +
         '<b>' + esc(entry.word) + '</b>' +
         '<code>' + esc(entry.ipa) + '</code>' +
         '<small>' + esc(entry.vi) + '</small>' +
@@ -558,23 +1063,24 @@
 
     return '' +
       '<section class="sp-card">' +
-        '<div class="sp-card-label"><span>Câu hỏi</span><span class="muted">Chạm vào từng từ để nghe riêng</span></div>' +
+        '<div class="sp-card-label"><span>Câu hỏi</span><span class="muted" id="spQLabelNote">Chạm vào từng từ để nghe riêng</span></div>' +
         '<div class="sp-words">' + renderWordSpans(item.question, 'q') + '</div>' +
         (state.showVi ? '<p class="sp-vi">' + esc(item.questionVi) + '</p>' : '') +
         '<div class="sp-controls">' +
-          '<button type="button" class="sp-btn primary sm" data-play-q>' + IC.play + '<span>Nghe câu hỏi</span></button>' +
-          '<button type="button" class="sp-btn sm" data-play-qa>' + IC.vol + '<span>Nghe cả hỏi &amp; đáp</span></button>' +
-          '<button type="button" class="sp-btn sm ghost" data-toggle-rate>' + (rateSlow ? 'Tốc độ: Chậm (0.72×)' : 'Tốc độ: Thường (1.0×)') + '</button>' +
+          '<button type="button" class="sp-btn primary sm" data-play-q data-play-key="q:' + esc(item.id) + '">' + IC.play + '<span>Nghe câu hỏi</span></button>' +
+          '<button type="button" class="sp-btn sm" data-play-qa data-play-key="qa:' + esc(item.id) + '">' + IC.vol + '<span>Nghe cả hỏi &amp; đáp</span></button>' +
+          '<button type="button" class="sp-btn sm ghost" data-toggle-rate>' + (rateSlow ? 'Tốc độ: Chậm (0.75×)' : 'Tốc độ: Thường (1.0×)') + '</button>' +
           '<button type="button" class="sp-btn sm ghost" data-stop-audio>' + IC.stop + '<span>Dừng</span></button>' +
         '</div>' +
       '</section>' +
 
       '<section class="sp-card">' +
-        '<div class="sp-card-label"><span>Câu trả lời mẫu</span><span class="muted">' + (state.ttsStatusNote ? esc(state.ttsStatusNote) : 'Gạch chân xanh: từ khóa') + '</span></div>' +
+        '<div class="sp-card-label"><span>Câu trả lời mẫu</span><span class="muted" id="spALabelNote">Gạch chân xanh: từ khóa</span></div>' +
         '<div class="sp-words">' + renderWordSpans(item.answer, 'a', { highlightKw: true, keywords: item.keywords, showChunks: state.showChunks, chunks: item.chunks }) + '</div>' +
+        '<div class="sp-chunk-hint" id="spActiveChunkHint" aria-live="polite"></div>' +
         (state.showVi ? '<p class="sp-vi">' + esc(item.answerVi) + '</p>' : '') +
         '<div class="sp-controls">' +
-          '<button type="button" class="sp-btn primary" data-play-a>' + IC.play + '<span>Nghe câu trả lời</span></button>' +
+          '<button type="button" class="sp-btn primary" data-play-a data-play-key="a:' + esc(item.id) + '">' + IC.play + '<span>Nghe câu trả lời</span></button>' +
           '<button type="button" class="sp-btn sm ghost" data-toggle-chunks aria-pressed="' + state.showChunks + '">' + (state.showChunks ? 'Ẩn dấu ngắt hơi (/)' : 'Hiện cụm ngắt hơi (/)') + '</button>' +
           '<button type="button" class="sp-btn sm ghost" data-toggle-vi aria-pressed="' + state.showVi + '">' + (state.showVi ? 'Ẩn nghĩa Việt' : 'Hiện nghĩa Việt') + '</button>' +
         '</div>' +
@@ -582,7 +1088,7 @@
       '</section>' +
 
       '<section class="sp-card">' +
-        '<div class="sp-card-label"><span>Phiên âm IPA từ khó</span><span class="muted">Bấm từng thẻ để nghe</span></div>' +
+        '<div class="sp-card-label"><span>Phiên âm IPA từ khó</span><span class="muted">Bấm từng thẻ để nghe MP3</span></div>' +
         '<div class="sp-ipa-grid">' + ipaHtml + '</div>' +
       '</section>' +
 
@@ -598,6 +1104,7 @@
     var activeText = activeKey === 'full' ? item.answer : chunks[activeKey];
     var rKey = recKey(item.id, activeKey);
     var savedRec = state.recordings[rKey] || null;
+    var chunkPlayKey = 'chunk:' + item.id + ':' + activeKey;
 
     var tabsHtml = chunks.map(function (ch, i) {
       var has = !!state.recordings[recKey(item.id, i)];
@@ -607,21 +1114,27 @@
 
     var errBanner = '';
     if (state.recError) {
-      errBanner = '<div class="sp-alert"><strong>Chưa ghi âm được</strong>' + esc(state.recError) + '</div>';
+      errBanner = alertBoxHtml(state.recError);
+    } else if (state.recSilentWarn) {
+      errBanner = alertBoxHtml(B.errorInfo('silent_recording'));
     } else if (!B.hasRecorder) {
-      errBanner = '<div class="sp-alert"><strong>Thiết bị chưa hỗ trợ ghi âm trực tiếp</strong>Em vẫn có thể nghe giọng mẫu và nhại theo thành tiếng.</div>';
+      errBanner = alertBoxHtml(B.errorInfo('rec_unsupported'));
     }
 
     var recBtn = state.recActive
-      ? '<button type="button" class="sp-btn danger" data-rec-stop><span class="sp-rec-dot"></span><span>Dừng ghi (' + fmtSec(state.recSeconds) + ')</span></button>'
+      ? '<button type="button" class="sp-btn danger" data-rec-stop><span class="sp-rec-dot"></span><span id="spRecTimer">Dừng ghi (' + fmtSec(state.recSeconds) + ')</span></button>'
       : '<button type="button" class="sp-btn amber" data-rec-start' + (B.hasRecorder && B.isSecure ? '' : ' disabled') + '>' + IC.mic + '<span>Ghi âm giọng em</span></button>';
+
+    var meterHtml = state.recActive
+      ? renderMeterBoxHtml('spMeter2', 'Đang nghe micro… em hãy nói cụm trên', false)
+      : '';
 
     var compareHtml = '';
     if (savedRec) {
       compareHtml =
         '<div class="sp-compare">' +
-          '<button type="button" class="sp-btn primary" data-play-chunk>' + IC.play + '<span>Giọng mẫu</span></button>' +
-          '<button type="button" class="sp-btn" data-play-my-rec="' + esc(rKey) + '">' + IC.vol + '<span>Giọng của em (' + fmtSec(savedRec.durationSec) + ')</span></button>' +
+          '<button type="button" class="sp-btn primary" data-play-chunk data-play-key="' + esc(chunkPlayKey) + '">' + IC.play + '<span>Giọng mẫu</span></button>' +
+          '<button type="button" class="sp-btn" data-play-my-rec="' + esc(rKey) + '" data-play-key="myrec:' + esc(rKey) + '">' + IC.vol + '<span>Giọng của em (' + fmtSec(savedRec.durationSec) + ')</span></button>' +
         '</div>' +
         '<div class="sp-controls">' +
           '<button type="button" class="sp-btn sm ghost" data-del-rec="' + esc(rKey) + '">' + IC.trash + '<span>Xóa bản ghi</span></button>' +
@@ -636,12 +1149,13 @@
         '<div class="sp-chunk-display">' + esc(activeText) + '</div>' +
         (activeKey === 'full' && state.showVi ? '<p class="sp-vi">' + esc(item.answerVi) + '</p>' : '') +
         '<div class="sp-controls">' +
-          '<button type="button" class="sp-btn primary" data-play-chunk>' + IC.play + '<span>Nghe giọng mẫu</span></button>' +
+          '<button type="button" class="sp-btn primary" data-play-chunk data-play-key="' + esc(chunkPlayKey) + '">' + IC.play + '<span>Nghe giọng mẫu</span></button>' +
           recBtn +
-          '<button type="button" class="sp-btn sm ghost" data-toggle-rate>' + (store.settings.rate === 0.72 ? 'Chậm (0.72×)' : 'Thường (1.0×)') + '</button>' +
+          '<button type="button" class="sp-btn sm ghost" data-toggle-rate>' + (store.settings.rate < 0.9 ? 'Chậm (0.75×)' : 'Thường (1.0×)') + '</button>' +
         '</div>' +
+        meterHtml +
         compareHtml +
-        '<p class="sp-disclaimer">Bản ghi âm chỉ lưu tạm trên thiết bị của em (tắt trang là tự xóa), không bao giờ tải lên máy chủ. Khi đang ghi âm, chức năng đọc mẫu/nhận giọng nói tự dừng để tránh tranh micro.</p>' +
+        '<p class="sp-disclaimer">Bản ghi âm chỉ lưu tạm trên thiết bị của em (tắt trang là tự xóa), không bao giờ tải lên máy chủ. Khi bấm ghi âm, âm thanh mẫu tự dừng ngay trước khi mở micro.</p>' +
       '</section>' +
 
       '<div class="sp-controls" style="justify-content:space-between;">' +
@@ -679,7 +1193,8 @@
         var cls = 'sp-word';
         if (m.hidden && state.recallPeeks[m.index]) cls += ' is-blank is-peek';
         else if (lv === 3 && m.isKey) cls += ' is-kw';
-        return '<button type="button" class="' + cls + '" data-say-word="' + esc(m.clean) + '">' + esc(m.raw) + '</button>';
+        var wKey = 'word:' + normAudioKey(m.clean);
+        return '<button type="button" class="' + cls + '" data-say-word="' + esc(m.clean) + '" data-play-key="' + esc(wKey) + '">' + esc(m.raw) + '</button>';
       }).join('');
       contentHtml = '<div class="sp-words">' + wordsHtml + '</div>' +
         (lv === 2 || lv === 3 ? '<p class="sp-status-note">Bấm vào ô trống ____ nếu em quên từ đó.</p>' : '') +
@@ -692,7 +1207,7 @@
         '<p class="sp-q-text">' + esc(item.question) + '</p>' +
         (state.showVi ? '<p class="sp-vi">' + esc(item.questionVi) + '</p>' : '') +
         '<div class="sp-controls">' +
-          '<button type="button" class="sp-btn sm" data-play-q>' + IC.play + '<span>Nghe câu hỏi</span></button>' +
+          '<button type="button" class="sp-btn sm" data-play-q data-play-key="q:' + esc(item.id) + '">' + IC.play + '<span>Nghe câu hỏi</span></button>' +
           '<button type="button" class="sp-btn sm ghost" data-toggle-vi>' + (state.showVi ? 'Ẩn nghĩa Việt' : 'Hiện nghĩa Việt') + '</button>' +
         '</div>' +
       '</section>' +
@@ -702,7 +1217,7 @@
         '<div class="sp-levels" role="tablist">' + lvButtons + '</div>' +
         contentHtml +
         '<div class="sp-controls">' +
-          '<button type="button" class="sp-btn sm ghost" data-play-a>' + IC.vol + '<span>Nghe đáp án</span></button>' +
+          '<button type="button" class="sp-btn sm ghost" data-play-a data-play-key="a:' + esc(item.id) + '">' + IC.vol + '<span>Nghe đáp án</span></button>' +
           (lv < 4 ? '<button type="button" class="sp-btn sm" data-recall-lv="' + (lv + 1) + '">Tăng độ khó →</button>' : '') +
         '</div>' +
       '</section>' +
@@ -740,47 +1255,66 @@
       answerRefHtml = state.hideAnswerSpeak
         ? '<p class="sp-status-note">Đã ẩn đáp án mẫu để em tự nhớ. <button type="button" class="sp-btn sm ghost" data-toggle-hide-ans>Hiện đáp án mẫu</button></p>'
         : '<div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:rgba(7,11,26,.48);border:1px solid var(--h-line);font-size:15.5px;color:#dbe3f7;">' + esc(item.answer) + '</div>' +
-          '<div class="sp-controls"><button type="button" class="sp-btn sm ghost" data-toggle-hide-ans>Ẩn đáp án để thử thách</button><button type="button" class="sp-btn sm ghost" data-play-a>' + IC.vol + '<span>Nghe mẫu</span></button></div>';
+          '<div class="sp-controls"><button type="button" class="sp-btn sm ghost" data-toggle-hide-ans>Ẩn đáp án để thử thách</button><button type="button" class="sp-btn sm ghost" data-play-a data-play-key="a:' + esc(item.id) + '">' + IC.vol + '<span>Nghe mẫu</span></button></div>';
     }
 
     var sttAlert = '';
     if (!B.hasSTT) {
-      sttAlert = '<div class="sp-alert"><strong>Trình duyệt chưa hỗ trợ nhận giọng nói</strong>' + esc(B.errorMessageVi('unsupported')) + '</div>';
+      sttAlert = alertBoxHtml(B.errorInfo('unsupported'));
     } else if (!B.isSecure) {
-      sttAlert = '<div class="sp-alert"><strong>Cần mở qua HTTPS</strong>' + esc(B.errorMessageVi('insecure')) + '</div>';
+      sttAlert = alertBoxHtml(B.errorInfo('insecure'));
     } else if (state.sttError) {
-      sttAlert = '<div class="sp-alert"><strong>Lưu ý micro</strong>' + esc(state.sttError) + '</div>';
+      sttAlert = alertBoxHtml(state.sttError);
+    } else if (state.micTestError) {
+      sttAlert = alertBoxHtml(state.micTestError);
     }
 
     var micDisabled = (!B.hasSTT || !B.isSecure) ? ' disabled' : '';
     var micBtn = '<button type="button" class="sp-mic-btn' + (state.sttActive ? ' is-active' : '') + '" data-stt-toggle aria-label="' + (state.sttActive ? 'Dừng nói' : 'Bấm micro để nói') + '"' + micDisabled + '>' + IC.mic + '</button>';
 
+    // Thanh mức âm / tín hiệu: TUYỆT ĐỐI KHÔNG tranh micro với SpeechRecognition!
+    var meterZoneHtml = '';
+    if (state.sttActive) {
+      meterZoneHtml = renderMeterBoxHtml('spSttMeter', updateSttMeterLabel(state.sttActivityPhase), true);
+    } else if (state.micTestActive) {
+      meterZoneHtml = renderMeterBoxHtml('spMicTestMeter', 'Hãy nói thử vài từ để xem vạch mức âm…', false);
+    } else if (state.micTestSummary) {
+      meterZoneHtml = '<p class="sp-status-note" style="margin:0;">' + esc(state.micTestSummary) + '</p>';
+    }
+
+    var testMicBtn = !state.sttActive && B.hasMicMeter && B.isSecure
+      ? '<button type="button" class="sp-btn sm ghost" data-mic-test>' + (state.micTestActive ? '<span class="sp-rec-dot"></span><span>Dừng thử micro</span>' : IC.mic + '<span>Thử micro (vạch mức âm)</span>') + '</button>'
+      : '';
+
     var liveBox = state.sttActive
       ? '<div class="sp-live-text">' + (state.sttLive ? esc(state.sttLive) : '<span style="color:var(--h-faint);">Đang lắng nghe… em hãy nói câu trả lời tiếng Anh.</span>') + '</div>'
       : (state.sttLive && !state.speakResult ? '<div class="sp-live-text">' + esc(state.sttLive) + '</div>' : '');
 
-    // Self-check + MediaRecorder fallback when STT unsupported or denied
+    // Dự phòng ghi âm, nghe lại và tự chấm khi không nhận dạng được / lỗi mạng / chưa cấp quyền / trình duyệt không hỗ trợ
     var fallbackHtml = '';
     if (!isPersonalMode) {
       var recFbBtn = '';
       if (B.hasRecorder && B.isSecure) {
         recFbBtn = state.fallbackRecActive
-          ? '<button type="button" class="sp-btn danger sm" data-fb-rec-stop><span class="sp-rec-dot"></span><span>Dừng ghi (' + fmtSec(state.fallbackRecSec) + ')</span></button>'
-          : '<button type="button" class="sp-btn sm" data-fb-rec-start>' + IC.mic + '<span>Ghi âm tự nghe lại</span></button>';
+          ? '<button type="button" class="sp-btn danger sm" data-fb-rec-stop><span class="sp-rec-dot"></span><span id="spFbRecTimer">Dừng ghi (' + fmtSec(state.fallbackRecSec) + ')</span></button>'
+          : '<button type="button" class="sp-btn sm" data-fb-rec-start>' + IC.mic + '<span>Ghi âm nghe lại</span></button>';
       }
       var playFbBtn = state.fallbackRecUrl
-        ? '<button type="button" class="sp-btn sm primary" data-fb-rec-play>' + IC.play + '<span>Nghe lại giọng em</span></button>'
+        ? '<button type="button" class="sp-btn sm primary" data-fb-rec-play data-play-key="fb-rec">' + IC.play + '<span>Nghe lại giọng em</span></button>'
         : '';
 
-      if (!B.hasSTT || !B.isSecure || state.sttError) {
+      if (!B.hasSTT || !B.isSecure || state.sttError || state.fallbackRecUrl || state.fallbackRecActive) {
         fallbackHtml =
           '<section class="sp-card">' +
-            '<div class="sp-card-label"><span>Tự nghe &amp; tự chấm (dự phòng)</span></div>' +
-            '<p style="margin:0 0 10px;font-size:14px;color:#c3cbe2;">Khi trình duyệt không nhận giọng nói hoặc chưa cấp quyền micro, em vẫn có thể ghi âm tự so sánh với giọng mẫu rồi tự đánh giá:</p>' +
+            '<div class="sp-card-label"><span>Ghi âm, nghe lại &amp; tự chấm</span></div>' +
+            '<p style="margin:0 0 10px;font-size:14px;color:#c3cbe2;">Khi trình duyệt chưa nhận dạng được giọng nói, em vẫn ghi âm nghe lại đối chiếu với giọng mẫu rồi tự chấm điểm để trồng cây:</p>' +
+            (state.fallbackRecError ? alertBoxHtml(state.fallbackRecError) : '') +
+            (state.fallbackRecSilent ? alertBoxHtml(B.errorInfo('silent_recording')) : '') +
             '<div class="sp-controls">' +
-              '<button type="button" class="sp-btn sm" data-play-a>' + IC.vol + '<span>Nghe mẫu</span></button>' +
+              '<button type="button" class="sp-btn sm" data-play-a data-play-key="a:' + esc(item.id) + '">' + IC.vol + '<span>Nghe mẫu</span></button>' +
               recFbBtn + playFbBtn +
             '</div>' +
+            (state.fallbackRecActive ? renderMeterBoxHtml('spFbMeter', 'Đang nghe micro…', false) : '') +
             '<div class="sp-controls" style="margin-top:12px;">' +
               '<button type="button" class="sp-btn sm ghost" data-self-score="40">Chưa nhớ (~40%)</button>' +
               '<button type="button" class="sp-btn sm ghost" data-self-score="65">Tạm ổn (~65%)</button>' +
@@ -789,7 +1323,6 @@
           '</section>';
       }
     } else {
-      // Personal mode also allows typing if STT unavailable
       fallbackHtml =
         '<div style="margin-top:12px;">' +
           '<label for="spPersonalText" style="display:block;font-size:13px;color:var(--h-mute);">Không dùng được micro? Em có thể gõ thử câu trả lời của riêng mình:</label>' +
@@ -853,7 +1386,7 @@
             '<p class="sp-disclaimer">Điểm này chỉ đo độ khớp từ dựa trên nhận diện giọng nói của trình duyệt, không phải điểm chấm phát âm chính xác.</p>' +
             '<div class="sp-controls">' +
               '<button type="button" class="sp-btn primary" data-retry-speak>' + IC.refresh + '<span>Nói lại</span></button>' +
-              '<button type="button" class="sp-btn" data-play-a>' + IC.vol + '<span>Nghe câu mẫu</span></button>' +
+              '<button type="button" class="sp-btn" data-play-a data-play-key="a:' + esc(item.id) + '">' + IC.vol + '<span>Nghe câu mẫu</span></button>' +
               (item.number < topic.items.length ? '<button type="button" class="sp-btn amber" data-nav-delta="1"><span>Câu tiếp theo</span>' + IC.next + '</button>' : '<button type="button" class="sp-btn amber" data-go-home><span>Xem khu vườn</span></button>') +
             '</div>' +
           '</section>';
@@ -874,8 +1407,10 @@
         '<div class="sp-mic-zone">' +
           micBtn +
           '<div class="sp-mic-hint">' + (state.sttActive ? 'Đang nghe… bấm để dừng và chấm' : 'Bấm micro để trả lời') + '</div>' +
+          testMicBtn +
+          meterZoneHtml +
           liveBox +
-          (!isPersonalMode ? '<p class="sp-disclaimer" style="margin:0;">Điểm là <b>độ khớp từ</b> (bỏ qua hoa thường, dấu câu, dạng viết tắt don\'t = do not), không phải chấm phát âm chính xác.</p>' : '') +
+          (!isPersonalMode ? '<p class="sp-disclaimer" style="margin:0;">Điểm là <b>độ khớp từ</b> (bỏ qua hoa thường, dấu câu, dạng viết tắt don\'t = do not), không phải chấm phát âm chính xác. Vạch mức âm khi ghi âm và bộ chấm giọng nói chạy tách biệt để không tranh micro.</p>' : '') +
         '</div>' +
         (isPersonalMode ? fallbackHtml : '') +
       '</section>' +
@@ -895,13 +1430,13 @@
           '<div class="sp-card-label"><span>Thi thử như thật</span><span class="muted">' + esc(topic.title) + '</span></div>' +
           '<h2 style="font-family:var(--h-serif);font-size:clamp(26px,4vw,36px);margin:0;">Bốc ngẫu nhiên 3 câu</h2>' +
           '<ul class="sp-mock-rules">' +
-            '<li><b>1</b><span>Máy chỉ <b>đọc câu hỏi bằng âm thanh</b> (ẩn chữ để luyện phản xạ nghe thật).</span></li>' +
+            '<li><b>1</b><span>Máy chỉ <b>đọc câu hỏi bằng MP3 Anh-Mỹ</b> (ẩn chữ để luyện phản xạ nghe thật).</span></li>' +
             '<li><b>2</b><span>Mỗi câu có <b>5 giây chuẩn bị</b>, sau đó <b>40 giây trả lời</b>.</span></li>' +
             '<li><b>3</b><span>Nếu gặp câu cá nhân (Câu 7, 8, 10), em có thể chọn <b>Trả lời theo ý em</b> hoặc <b>Theo đáp án mẫu</b>.</span></li>' +
             '<li><b>4</b><span>Cuối bài có <b>bảng kết quả</b>, từ xanh/đỏ và nút <b>Luyện lại câu yếu</b>. Điểm là <b>độ khớp từ</b>, không phải chấm phát âm chính xác.</span></li>' +
           '</ul>' +
           (!B.hasSTT || !B.isSecure
-            ? '<div class="sp-alert"><strong>Thông báo trình duyệt</strong>' + esc(B.errorMessageVi(!B.isSecure ? 'insecure' : 'unsupported')) + '</div>'
+            ? alertBoxHtml(B.errorInfo(!B.isSecure ? 'insecure' : 'unsupported'))
             : '') +
           '<div class="sp-controls">' +
             '<button type="button" class="b1" style="flex:1;" data-mock-begin>' + IC.play + '<span>Bắt đầu thi thử</span></button>' +
@@ -940,7 +1475,7 @@
               ? pa.usedKeywords.map(function (k) { return '<span class="sp-kw">✓ ' + esc(k) + '</span>'; }).join('')
               : '<span class="sp-status-note" style="margin:0;">Chưa dùng từ khóa gợi ý.</span>') + '</div>' +
             '<div class="sp-controls">' +
-              '<button type="button" class="sp-btn sm ghost" data-say-text="' + esc(it.question) + '">' + IC.vol + '<span>Nghe câu hỏi</span></button>' +
+              '<button type="button" class="sp-btn sm ghost" data-play-item-q="' + esc(it.id) + '" data-play-key="res-q:' + esc(it.id) + '">' + IC.vol + '<span>Nghe câu hỏi</span></button>' +
               '<button type="button" class="sp-btn sm" data-open-item="' + esc(it.id) + '" data-stage="4">Luyện câu này</button>' +
             '</div>' +
           '</article>';
@@ -960,7 +1495,7 @@
             : '<div class="sp-words">' + renderCompareSpans(cmp.words) + '</div>' +
               '<p class="sp-status-note"><b>Lời nói nhận được:</b> ' + (ans.transcript ? renderSpokenPreview(cmp.spokenWords) : '<em>(Không ghi nhận được lời nói)</em>') + '</p>') +
           '<div class="sp-controls">' +
-            '<button type="button" class="sp-btn sm ghost" data-say-text="' + esc(it.answer) + '">' + IC.vol + '<span>Nghe mẫu</span></button>' +
+            '<button type="button" class="sp-btn sm ghost" data-play-item-a="' + esc(it.id) + '" data-play-key="res-a:' + esc(it.id) + '">' + IC.vol + '<span>Nghe mẫu</span></button>' +
             '<button type="button" class="sp-btn sm" data-open-item="' + esc(it.id) + '" data-stage="4">Luyện lại câu này</button>' +
           '</div>' +
         '</article>';
@@ -981,6 +1516,7 @@
           '</div>' +
         '</section>' +
         '<div class="sp-res-list">' + cardsHtml + '</div>';
+      syncPlayButtonsUI();
       return;
     }
 
@@ -1013,35 +1549,58 @@
     var bodyAction = '';
     if (m.phase === 'question') {
       bodyAction =
+        (m.audioError ? alertBoxHtml({ kind: 'perm', title: 'Chưa phát được câu hỏi', detail: m.audioError }) : '') +
         '<p style="margin:0;color:#c3cbe2;max-width:38ch;">Câu hỏi đang được <b>ẩn chữ</b> giống phòng thi thật. Nghe xong máy tự đếm 5 giây chuẩn bị.</p>' +
         '<div class="sp-controls" style="justify-content:center;">' +
-          '<button type="button" class="sp-btn" data-mock-replay>' + IC.vol + '<span>Nghe lại</span></button>' +
+          '<button type="button" class="sp-btn" data-mock-replay data-play-key="mock-q:' + esc(cur.id) + '">' + IC.vol + '<span>' + (m.audioError ? 'Bấm để nghe câu hỏi' : 'Nghe lại') + '</span></button>' +
           '<button type="button" class="sp-btn amber" data-mock-skip-q>Chuẩn bị ngay</button>' +
         '</div>';
     } else if (m.phase === 'prep') {
       bodyAction =
         '<p style="margin:0;color:#c3cbe2;">Chuẩn bị ý trong đầu… sắp bật micro trả lời!</p>' +
         '<div class="sp-controls" style="justify-content:center;">' +
-          '<button type="button" class="sp-btn" data-mock-replay>' + IC.vol + '<span>Nghe lại câu hỏi</span></button>' +
+          '<button type="button" class="sp-btn" data-mock-replay data-play-key="mock-q:' + esc(cur.id) + '">' + IC.vol + '<span>Nghe lại câu hỏi</span></button>' +
           '<button type="button" class="sp-btn primary" data-mock-answer-now>Nói ngay</button>' +
         '</div>';
     } else {
       var sttBlock = '';
       if (!B.hasSTT || !B.isSecure || m.sttError) {
+        var errInfo = m.sttError || B.errorInfo(!B.isSecure ? 'insecure' : 'unsupported');
+        var mockRecBtn = (B.hasRecorder && B.isSecure)
+          ? (m.recActive
+            ? '<button type="button" class="sp-btn danger sm" data-mock-rec-stop><span class="sp-rec-dot"></span><span id="spMockRecTimer">Dừng ghi (' + fmtSec(m.recSec) + ')</span></button>'
+            : '<button type="button" class="sp-btn sm" data-mock-rec-start>' + IC.mic + '<span>Ghi âm nghe lại</span></button>')
+          : '';
+        var mockPlayRecBtn = m.recUrl
+          ? '<button type="button" class="sp-btn sm primary" data-mock-rec-play data-play-key="mock-rec">' + IC.play + '<span>Nghe lại</span></button>'
+          : '';
+        var selfBtns = curMode === 'model'
+          ? '<div class="sp-controls" style="margin-top:8px;">' +
+              '<button type="button" class="sp-btn sm ' + (m.selfScoreDraft === 40 ? 'primary' : 'ghost') + '" data-mock-self="40">Tự chấm 40%</button>' +
+              '<button type="button" class="sp-btn sm ' + (m.selfScoreDraft === 65 ? 'primary' : 'ghost') + '" data-mock-self="65">Tự chấm 65%</button>' +
+              '<button type="button" class="sp-btn sm ' + (m.selfScoreDraft === 85 ? 'primary' : 'ghost') + '" data-mock-self="85">Tự chấm 85%</button>' +
+            '</div>'
+          : '';
         sttBlock =
-          '<div class="sp-alert" style="width:100%;text-align:left;margin:0;"><strong>Lưu ý nhận giọng nói</strong>' +
-          esc(m.sttError || B.errorMessageVi(!B.isSecure ? 'insecure' : 'unsupported')) + '</div>' +
           '<div style="width:100%;text-align:left;">' +
-            '<label for="spMockManual" style="font-size:13px;color:var(--h-mute);">Em có thể gõ nhanh câu trả lời hoặc bấm Xong để tự chấm:</label>' +
+            alertBoxHtml(errInfo) +
+            (m.recError ? alertBoxHtml(m.recError) : '') +
+            (m.recSilent ? alertBoxHtml(B.errorInfo('silent_recording')) : '') +
+            '<div class="sp-controls" style="margin-top:8px;">' + mockRecBtn + mockPlayRecBtn + '</div>' +
+            (m.recActive ? renderMeterBoxHtml('spMockMeter', 'Đang nghe micro…', false) : '') +
+            selfBtns +
+            '<label for="spMockManual" style="display:block;font-size:13px;color:var(--h-mute);margin-top:10px;">Hoặc gõ nhanh câu trả lời tiếng Anh:</label>' +
             '<textarea id="spMockManual" class="sp-textarea" placeholder="Nhập câu trả lời tiếng Anh của em...">' + esc(m.manualDraft) + '</textarea>' +
           '</div>';
       } else {
-        sttBlock = '<div class="sp-live-text">' + (m.sttLive ? esc(m.sttLive) : '<span style="color:var(--h-faint);">Đang lắng nghe… em hãy trả lời bằng tiếng Anh.</span>') + '</div>';
+        sttBlock =
+          renderMeterBoxHtml('spMockSttMeter', updateSttMeterLabel(m.sttActivityPhase), true) +
+          '<div class="sp-live-text">' + (m.sttLive ? esc(m.sttLive) : '<span style="color:var(--h-faint);">Đang lắng nghe… em hãy trả lời bằng tiếng Anh.</span>') + '</div>';
       }
       bodyAction =
         sttBlock +
         '<div class="sp-controls" style="justify-content:center;">' +
-          '<button type="button" class="sp-btn" data-mock-replay>' + IC.vol + '<span>Nghe lại câu hỏi</span></button>' +
+          '<button type="button" class="sp-btn" data-mock-replay data-play-key="mock-q:' + esc(cur.id) + '">' + IC.vol + '<span>Nghe lại câu hỏi</span></button>' +
           '<button type="button" class="sp-btn primary" data-mock-finish-q><span>' + (m.index + 1 >= m.items.length ? 'Hoàn thành &amp; xem kết quả' : 'Xong câu này →') + '</span></button>' +
         '</div>';
     }
@@ -1064,6 +1623,7 @@
         personalToggle +
         bodyAction +
       '</section>';
+    syncPlayButtonsUI();
   }
 
   function render() {
@@ -1073,89 +1633,153 @@
     else renderMock();
   }
 
-  // ---------- TTS helpers with safe word highlight ----------
-  function clearHighlight() {
-    if (state.speakingWordIdx === -1 && !state.speakingArea) return;
-    state.speakingWordIdx = -1;
-    state.speakingArea = '';
-    var els = viewEl.querySelectorAll('.sp-word.is-speaking');
-    for (var i = 0; i < els.length; i++) els[i].classList.remove('is-speaking');
+  // ---------- MP3 playback helpers ----------
+  function findItemById(id) {
+    var items = currentTopic().items;
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+    return null;
   }
 
-  function applyHighlight(area, wordIdx) {
-    var prev = viewEl.querySelectorAll('.sp-word.is-speaking');
-    for (var i = 0; i < prev.length; i++) prev[i].classList.remove('is-speaking');
-    state.speakingArea = area;
-    state.speakingWordIdx = wordIdx;
-    if (wordIdx < 0) return;
-    var el = viewEl.querySelector('.sp-word[data-area="' + area + '"][data-widx="' + wordIdx + '"]');
-    if (el) el.classList.add('is-speaking');
-  }
-
-  function updateTtsLabel(area, text) {
-    var selector = area === 'q' ? '.sp-card:nth-of-type(1) .sp-card-label .muted' : '.sp-card:nth-of-type(2) .sp-card-label .muted';
-    var el = viewEl.querySelector(selector);
-    if (el && text) el.textContent = text;
-  }
-
-  function speakArea(text, area, opts) {
-    var o = opts || {};
-    state.ttsStatusNote = B.hasTTS ? 'Đang đọc…' : 'Trình duyệt không hỗ trợ đọc tự động.';
-    if (!B.hasTTS) {
-      updateTtsLabel(area, state.ttsStatusNote);
-      announce(state.ttsStatusNote);
-      return Promise.resolve({ ok: false, reason: 'no_tts' });
-    }
-    updateTtsLabel(area, 'Đang đọc…');
-    return B.speak(text, {
-      rate: store.settings.rate,
-      onWord: function (idx, sawBoundary) {
-        if (idx >= 0) {
-          state.ttsStatusNote = '';
-          updateTtsLabel(area, area === 'a' ? 'Gạch chân xanh: từ khóa' : 'Chạm vào từng từ để nghe riêng');
-          applyHighlight(area, idx);
-        } else {
-          clearHighlight();
-          if (!sawBoundary && !o.quiet) {
-            state.ttsStatusNote = 'Trình duyệt không tô sáng từng từ khi đọc; chạm từng từ để nghe riêng.';
-            updateTtsLabel(area, state.ttsStatusNote);
-          } else {
-            state.ttsStatusNote = '';
-            updateTtsLabel(area, area === 'a' ? 'Gạch chân xanh: từ khóa' : 'Chạm vào từng từ để nghe riêng');
-          }
-        }
-      }
-    }).then(function (res) {
-      clearHighlight();
-      if (res && res.reason === 'no_tts') {
-        state.ttsStatusNote = 'Trình duyệt chưa hỗ trợ Web Speech TTS.';
-        updateTtsLabel(area, state.ttsStatusNote);
-      }
-      return res;
+  function playItemQuestion(item, keyOverride) {
+    if (!item) return Promise.resolve({ ok: false });
+    state.qaSeqToken++;
+    clearChunkHighlight();
+    var clip = getQuestionClip(item);
+    return B.playClip({
+      key: keyOverride || ('q:' + item.id),
+      src: clip ? clip.src : '',
+      text: item.question,
+      rate: store.settings.rate
     });
   }
 
-  function speakWord(word) {
-    if (!word) return;
-    B.speak(word, { rate: Math.min(store.settings.rate, 0.92) });
+  function playItemAnswer(item, keyOverride, areaToHighlight) {
+    if (!item) return Promise.resolve({ ok: false });
+    var clip = getAnswerClip(item);
+    var chunksMeta = clip && Array.isArray(clip.chunks) ? clip.chunks : null;
+    var chunkTexts = item.chunks || [];
+    return B.playClip({
+      key: keyOverride || ('a:' + item.id),
+      src: clip ? clip.src : '',
+      text: item.answer,
+      rate: store.settings.rate,
+      chunks: chunksMeta,
+      onChunk: areaToHighlight ? function (ci) {
+        if (ci >= 0) applyChunkHighlight(areaToHighlight, ci, chunkTexts[ci] || '');
+        else clearChunkHighlight();
+      } : null
+    });
   }
 
-  // ---------- Stage 2 Recording ----------
+  function playItemQA(item) {
+    if (!item) return Promise.resolve();
+    var mySeq = ++state.qaSeqToken;
+    clearChunkHighlight();
+    var qClip = getQuestionClip(item);
+    return B.playClip({
+      key: 'qa:' + item.id,
+      src: qClip ? qClip.src : '',
+      text: item.question,
+      rate: store.settings.rate
+    }).then(function (r) {
+      if (mySeq !== state.qaSeqToken || !r || r.cancelled || !r.ok) return;
+      return new Promise(function (res) { setTimeout(res, 420); }).then(function () {
+        if (mySeq !== state.qaSeqToken || state.view !== 'practice' || state.stage !== 1) return;
+        return playItemAnswer(item, 'qa:' + item.id, 'a');
+      });
+    });
+  }
+
+  function playChunk(item, chunkIdx) {
+    if (!item) return Promise.resolve({ ok: false });
+    state.qaSeqToken++;
+    clearChunkHighlight();
+    var txt = chunkIdx === 'full' ? item.answer : (item.chunks[chunkIdx] || item.answer);
+    var clip = getChunkClip(item, chunkIdx);
+    return B.playClip({
+      key: 'chunk:' + item.id + ':' + chunkIdx,
+      src: clip ? clip.src : '',
+      text: txt,
+      rate: store.settings.rate
+    });
+  }
+
+  function playWord(word) {
+    if (!word) return Promise.resolve({ ok: false });
+    state.qaSeqToken++;
+    clearChunkHighlight();
+    var clip = getWordClip(word);
+    return B.playClip({
+      key: 'word:' + normAudioKey(word),
+      src: clip ? clip.src : '',
+      text: word,
+      rate: Math.min(store.settings.rate, 1.0)
+    });
+  }
+
+  // ---------- Stage 4 Pre-check Mic Test (AnalyserNode riêng, dừng hẳn trước STT) ----------
+  function toggleMicTest() {
+    if (state.micTestActive && state.micTestCtrl) {
+      state.micTestCtrl.stop();
+      return;
+    }
+    if (state.sttActive || state.busyAudio) return;
+    state.busyAudio = true;
+    state.micTestError = null;
+    state.micTestSummary = '';
+    B.startMicTest({
+      maxMs: 6000,
+      onLevel: function (level, peak) {
+        updateMeterDOM('spMicTestMeter', level, peak);
+      },
+      onStop: function (summary) {
+        state.micTestActive = false;
+        state.micTestCtrl = null;
+        state.micTestSummary = summary && summary.hadSound
+          ? '✓ Micro hoạt động tốt! Em bấm micro tròn để nói và chấm độ khớp từ.'
+          : 'Chưa nghe thấy tiếng khi thử micro. Em kiểm tra lại quyền micro, tai nghe hoặc nói to hơn nhé.';
+        if (state.view === 'practice' && state.stage === 4) render();
+      }
+    }).then(function (ctrl) {
+      state.busyAudio = false;
+      state.micTestCtrl = ctrl;
+      state.micTestActive = true;
+      render();
+    }).catch(function (err) {
+      state.busyAudio = false;
+      state.micTestActive = false;
+      state.micTestError = B.errorInfo((err && err.code) || 'error');
+      render();
+    });
+  }
+
+  // ---------- Stage 2 Recording (MediaRecorder + AnalyserNode chung 1 MediaStream) ----------
   function startStage2Record() {
     if (state.busyAudio || state.recActive) return;
     var item = currentItem();
     var rKey = recKey(item.id, state.chunkIdx);
     state.busyAudio = true;
-    state.recError = '';
+    state.recError = null;
+    state.recSilentWarn = false;
+    state.qaSeqToken++;
+    clearChunkHighlight();
     B.startRecording({
       maxMs: 60000,
+      onLevel: function (level, peak) {
+        updateMeterDOM('spMeter2', level, peak);
+      },
       onStop: function (clip) {
         clearRecTimer();
         state.recActive = false;
         state.recController = null;
         if (clip && clip.url) {
           if (state.recordings[rKey]) revokeUrl(state.recordings[rKey].url);
-          state.recordings[rKey] = { url: clip.url, durationSec: Math.max(1, state.recSeconds) };
+          state.recordings[rKey] = {
+            url: clip.url,
+            durationSec: clip.durationSec || Math.max(1, state.recSeconds),
+            hadSound: !!clip.hadSound
+          };
+          state.recSilentWarn = !clip.hadSound;
           markStage(currentTopic().id, item.id, 'shadow');
           B.playTone('soft', store.settings.soundOn);
         }
@@ -1169,13 +1793,14 @@
       clearRecTimer();
       state.recTimerId = setInterval(function () {
         state.recSeconds++;
-        if (state.view === 'practice' && state.stage === 2) render();
+        var tEl = document.getElementById('spRecTimer');
+        if (tEl) tEl.textContent = 'Dừng ghi (' + fmtSec(state.recSeconds) + ')';
       }, 1000);
       render();
     }).catch(function (err) {
       state.busyAudio = false;
       state.recActive = false;
-      state.recError = B.errorMessageVi((err && err.code) || 'error');
+      state.recError = B.errorInfo((err && err.code) || 'error');
       render();
     });
   }
@@ -1192,16 +1817,25 @@
   function startFallbackRecord() {
     if (state.busyAudio || state.fallbackRecActive) return;
     state.busyAudio = true;
+    state.fallbackRecError = null;
+    state.fallbackRecSilent = false;
+    state.qaSeqToken++;
     B.startRecording({
       maxMs: 45000,
+      onLevel: function (level, peak) {
+        updateMeterDOM('spFbMeter', level, peak);
+      },
       onStop: function (clip) {
-        clearInterval(state.fallbackRecTimer);
-        state.fallbackRecTimer = null;
+        if (state.fallbackRecTimer) {
+          clearInterval(state.fallbackRecTimer);
+          state.fallbackRecTimer = null;
+        }
         state.fallbackRecActive = false;
         state.fallbackRecCtrl = null;
         if (clip && clip.url) {
           if (state.fallbackRecUrl) revokeUrl(state.fallbackRecUrl);
           state.fallbackRecUrl = clip.url;
+          state.fallbackRecSilent = !clip.hadSound;
         }
         if (state.view === 'practice' && state.stage === 4) render();
       }
@@ -1212,12 +1846,13 @@
       state.fallbackRecSec = 0;
       state.fallbackRecTimer = setInterval(function () {
         state.fallbackRecSec++;
-        if (state.view === 'practice' && state.stage === 4) render();
+        var tEl = document.getElementById('spFbRecTimer');
+        if (tEl) tEl.textContent = 'Dừng ghi (' + fmtSec(state.fallbackRecSec) + ')';
       }, 1000);
       render();
     }).catch(function (err) {
       state.busyAudio = false;
-      state.sttError = B.errorMessageVi((err && err.code) || 'error');
+      state.fallbackRecError = B.errorInfo((err && err.code) || 'error');
       render();
     });
   }
@@ -1231,17 +1866,17 @@
     var text = String(transcript || '').trim();
 
     if (errCode && !text) {
-      state.sttError = B.errorMessageVi(errCode);
+      state.sttError = B.errorInfo(errCode);
       render();
       return;
     }
     if (!text) {
-      state.sttError = B.errorMessageVi('no-speech');
+      state.sttError = B.errorInfo('no-speech');
       render();
       return;
     }
 
-    state.sttError = '';
+    state.sttError = null;
     if (item.personal && state.speakMode === 'personal') {
       var kws = (item.personalGuide && item.personalGuide.keywords) || item.keywords;
       var pa = Eng.analyzePersonal(text, kws);
@@ -1270,8 +1905,14 @@
     }
     if (state.busyAudio) return;
     state.busyAudio = true;
-    state.sttError = '';
+    state.qaSeqToken++;
+    state.sttError = null;
+    state.micTestError = null;
+    state.micTestActive = false;
+    state.micTestCtrl = null;
     state.sttLive = '';
+    state.sttActivityPhase = 'waiting';
+    state.sttActivityLevel = 0.05;
     state.speakResult = null;
     B.unlockAudio();
 
@@ -1279,13 +1920,18 @@
       lang: 'en-US',
       continuous: true,
       keepAlive: false,
+      onActivity: function (act) {
+        state.sttActivityPhase = act.phase;
+        state.sttActivityLevel = act.level;
+        updateMeterDOM('spSttMeter', act.level, act.level, updateSttMeterLabel(act.phase));
+      },
       onResult: function (res) {
         state.sttLive = res.transcript;
         var el = viewEl.querySelector('.sp-live-text');
         if (el) el.textContent = res.transcript || 'Đang lắng nghe…';
       },
       onError: function (code) {
-        if (code !== 'aborted') state.sttError = B.errorMessageVi(code);
+        if (code !== 'aborted') state.sttError = B.errorInfo(code);
       },
       onEnd: function (finalTranscript, lastErr) {
         if (state.view === 'practice' && state.stage === 4) {
@@ -1301,7 +1947,7 @@
     }).catch(function (err) {
       state.busyAudio = false;
       state.sttActive = false;
-      state.sttError = B.errorMessageVi((err && err.code) || 'error');
+      state.sttError = B.errorInfo((err && err.code) || 'error');
       render();
     });
   }
@@ -1325,12 +1971,20 @@
       answers: [],
       timeLeft: 0,
       timerId: null,
+      audioError: '',
       sttCtrl: null,
       sttLive: '',
-      sttError: '',
+      sttError: null,
+      sttActivityPhase: 'waiting',
+      sttActivityLevel: 0,
       recCtrl: null,
       recActive: false,
       recUrl: '',
+      recSec: 0,
+      recTimerId: null,
+      recSilent: false,
+      recError: null,
+      selfScoreDraft: null,
       manualDraft: ''
     };
     playMockQuestion();
@@ -1342,12 +1996,17 @@
     if (!item) return;
     clearMockTimer();
     m.phase = 'question';
+    m.audioError = '';
     render();
-    B.speak(item.question, { rate: store.settings.rate }).then(function (res) {
+    playItemQuestion(item, 'mock-q:' + item.id).then(function (res) {
+      if (state.view !== 'mock' || m.phase !== 'question' || m.items[m.index] !== item) return;
       if (res && res.cancelled) return;
-      if (state.view === 'mock' && m.phase === 'question' && m.items[m.index] === item) {
-        beginMockPrep();
+      if (res && !res.ok) {
+        m.audioError = res.message || 'Không phát được câu hỏi. Em hãy bấm lại nút nghe hoặc bấm Chuẩn bị ngay.';
+        render();
+        return;
       }
+      beginMockPrep();
     });
   }
 
@@ -1359,14 +2018,19 @@
       lang: 'en-US',
       continuous: true,
       keepAlive: true,
+      onActivity: function (act) {
+        m.sttActivityPhase = act.phase;
+        m.sttActivityLevel = act.level;
+        updateMeterDOM('spMockSttMeter', act.level, act.level, updateSttMeterLabel(act.phase));
+      },
       onResult: function (res) {
         m.sttLive = Eng.mergeFinalTranscript(priorText, res.transcript);
         var box = viewEl.querySelector('.sp-live-text');
         if (box) box.textContent = m.sttLive || 'Đang lắng nghe…';
       },
       onError: function (code) {
-        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
-          m.sttError = B.errorMessageVi(code);
+        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' || code === 'network') {
+          m.sttError = B.errorInfo(code);
           render();
         }
       }
@@ -1377,7 +2041,44 @@
       }
       m.sttCtrl = ctrl;
     }).catch(function (err) {
-      m.sttError = B.errorMessageVi((err && err.code) || 'error');
+      m.sttError = B.errorInfo((err && err.code) || 'error');
+      render();
+    });
+  }
+
+  function startMockFallbackRecord() {
+    var m = state.mock;
+    if (m.recActive) return;
+    m.recError = null;
+    m.recSilent = false;
+    B.startRecording({
+      maxMs: 40000,
+      onLevel: function (level, peak) {
+        updateMeterDOM('spMockMeter', level, peak);
+      },
+      onStop: function (clip) {
+        if (m.recTimerId) { clearInterval(m.recTimerId); m.recTimerId = null; }
+        m.recActive = false;
+        m.recCtrl = null;
+        if (clip && clip.url) {
+          if (m.recUrl) revokeUrl(m.recUrl);
+          m.recUrl = clip.url;
+          m.recSilent = !clip.hadSound;
+        }
+        if (state.view === 'mock' && m.phase === 'answer') render();
+      }
+    }).then(function (ctrl) {
+      m.recCtrl = ctrl;
+      m.recActive = true;
+      m.recSec = 0;
+      m.recTimerId = setInterval(function () {
+        m.recSec++;
+        var tEl = document.getElementById('spMockRecTimer');
+        if (tEl) tEl.textContent = 'Dừng ghi (' + fmtSec(m.recSec) + ')';
+      }, 1000);
+      render();
+    }).catch(function (err) {
+      m.recError = B.errorInfo((err && err.code) || 'error');
       render();
     });
   }
@@ -1405,7 +2106,12 @@
     m.phase = 'answer';
     m.timeLeft = MOCK_ANSWER_SEC;
     m.sttLive = '';
-    m.sttError = '';
+    m.sttError = null;
+    m.sttActivityPhase = 'waiting';
+    m.sttActivityLevel = 0.05;
+    m.recError = null;
+    m.recSilent = false;
+    m.selfScoreDraft = null;
     m.manualDraft = '';
     B.playTone('start', store.settings.soundOn);
     render();
@@ -1437,19 +2143,23 @@
     var m = state.mock;
     if (m.phase !== 'answer') return;
     clearMockTimer();
+    if (m.recTimerId) { clearInterval(m.recTimerId); m.recTimerId = null; }
     var item = m.items[m.index];
     var mode = m.modeByIdx[m.index] || 'model';
     var captured = m.sttLive || (m.sttCtrl ? m.sttCtrl.getTranscript() : '');
     var manualEl = document.getElementById('spMockManual');
     var manualText = manualEl ? manualEl.value.trim() : m.manualDraft.trim();
     var transcript = (manualText || captured || '').trim();
+    var selfScore = !transcript && m.selfScoreDraft != null ? m.selfScoreDraft : null;
 
-    var stopPromise = m.sttCtrl ? B.stopRecognition() : Promise.resolve();
+    var stopPromise = B.releaseAll();
     m.sttCtrl = null;
+    m.recCtrl = null;
+    m.recActive = false;
 
     stopPromise.then(function () {
       var topic = currentTopic();
-      var entry = { item: item, mode: mode, transcript: transcript, compare: null, personal: null, selfScore: null };
+      var entry = { item: item, mode: mode, transcript: transcript, compare: null, personal: null, selfScore: selfScore };
       if (mode === 'personal') {
         var kws = (item.personalGuide && item.personalGuide.keywords) || item.keywords;
         entry.personal = Eng.analyzePersonal(transcript, kws);
@@ -1459,6 +2169,9 @@
         pr.stages.speak = true;
         pr.updatedAt = Date.now();
         saveStore();
+      } else if (selfScore != null) {
+        entry.compare = { score: selfScore, matchedCount: 0, totalCount: 0, passed: selfScore >= PASS_SCORE, words: [], spokenWords: [], missingWords: [], transcript: '' };
+        recordModelScore(topic, item.id, selfScore, true);
       } else {
         entry.compare = Eng.compareAnswer(item.answer, transcript);
         if (transcript) {
@@ -1498,9 +2211,14 @@
     state.recallPeeks = {};
     state.recallRevealed = false;
     state.speakResult = null;
-    state.sttError = '';
+    state.sttError = null;
     state.sttLive = '';
-    state.recError = '';
+    state.recError = null;
+    state.recSilentWarn = false;
+    state.micTestError = null;
+    state.micTestSummary = '';
+    state.fallbackRecError = null;
+    state.fallbackRecSilent = false;
     state.ttsStatusNote = '';
     state.personalDraft = '';
     var item = currentItem();
@@ -1521,8 +2239,19 @@
   }
 
   // ---------- Global Events ----------
+  if (checkAudioBtn) {
+    checkAudioBtn.addEventListener('click', function () {
+      state.checkPanelOpen = !state.checkPanelOpen;
+      if (state.checkPanelOpen) {
+        runAudioTest();
+      } else {
+        renderAudioCheckPanel();
+      }
+    });
+  }
+
   rateBtn.addEventListener('click', function () {
-    store.settings.rate = store.settings.rate === 0.72 ? 1.0 : 0.72;
+    store.settings.rate = store.settings.rate < 0.9 ? 1.0 : SLOW_RATE;
     saveStore();
     syncTopControls();
     if (state.view === 'practice') render();
@@ -1572,8 +2301,13 @@
       stopAllMediaClean();
       state.stage = Number(d.stage);
       state.speakResult = null;
-      state.sttError = '';
-      state.recError = '';
+      state.sttError = null;
+      state.recError = null;
+      state.recSilentWarn = false;
+      state.micTestError = null;
+      state.micTestSummary = '';
+      state.fallbackRecError = null;
+      state.fallbackRecSilent = false;
       state.ttsStatusNote = '';
       var it = currentItem();
       if (state.stage === 1) markStage(currentTopic().id, it.id, 'listen');
@@ -1582,14 +2316,18 @@
       return render();
     }
     if (d.sayWord) {
-      return speakWord(d.sayWord);
+      return playWord(d.sayWord);
     }
-    if (d.sayText) {
-      return B.speak(d.sayText, { rate: store.settings.rate });
+    if (d.playItemQ) {
+      return playItemQuestion(findItemById(d.playItemQ), d.playKey);
+    }
+    if (d.playItemA) {
+      return playItemAnswer(findItemById(d.playItemA), d.playKey, null);
     }
     if (d.toggleRate !== undefined) {
-      store.settings.rate = store.settings.rate === 0.72 ? 1.0 : 0.72;
+      store.settings.rate = store.settings.rate < 0.9 ? 1.0 : SLOW_RATE;
       saveStore();
+      syncTopControls();
       return render();
     }
     if (d.toggleVi !== undefined) {
@@ -1601,48 +2339,48 @@
       return render();
     }
     if (d.stopAudio !== undefined) {
-      B.stopTTS();
+      state.qaSeqToken++;
       B.stopPlayback();
-      clearHighlight();
+      clearChunkHighlight();
       return;
     }
     if (d.playQ !== undefined) {
       var qItem = currentItem();
       markStage(currentTopic().id, qItem.id, 'listen');
-      return speakArea(qItem.question, 'q');
+      return playItemQuestion(qItem, 'q:' + qItem.id);
     }
     if (d.playA !== undefined) {
       var aItem = currentItem();
       markStage(currentTopic().id, aItem.id, 'listen');
-      return speakArea(aItem.answer, 'a');
+      state.qaSeqToken++;
+      clearChunkHighlight();
+      return playItemAnswer(aItem, 'a:' + aItem.id, state.stage === 1 ? 'a' : null);
     }
     if (d.playQa !== undefined) {
       var qaItem = currentItem();
       markStage(currentTopic().id, qaItem.id, 'listen');
-      return speakArea(qaItem.question, 'q').then(function (r) {
-        if (r && r.cancelled) return;
-        return new Promise(function (res) { setTimeout(res, 420); }).then(function () {
-          if (state.view === 'practice') return speakArea(qaItem.answer, 'a');
-        });
-      });
+      return playItemQA(qaItem);
     }
     // Stage 2
     if (d.chunk !== undefined) {
       stopAllMediaClean();
       state.chunkIdx = d.chunk === 'full' ? 'full' : Number(d.chunk);
-      state.recError = '';
+      state.recError = null;
+      state.recSilentWarn = false;
       return render();
     }
     if (d.playChunk !== undefined) {
       var ci = currentItem();
-      var txt = state.chunkIdx === 'full' ? ci.answer : (ci.chunks[state.chunkIdx] || ci.answer);
-      return B.speak(txt, { rate: store.settings.rate });
+      return playChunk(ci, state.chunkIdx);
     }
     if (d.recStart !== undefined) return startStage2Record();
     if (d.recStop !== undefined) return stopStage2Record();
     if (d.playMyRec) {
       var clip = state.recordings[d.playMyRec];
-      if (clip && clip.url) B.playBlobUrl(clip.url);
+      if (clip && clip.url) {
+        state.qaSeqToken++;
+        B.playBlobUrl(clip.url, { key: 'myrec:' + d.playMyRec });
+      }
       return;
     }
     if (d.delRec) {
@@ -1650,6 +2388,7 @@
         revokeUrl(state.recordings[d.delRec].url);
         delete state.recordings[d.delRec];
       }
+      state.recSilentWarn = false;
       return render();
     }
     // Stage 3
@@ -1673,18 +2412,21 @@
       stopAllMediaClean();
       state.speakMode = d.speakMode;
       state.speakResult = null;
-      state.sttError = '';
+      state.sttError = null;
       state.sttLive = '';
+      state.micTestError = null;
+      state.micTestSummary = '';
       return render();
     }
     if (d.toggleHideAns !== undefined) {
       state.hideAnswerSpeak = !state.hideAnswerSpeak;
       return render();
     }
+    if (d.micTest !== undefined) return toggleMicTest();
     if (d.sttToggle !== undefined) return toggleStage4Mic();
     if (d.retrySpeak !== undefined) {
       state.speakResult = null;
-      state.sttError = '';
+      state.sttError = null;
       state.sttLive = '';
       return render();
     }
@@ -1694,7 +2436,7 @@
       return;
     }
     if (d.fbRecPlay !== undefined) {
-      if (state.fallbackRecUrl) B.playBlobUrl(state.fallbackRecUrl);
+      if (state.fallbackRecUrl) B.playBlobUrl(state.fallbackRecUrl, { key: 'fb-rec' });
       return;
     }
     if (d.selfScore !== undefined) {
@@ -1750,28 +2492,45 @@
         return playMockQuestion();
       }
       if (state.mock.phase === 'prep') {
-        return B.speak(mItem.question, { rate: store.settings.rate });
+        return playItemQuestion(mItem, 'mock-q:' + mItem.id);
       }
-      // Trong pha trả lời: dừng STT, phát lại câu hỏi, sau đó tự bật lại STT giữ nguyên đoạn đã nói
+      // Trong pha trả lời: dừng STT/ghi âm, phát lại câu hỏi MP3, xong tự bật lại STT giữ nguyên đoạn đã nói
       if (state.mock.sttCtrl) {
         state.mock.sttLive = state.mock.sttLive || state.mock.sttCtrl.getTranscript();
       }
       state.mock.sttCtrl = null;
-      return B.stopRecognition().then(function () {
-        return B.speak(mItem.question, { rate: store.settings.rate });
+      if (state.mock.recTimerId) { clearInterval(state.mock.recTimerId); state.mock.recTimerId = null; }
+      state.mock.recCtrl = null;
+      state.mock.recActive = false;
+      return B.releaseAll().then(function () {
+        return playItemQuestion(mItem, 'mock-q:' + mItem.id);
       }).then(function (res) {
         if (res && res.cancelled) return;
-        if (state.view === 'mock' && state.mock.phase === 'answer' && state.mock.timeLeft > 1) {
+        if (state.view === 'mock' && state.mock.phase === 'answer' && state.mock.timeLeft > 1 && !state.mock.sttError) {
           startMockRecognition();
         }
       });
     }
     if (d.mockSkipQ !== undefined) {
-      B.stopTTS();
+      state.qaSeqToken++;
+      B.stopPlayback();
       return beginMockPrep();
     }
     if (d.mockAnswerNow !== undefined) {
       return beginMockAnswer();
+    }
+    if (d.mockRecStart !== undefined) return startMockFallbackRecord();
+    if (d.mockRecStop !== undefined) {
+      if (state.mock.recCtrl) state.mock.recCtrl.stop();
+      return;
+    }
+    if (d.mockRecPlay !== undefined) {
+      if (state.mock.recUrl) B.playBlobUrl(state.mock.recUrl, { key: 'mock-rec' });
+      return;
+    }
+    if (d.mockSelf !== undefined) {
+      state.mock.selfScoreDraft = Number(d.mockSelf);
+      return render();
     }
     if (d.mockFinishQ !== undefined) {
       return finishMockCurrentQuestion();

@@ -1,0 +1,1176 @@
+{
+  "version": 1,
+  "topicId": "living-green",
+  "voice": "en-US-JennyNeural",
+  "rate": "+0%",
+  "testAudio": {
+    "src": "audio/living-green/test-audio.mp3",
+    "duration": 6.504,
+    "text": "Hello! Your audio is working clearly. Let's practice Living Green!"
+  },
+  "items": {
+    "lg-01": {
+      "question": {
+        "src": "audio/living-green/questions/lg-01.mp3",
+        "duration": 2.304
+      },
+      "answer": {
+        "src": "audio/living-green/answers/lg-01.mp3",
+        "duration": 5.472,
+        "chunks": [
+          {
+            "index": 0,
+            "start": 0.0,
+            "end": 1.069,
+            "wordStart": 0,
+            "wordEnd": 2,
+            "exact": true
+          },
+          {
+            "index": 1,
+            "start": 1.069,
+            "end": 2.344,
+            "wordStart": 3,
+            "wordEnd": 5,
+            "exact": true
+          },
+          {
+            "index": 2,
+            "start": 2.344,
+            "end": 3.281,
+            "wordStart": 6,
+            "wordEnd": 8,
+            "exact": true
+          },
+          {
+            "index": 3,
+            "start": 3.281,
+            "end": 5.472,
+            "wordStart": 9,
+            "wordEnd": 14,
+            "exact": true
+          }
+        ]
+      },
+      "chunks": [
+        {
+          "src": "audio/living-green/chunks/lg-01-c1.mp3",
+          "duration": 2.184,
+          "text": "Living green means"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-01-c2.mp3",
+          "duration": 2.424,
+          "text": "protecting the environment"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-01-c3.mp3",
+          "duration": 2.256,
+          "text": "and making choices"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-01-c4.mp3",
+          "duration": 2.376,
+          "text": "that are good for our planet."
+        }
+      ]
+    },
+    "lg-02": {
+      "question": {
+        "src": "audio/living-green/questions/lg-02.mp3",
+        "duration": 2.208
+      },
+      "answer": {
+        "src": "audio/living-green/answers/lg-02.mp3",
+        "duration": 6.792,
+        "chunks": [
+          {
+            "index": 0,
+            "start": 0.0,
+            "end": 1.044,
+            "wordStart": 0,
+            "wordEnd": 3,
+            "exact": true
+          },
+          {
+            "index": 1,
+            "start": 1.044,
+            "end": 3.056,
+            "wordStart": 4,
+            "wordEnd": 9,
+            "exact": true
+          },
+          {
+            "index": 2,
+            "start": 3.056,
+            "end": 4.2,
+            "wordStart": 10,
+            "wordEnd": 11,
+            "exact": true
+          },
+          {
+            "index": 3,
+            "start": 4.2,
+            "end": 6.792,
+            "wordStart": 12,
+            "wordEnd": 15,
+            "exact": true
+          }
+        ]
+      },
+      "chunks": [
+        {
+          "src": "audio/living-green/chunks/lg-02-c1.mp3",
+          "duration": 2.04,
+          "text": "We should live green"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-02-c2.mp3",
+          "duration": 3.024,
+          "text": "because it helps protect the environment,"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-02-c3.mp3",
+          "duration": 2.04,
+          "text": "reduce pollution"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-02-c4.mp3",
+          "duration": 2.712,
+          "text": "and save natural resources."
+        }
+      ]
+    },
+    "lg-03": {
+      "question": {
+        "src": "audio/living-green/questions/lg-03.mp3",
+        "duration": 2.52
+      },
+      "answer": {
+        "src": "audio/living-green/answers/lg-03.mp3",
+        "duration": 9.24,
+        "chunks": [
+          {
+            "index": 0,
+            "start": 0.0,
+            "end": 2.244,
+            "wordStart": 0,
+            "wordEnd": 6,
+            "exact": true
+          },
+          {
+            "index": 1,
+            "start": 2.244,
+            "end": 4.643,
+            "wordStart": 7,
+            "wordEnd": 12,
+            "exact": true
+          },
+          {
+            "index": 2,
+            "start": 4.643,
+            "end": 5.8,
+            "wordStart": 13,
+            "wordEnd": 14,
+            "exact": true
+          },
+          {
+            "index": 3,
+            "start": 5.8,
+            "end": 7.031,
+            "wordStart": 15,
+            "wordEnd": 17,
+            "exact": true
+          },
+          {
+            "index": 4,
+            "start": 7.031,
+            "end": 9.24,
+            "wordStart": 18,
+            "wordEnd": 21,
+            "exact": true
+          }
+        ]
+      },
+      "chunks": [
+        {
+          "src": "audio/living-green/chunks/lg-03-c1.mp3",
+          "duration": 2.688,
+          "text": "There are many ways to live green."
+        },
+        {
+          "src": "audio/living-green/chunks/lg-03-c2.mp3",
+          "duration": 2.976,
+          "text": "We can save water and electricity,"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-03-c3.mp3",
+          "duration": 2.088,
+          "text": "recycle rubbish,"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-03-c4.mp3",
+          "duration": 2.376,
+          "text": "use reusable bags"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-03-c5.mp3",
+          "duration": 2.28,
+          "text": "and plant more trees."
+        }
+      ]
+    },
+    "lg-04": {
+      "question": {
+        "src": "audio/living-green/questions/lg-04.mp3",
+        "duration": 2.856
+      },
+      "answer": {
+        "src": "audio/living-green/answers/lg-04.mp3",
+        "duration": 7.704,
+        "chunks": [
+          {
+            "index": 0,
+            "start": 0.0,
+            "end": 1.219,
+            "wordStart": 0,
+            "wordEnd": 4,
+            "exact": true
+          },
+          {
+            "index": 1,
+            "start": 1.219,
+            "end": 2.481,
+            "wordStart": 5,
+            "wordEnd": 7,
+            "exact": true
+          },
+          {
+            "index": 2,
+            "start": 2.481,
+            "end": 3.981,
+            "wordStart": 8,
+            "wordEnd": 12,
+            "exact": true
+          },
+          {
+            "index": 3,
+            "start": 3.981,
+            "end": 5.306,
+            "wordStart": 13,
+            "wordEnd": 16,
+            "exact": true
+          },
+          {
+            "index": 4,
+            "start": 5.306,
+            "end": 7.704,
+            "wordStart": 17,
+            "wordEnd": 19,
+            "exact": true
+          }
+        ]
+      },
+      "chunks": [
+        {
+          "src": "audio/living-green/chunks/lg-04-c1.mp3",
+          "duration": 2.28,
+          "text": "We can turn off lights"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-04-c2.mp3",
+          "duration": 2.472,
+          "text": "and electrical devices"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-04-c3.mp3",
+          "duration": 2.136,
+          "text": "when we don't use them."
+        },
+        {
+          "src": "audio/living-green/chunks/lg-04-c4.mp3",
+          "duration": 2.136,
+          "text": "We should also use"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-04-c5.mp3",
+          "duration": 2.592,
+          "text": "energy-saving light bulbs."
+        }
+      ]
+    },
+    "lg-05": {
+      "question": {
+        "src": "audio/living-green/questions/lg-05.mp3",
+        "duration": 2.808
+      },
+      "answer": {
+        "src": "audio/living-green/answers/lg-05.mp3",
+        "duration": 6.432,
+        "chunks": [
+          {
+            "index": 0,
+            "start": 0.0,
+            "end": 1.726,
+            "wordStart": 0,
+            "wordEnd": 4,
+            "exact": true
+          },
+          {
+            "index": 1,
+            "start": 1.726,
+            "end": 3.294,
+            "wordStart": 5,
+            "wordEnd": 8,
+            "exact": true
+          },
+          {
+            "index": 2,
+            "start": 3.294,
+            "end": 3.806,
+            "wordStart": 9,
+            "wordEnd": 10,
+            "exact": true
+          },
+          {
+            "index": 3,
+            "start": 3.806,
+            "end": 6.432,
+            "wordStart": 11,
+            "wordEnd": 13,
+            "exact": true
+          }
+        ]
+      },
+      "chunks": [
+        {
+          "src": "audio/living-green/chunks/lg-05-c1.mp3",
+          "duration": 2.616,
+          "text": "We can use reusable bags,"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-05-c2.mp3",
+          "duration": 2.52,
+          "text": "bottles and lunch boxes"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-05-c3.mp3",
+          "duration": 1.872,
+          "text": "instead of"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-05-c4.mp3",
+          "duration": 2.784,
+          "text": "single-use plastic products."
+        }
+      ]
+    },
+    "lg-06": {
+      "question": {
+        "src": "audio/living-green/questions/lg-06.mp3",
+        "duration": 3.624
+      },
+      "answer": {
+        "src": "audio/living-green/answers/lg-06.mp3",
+        "duration": 7.776,
+        "chunks": [
+          {
+            "index": 0,
+            "start": 0.0,
+            "end": 2.056,
+            "wordStart": 0,
+            "wordEnd": 6,
+            "exact": true
+          },
+          {
+            "index": 1,
+            "start": 2.056,
+            "end": 3.206,
+            "wordStart": 7,
+            "wordEnd": 8,
+            "exact": true
+          },
+          {
+            "index": 2,
+            "start": 3.206,
+            "end": 4.487,
+            "wordStart": 9,
+            "wordEnd": 10,
+            "exact": true
+          },
+          {
+            "index": 3,
+            "start": 4.487,
+            "end": 7.776,
+            "wordStart": 11,
+            "wordEnd": 18,
+            "exact": true
+          }
+        ]
+      },
+      "chunks": [
+        {
+          "src": "audio/living-green/chunks/lg-06-c1.mp3",
+          "duration": 2.928,
+          "text": "Students can put rubbish in the bins,"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-06-c2.mp3",
+          "duration": 2.016,
+          "text": "recycle paper,"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-06-c3.mp3",
+          "duration": 2.184,
+          "text": "save electricity"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-06-c4.mp3",
+          "duration": 3.288,
+          "text": "and take part in green activities at school."
+        }
+      ]
+    },
+    "lg-07": {
+      "question": {
+        "src": "audio/living-green/questions/lg-07.mp3",
+        "duration": 4.728
+      },
+      "answer": {
+        "src": "audio/living-green/answers/lg-07.mp3",
+        "duration": 6.6,
+        "chunks": [
+          {
+            "index": 0,
+            "start": 0.0,
+            "end": 1.232,
+            "wordStart": 0,
+            "wordEnd": 2,
+            "exact": true
+          },
+          {
+            "index": 1,
+            "start": 1.232,
+            "end": 2.781,
+            "wordStart": 3,
+            "wordEnd": 8,
+            "exact": true
+          },
+          {
+            "index": 2,
+            "start": 2.781,
+            "end": 4.619,
+            "wordStart": 9,
+            "wordEnd": 14,
+            "exact": true
+          },
+          {
+            "index": 3,
+            "start": 4.619,
+            "end": 6.6,
+            "wordStart": 15,
+            "wordEnd": 17,
+            "exact": true
+          }
+        ]
+      },
+      "chunks": [
+        {
+          "src": "audio/living-green/chunks/lg-07-c1.mp3",
+          "duration": 2.064,
+          "text": "Not very often,"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-07-c2.mp3",
+          "duration": 2.568,
+          "text": "but I sometimes take the bus"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-07-c3.mp3",
+          "duration": 2.856,
+          "text": "because it helps reduce air pollution"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-07-c4.mp3",
+          "duration": 2.136,
+          "text": "and traffic jams."
+        }
+      ]
+    },
+    "lg-08": {
+      "question": {
+        "src": "audio/living-green/questions/lg-08.mp3",
+        "duration": 4.176
+      },
+      "answer": {
+        "src": "audio/living-green/answers/lg-08.mp3",
+        "duration": 6.648,
+        "chunks": [
+          {
+            "index": 0,
+            "start": 0.0,
+            "end": 1.794,
+            "wordStart": 0,
+            "wordEnd": 2,
+            "exact": true
+          },
+          {
+            "index": 1,
+            "start": 1.794,
+            "end": 3.587,
+            "wordStart": 3,
+            "wordEnd": 5,
+            "exact": true
+          },
+          {
+            "index": 2,
+            "start": 3.587,
+            "end": 4.556,
+            "wordStart": 6,
+            "wordEnd": 7,
+            "exact": true
+          },
+          {
+            "index": 3,
+            "start": 4.556,
+            "end": 6.648,
+            "wordStart": 8,
+            "wordEnd": 12,
+            "exact": true
+          }
+        ]
+      },
+      "chunks": [
+        {
+          "src": "audio/living-green/chunks/lg-08-c1.mp3",
+          "duration": 2.232,
+          "text": "Yes, I do."
+        },
+        {
+          "src": "audio/living-green/chunks/lg-08-c2.mp3",
+          "duration": 2.304,
+          "text": "Trees produce oxygen,"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-08-c3.mp3",
+          "duration": 1.896,
+          "text": "provide shade"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-08-c4.mp3",
+          "duration": 2.256,
+          "text": "and make the air cleaner."
+        }
+      ]
+    },
+    "lg-09": {
+      "question": {
+        "src": "audio/living-green/questions/lg-09.mp3",
+        "duration": 2.616
+      },
+      "answer": {
+        "src": "audio/living-green/answers/lg-09.mp3",
+        "duration": 4.824,
+        "chunks": [
+          {
+            "index": 0,
+            "start": 0.0,
+            "end": 1.544,
+            "wordStart": 0,
+            "wordEnd": 5,
+            "exact": true
+          },
+          {
+            "index": 1,
+            "start": 1.544,
+            "end": 2.656,
+            "wordStart": 6,
+            "wordEnd": 10,
+            "exact": true
+          },
+          {
+            "index": 2,
+            "start": 2.656,
+            "end": 4.824,
+            "wordStart": 11,
+            "wordEnd": 14,
+            "exact": true
+          }
+        ]
+      },
+      "chunks": [
+        {
+          "src": "audio/living-green/chunks/lg-09-c1.mp3",
+          "duration": 2.568,
+          "text": "People should turn off the taps"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-09-c2.mp3",
+          "duration": 2.184,
+          "text": "when they don't need water"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-09-c3.mp3",
+          "duration": 2.376,
+          "text": "and use water carefully."
+        }
+      ]
+    },
+    "lg-10": {
+      "question": {
+        "src": "audio/living-green/questions/lg-10.mp3",
+        "duration": 3.072
+      },
+      "answer": {
+        "src": "audio/living-green/answers/lg-10.mp3",
+        "duration": 6.816,
+        "chunks": [
+          {
+            "index": 0,
+            "start": 0.0,
+            "end": 1.581,
+            "wordStart": 0,
+            "wordEnd": 5,
+            "exact": true
+          },
+          {
+            "index": 1,
+            "start": 1.581,
+            "end": 2.6,
+            "wordStart": 6,
+            "wordEnd": 10,
+            "exact": true
+          },
+          {
+            "index": 2,
+            "start": 2.6,
+            "end": 4.244,
+            "wordStart": 11,
+            "wordEnd": 15,
+            "exact": true
+          },
+          {
+            "index": 3,
+            "start": 4.244,
+            "end": 6.816,
+            "wordStart": 16,
+            "wordEnd": 22,
+            "exact": true
+          }
+        ]
+      },
+      "chunks": [
+        {
+          "src": "audio/living-green/chunks/lg-10-c1.mp3",
+          "duration": 2.64,
+          "text": "I usually turn off the lights"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-10-c2.mp3",
+          "duration": 1.968,
+          "text": "when I leave a room,"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-10-c3.mp3",
+          "duration": 2.592,
+          "text": "use a reusable water bottle"
+        },
+        {
+          "src": "audio/living-green/chunks/lg-10-c4.mp3",
+          "duration": 2.712,
+          "text": "and put rubbish in the right bins."
+        }
+      ]
+    }
+  },
+  "words": {
+    "a": {
+      "src": "audio/living-green/words/a.mp3",
+      "duration": 1.872
+    },
+    "activities": {
+      "src": "audio/living-green/words/activities.mp3",
+      "duration": 1.896
+    },
+    "air": {
+      "src": "audio/living-green/words/air.mp3",
+      "duration": 1.872
+    },
+    "also": {
+      "src": "audio/living-green/words/also.mp3",
+      "duration": 1.872
+    },
+    "and": {
+      "src": "audio/living-green/words/and.mp3",
+      "duration": 1.872
+    },
+    "are": {
+      "src": "audio/living-green/words/are.mp3",
+      "duration": 1.872
+    },
+    "at": {
+      "src": "audio/living-green/words/at.mp3",
+      "duration": 1.872
+    },
+    "bags": {
+      "src": "audio/living-green/words/bags.mp3",
+      "duration": 1.872
+    },
+    "because": {
+      "src": "audio/living-green/words/because.mp3",
+      "duration": 1.872
+    },
+    "bins": {
+      "src": "audio/living-green/words/bins.mp3",
+      "duration": 1.872
+    },
+    "bottle": {
+      "src": "audio/living-green/words/bottle.mp3",
+      "duration": 1.872
+    },
+    "bottles": {
+      "src": "audio/living-green/words/bottles.mp3",
+      "duration": 1.872
+    },
+    "boxes": {
+      "src": "audio/living-green/words/boxes.mp3",
+      "duration": 1.872
+    },
+    "bulbs": {
+      "src": "audio/living-green/words/bulbs.mp3",
+      "duration": 1.872
+    },
+    "bus": {
+      "src": "audio/living-green/words/bus.mp3",
+      "duration": 1.872
+    },
+    "but": {
+      "src": "audio/living-green/words/but.mp3",
+      "duration": 1.872
+    },
+    "can": {
+      "src": "audio/living-green/words/can.mp3",
+      "duration": 1.872
+    },
+    "carefully": {
+      "src": "audio/living-green/words/carefully.mp3",
+      "duration": 1.872
+    },
+    "choices": {
+      "src": "audio/living-green/words/choices.mp3",
+      "duration": 1.872
+    },
+    "cleaner": {
+      "src": "audio/living-green/words/cleaner.mp3",
+      "duration": 1.872
+    },
+    "day": {
+      "src": "audio/living-green/words/day.mp3",
+      "duration": 1.872
+    },
+    "devices": {
+      "src": "audio/living-green/words/devices.mp3",
+      "duration": 1.872
+    },
+    "do": {
+      "src": "audio/living-green/words/do.mp3",
+      "duration": 1.872
+    },
+    "does": {
+      "src": "audio/living-green/words/does.mp3",
+      "duration": 1.872
+    },
+    "don't": {
+      "src": "audio/living-green/words/don-ap-t.mp3",
+      "duration": 1.872
+    },
+    "electrical": {
+      "src": "audio/living-green/words/electrical.mp3",
+      "duration": 1.872
+    },
+    "electricity": {
+      "src": "audio/living-green/words/electricity.mp3",
+      "duration": 1.92
+    },
+    "energy-saving": {
+      "src": "audio/living-green/words/energy-saving.mp3",
+      "duration": 1.968
+    },
+    "environment": {
+      "src": "audio/living-green/words/environment.mp3",
+      "duration": 1.872
+    },
+    "every": {
+      "src": "audio/living-green/words/every.mp3",
+      "duration": 1.872
+    },
+    "for": {
+      "src": "audio/living-green/words/for.mp3",
+      "duration": 1.872
+    },
+    "good": {
+      "src": "audio/living-green/words/good.mp3",
+      "duration": 1.872
+    },
+    "green": {
+      "src": "audio/living-green/words/green.mp3",
+      "duration": 1.872
+    },
+    "help": {
+      "src": "audio/living-green/words/help.mp3",
+      "duration": 1.872
+    },
+    "helps": {
+      "src": "audio/living-green/words/helps.mp3",
+      "duration": 1.872
+    },
+    "home": {
+      "src": "audio/living-green/words/home.mp3",
+      "duration": 1.872
+    },
+    "how": {
+      "src": "audio/living-green/words/how.mp3",
+      "duration": 1.872
+    },
+    "i": {
+      "src": "audio/living-green/words/i.mp3",
+      "duration": 1.872
+    },
+    "important": {
+      "src": "audio/living-green/words/important.mp3",
+      "duration": 1.872
+    },
+    "in": {
+      "src": "audio/living-green/words/in.mp3",
+      "duration": 1.872
+    },
+    "instead": {
+      "src": "audio/living-green/words/instead.mp3",
+      "duration": 1.872
+    },
+    "is": {
+      "src": "audio/living-green/words/is.mp3",
+      "duration": 1.872
+    },
+    "it": {
+      "src": "audio/living-green/words/it.mp3",
+      "duration": 1.872
+    },
+    "jams": {
+      "src": "audio/living-green/words/jams.mp3",
+      "duration": 1.872
+    },
+    "leave": {
+      "src": "audio/living-green/words/leave.mp3",
+      "duration": 1.872
+    },
+    "light": {
+      "src": "audio/living-green/words/light.mp3",
+      "duration": 1.872
+    },
+    "lights": {
+      "src": "audio/living-green/words/lights.mp3",
+      "duration": 1.872
+    },
+    "live": {
+      "src": "audio/living-green/words/live.mp3",
+      "duration": 1.872
+    },
+    "living": {
+      "src": "audio/living-green/words/living.mp3",
+      "duration": 1.872
+    },
+    "lunch": {
+      "src": "audio/living-green/words/lunch.mp3",
+      "duration": 1.872
+    },
+    "make": {
+      "src": "audio/living-green/words/make.mp3",
+      "duration": 1.872
+    },
+    "making": {
+      "src": "audio/living-green/words/making.mp3",
+      "duration": 1.872
+    },
+    "many": {
+      "src": "audio/living-green/words/many.mp3",
+      "duration": 1.872
+    },
+    "mean": {
+      "src": "audio/living-green/words/mean.mp3",
+      "duration": 1.872
+    },
+    "means": {
+      "src": "audio/living-green/words/means.mp3",
+      "duration": 1.872
+    },
+    "more": {
+      "src": "audio/living-green/words/more.mp3",
+      "duration": 1.872
+    },
+    "natural": {
+      "src": "audio/living-green/words/natural.mp3",
+      "duration": 1.872
+    },
+    "need": {
+      "src": "audio/living-green/words/need.mp3",
+      "duration": 1.872
+    },
+    "not": {
+      "src": "audio/living-green/words/not.mp3",
+      "duration": 1.872
+    },
+    "of": {
+      "src": "audio/living-green/words/of.mp3",
+      "duration": 1.872
+    },
+    "off": {
+      "src": "audio/living-green/words/off.mp3",
+      "duration": 1.872
+    },
+    "often": {
+      "src": "audio/living-green/words/often.mp3",
+      "duration": 1.872
+    },
+    "or": {
+      "src": "audio/living-green/words/or.mp3",
+      "duration": 1.872
+    },
+    "our": {
+      "src": "audio/living-green/words/our.mp3",
+      "duration": 1.872
+    },
+    "oxygen": {
+      "src": "audio/living-green/words/oxygen.mp3",
+      "duration": 1.872
+    },
+    "paper": {
+      "src": "audio/living-green/words/paper.mp3",
+      "duration": 1.872
+    },
+    "part": {
+      "src": "audio/living-green/words/part.mp3",
+      "duration": 1.872
+    },
+    "people": {
+      "src": "audio/living-green/words/people.mp3",
+      "duration": 1.872
+    },
+    "planet": {
+      "src": "audio/living-green/words/planet.mp3",
+      "duration": 1.872
+    },
+    "plant": {
+      "src": "audio/living-green/words/plant.mp3",
+      "duration": 1.872
+    },
+    "planting": {
+      "src": "audio/living-green/words/planting.mp3",
+      "duration": 1.872
+    },
+    "plastic": {
+      "src": "audio/living-green/words/plastic.mp3",
+      "duration": 1.872
+    },
+    "pollution": {
+      "src": "audio/living-green/words/pollution.mp3",
+      "duration": 1.872
+    },
+    "produce": {
+      "src": "audio/living-green/words/produce.mp3",
+      "duration": 1.872
+    },
+    "products": {
+      "src": "audio/living-green/words/products.mp3",
+      "duration": 1.872
+    },
+    "protect": {
+      "src": "audio/living-green/words/protect.mp3",
+      "duration": 1.872
+    },
+    "protecting": {
+      "src": "audio/living-green/words/protecting.mp3",
+      "duration": 1.872
+    },
+    "provide": {
+      "src": "audio/living-green/words/provide.mp3",
+      "duration": 1.872
+    },
+    "public": {
+      "src": "audio/living-green/words/public.mp3",
+      "duration": 1.872
+    },
+    "public transport": {
+      "src": "audio/living-green/words/public-transport.mp3",
+      "duration": 2.136
+    },
+    "put": {
+      "src": "audio/living-green/words/put.mp3",
+      "duration": 1.872
+    },
+    "recycle": {
+      "src": "audio/living-green/words/recycle.mp3",
+      "duration": 1.872
+    },
+    "reduce": {
+      "src": "audio/living-green/words/reduce.mp3",
+      "duration": 1.872
+    },
+    "resources": {
+      "src": "audio/living-green/words/resources.mp3",
+      "duration": 1.92
+    },
+    "reusable": {
+      "src": "audio/living-green/words/reusable.mp3",
+      "duration": 1.872
+    },
+    "right": {
+      "src": "audio/living-green/words/right.mp3",
+      "duration": 1.872
+    },
+    "room": {
+      "src": "audio/living-green/words/room.mp3",
+      "duration": 1.872
+    },
+    "rubbish": {
+      "src": "audio/living-green/words/rubbish.mp3",
+      "duration": 1.872
+    },
+    "save": {
+      "src": "audio/living-green/words/save.mp3",
+      "duration": 1.872
+    },
+    "school": {
+      "src": "audio/living-green/words/school.mp3",
+      "duration": 1.872
+    },
+    "shade": {
+      "src": "audio/living-green/words/shade.mp3",
+      "duration": 1.872
+    },
+    "should": {
+      "src": "audio/living-green/words/should.mp3",
+      "duration": 1.872
+    },
+    "single-use": {
+      "src": "audio/living-green/words/single-use.mp3",
+      "duration": 1.896
+    },
+    "some": {
+      "src": "audio/living-green/words/some.mp3",
+      "duration": 1.872
+    },
+    "sometimes": {
+      "src": "audio/living-green/words/sometimes.mp3",
+      "duration": 1.872
+    },
+    "students": {
+      "src": "audio/living-green/words/students.mp3",
+      "duration": 1.872
+    },
+    "take": {
+      "src": "audio/living-green/words/take.mp3",
+      "duration": 1.872
+    },
+    "taps": {
+      "src": "audio/living-green/words/taps.mp3",
+      "duration": 1.872
+    },
+    "that": {
+      "src": "audio/living-green/words/that.mp3",
+      "duration": 1.872
+    },
+    "the": {
+      "src": "audio/living-green/words/the.mp3",
+      "duration": 1.872
+    },
+    "them": {
+      "src": "audio/living-green/words/them.mp3",
+      "duration": 1.872
+    },
+    "there": {
+      "src": "audio/living-green/words/there.mp3",
+      "duration": 1.872
+    },
+    "they": {
+      "src": "audio/living-green/words/they.mp3",
+      "duration": 1.872
+    },
+    "think": {
+      "src": "audio/living-green/words/think.mp3",
+      "duration": 1.872
+    },
+    "to": {
+      "src": "audio/living-green/words/to.mp3",
+      "duration": 1.872
+    },
+    "traffic": {
+      "src": "audio/living-green/words/traffic.mp3",
+      "duration": 1.872
+    },
+    "traffic jams": {
+      "src": "audio/living-green/words/traffic-jams.mp3",
+      "duration": 2.016
+    },
+    "transport": {
+      "src": "audio/living-green/words/transport.mp3",
+      "duration": 1.872
+    },
+    "trees": {
+      "src": "audio/living-green/words/trees.mp3",
+      "duration": 1.872
+    },
+    "turn": {
+      "src": "audio/living-green/words/turn.mp3",
+      "duration": 1.872
+    },
+    "use": {
+      "src": "audio/living-green/words/use.mp3",
+      "duration": 1.872
+    },
+    "usually": {
+      "src": "audio/living-green/words/usually.mp3",
+      "duration": 1.872
+    },
+    "very": {
+      "src": "audio/living-green/words/very.mp3",
+      "duration": 1.872
+    },
+    "waste": {
+      "src": "audio/living-green/words/waste.mp3",
+      "duration": 1.872
+    },
+    "water": {
+      "src": "audio/living-green/words/water.mp3",
+      "duration": 1.872
+    },
+    "ways": {
+      "src": "audio/living-green/words/ways.mp3",
+      "duration": 1.872
+    },
+    "we": {
+      "src": "audio/living-green/words/we.mp3",
+      "duration": 1.872
+    },
+    "what": {
+      "src": "audio/living-green/words/what.mp3",
+      "duration": 1.872
+    },
+    "when": {
+      "src": "audio/living-green/words/when.mp3",
+      "duration": 1.872
+    },
+    "why": {
+      "src": "audio/living-green/words/why.mp3",
+      "duration": 1.872
+    },
+    "yes": {
+      "src": "audio/living-green/words/yes.mp3",
+      "duration": 1.872
+    },
+    "you": {
+      "src": "audio/living-green/words/you.mp3",
+      "duration": 1.872
+    }
+  }
+}

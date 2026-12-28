@@ -6,7 +6,7 @@
   <script src="js/lite.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Luyện Speaking · Living Green · Heliora</title>
-  <meta name="description" content="Luyện nói Tiếng Anh chủ đề Living Green theo 4 chặng: Nghe, Nhại theo, Nhớ dần, Nói và Thi thử 3 câu. Dùng Web Speech API, không cần API key.">
+  <meta name="description" content="Luyện nói Tiếng Anh chủ đề Living Green theo 4 chặng: Nghe, Nhại theo, Nhớ dần, Nói và Thi thử 3 câu. Dùng giọng mẫu MP3 Anh-Mỹ rõ ràng, tự dự phòng Web Speech khi cần.">
   <meta name="theme-color" content="#070b1a">
   <link rel="icon" type="image/svg+xml" href="images/brand/heliora-mark.svg">
   <link rel="apple-touch-icon" href="images/brand/heliora-192.png">
@@ -15,22 +15,31 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
   <link rel="stylesheet" href="css/heliora.css?v=3">
   <link rel="stylesheet" href="css/home.css?v=2">
-  <link rel="stylesheet" href="css/speaking.css?v=3">
+  <link rel="stylesheet" href="css/speaking.css?v=5">
 </head>
 <body class="hp p-spk" data-subject="english" data-no-i18n>
 <script src="js/shell.js?v=6"></script>
 
 <main class="sp-shell" id="spkApp">
+  <div id="spInAppBanner" class="sp-inapp" role="region" aria-label="Cảnh báo trình duyệt trong ứng dụng" hidden></div>
+
   <div class="sp-top">
     <a class="sp-back-link" href="luyen-tap.html#go=english" id="spTopBack">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
       <span>Tiếng Anh 10</span>
     </a>
     <div class="sp-top-r">
+      <button type="button" class="sp-chip-btn sp-check-btn" id="spCheckAudioBtn" aria-expanded="false" aria-controls="spAudioCheckPanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+        <span>Kiểm tra âm thanh</span>
+      </button>
       <button type="button" class="sp-chip-btn" id="spRateBtn" aria-label="Đổi tốc độ đọc">1.0× Thường</button>
-      <button type="button" class="sp-chip-btn" id="spSoundBtn" aria-pressed="true" aria-label="Tắt hoặc bật âm hiệu ứng"></button>
+      <button type="button" class="sp-chip-btn" id="spSoundBtn" aria-pressed="true" aria-label="Tắt hoặc bật âm hiệu ứng (không tắt giọng đọc mẫu)" title="Chỉ bật/tắt tiếng chuông hiệu ứng nhỏ, không tắt giọng đọc mẫu"></button>
     </div>
   </div>
+
+  <section id="spAudioCheckPanel" class="sp-check-panel" aria-label="Kiểm tra âm thanh" hidden></section>
+  <div id="spAudioStatus" class="sp-audio-status" aria-live="polite" hidden></div>
 
   <div id="spkView" class="sp-view" aria-live="polite"></div>
   <p class="sp-sr" id="spkLive" aria-live="polite"></p>
@@ -43,7 +52,8 @@
 </noscript>
 
 <script src="data/speaking_topics.js?v=1"></script>
-<script src="js/speaking-engine.js?v=1"></script>
-<script src="js/speaking.js?v=3"></script>
+<script src="audio/living-green/manifest.js?v=1"></script>
+<script src="js/speaking-engine.js?v=3"></script>
+<script src="js/speaking.js?v=5"></script>
 </body>
 </html>
