@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi" data-lang="vi">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8"><style>@view-transition{navigation:auto}</style>
   <script>
     /* Link cũ trỏ về trang gốc (mời phòng thi, mời vào lớp, xác nhận email, đặt lại mật khẩu) → chuyển nguyên vẹn sang phòng luyện đề */
     (function (l) { if (/[?&](room|joinClass|cinfo|join|code|error|error_code)=/i.test(l.search) || /(access_token|refresh_token|type=|error)=?/i.test(l.hash) || /^#(quest|go=)/.test(l.hash)) l.replace('luyen-tap.html' + l.search + l.hash); })(location);
