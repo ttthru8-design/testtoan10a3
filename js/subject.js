@@ -58,10 +58,10 @@
 
   function paint(anim) {
     var s = C.by(cur), d = D[cur], H = '';
-    document.body.style.setProperty('--c', s.c);
-    $('sjTabs').innerHTML = C.subjects.map(function (x) { return '<a href="#' + x.id + '" style="--c:' + x.c + '"' + (x.id === cur ? ' aria-current="true"' : '') + '>' + L(x.t) + '</a>'; }).join('');
+    document.body.style.setProperty('--c', s.c); document.body.style.setProperty('--i', ids.indexOf(cur)); document.body.setAttribute('data-sj', cur);
+    $('sjTabs').innerHTML = C.subjects.map(function (x) { return '<a href="#' + x.id + '" style="--c:' + x.c + '"' + (x.id === cur ? ' aria-current="true"' : '') + '><i class="wd" style="--i:' + ids.indexOf(x.id) + '"></i>' + L(x.t) + '</a>'; }).join('');
     $('sjTabs').setAttribute('aria-label', L({ vi: 'Chọn môn', en: 'Choose a subject' }));
-    $('sjHead').innerHTML = '<h1>' + L(s.t, true) + '</h1><p class="q">' + L(s.q, true) + '</p><p>' + L(d.lead, true) + '</p>';
+    $('sjHead').innerHTML = '<i class="wd wd-l" aria-hidden="true"></i><h1>' + L(s.t, true) + '</h1><p class="q">' + L(s.q, true) + '</p><p>' + L(d.lead, true) + '</p>';
     $('sjNote').innerHTML = '<b>' + L({ vi: 'Mô hình', en: 'Model' }) + '</b> ' + L(d.model);
     if (d.start.length) H += '<section class="sj-go"><h2>' + L({ vi: 'Nên đi theo thứ tự này', en: 'A good order to follow' }) + '</h2><ol>' + d.start.map(function (x) { return '<li><a href="' + x[0] + '"><span>' + L(x[1], true) + lock(x[0]) + '</span></a></li>'; }).join('') + '</ol></section>';
     if (d.gap) H += '<p class="sj-gap">' + L(d.gap, true) + '</p>';

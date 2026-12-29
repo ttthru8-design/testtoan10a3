@@ -9,6 +9,7 @@
     lead: { vi: 'Làm đề lớp 10 và biết điểm ngay. Chạy mô phỏng bằng phương trình thật. Câu nào khó, tra lời giải bằng mã của câu đó.', en: 'Take Grade 10 papers and see your score at once. Run simulations driven by real equations. Stuck on a question? Look up its solution by ID.' },
     cta: { vi: 'Tìm điểm bắt đầu', en: 'Find a starting point' }, cta2: { vi: 'Vào phòng luyện đề', en: 'Open practice exams' }, skip: { vi: 'Bỏ qua', en: 'Skip' }, replay: { vi: 'Xem lại intro', en: 'Replay intro' },
     orbit: { vi: 'Chọn một hành tinh để mở môn học. Chu kì quay theo định luật Kepler III, đã thu nhỏ.', en: 'Pick a planet to open a subject. Orbital periods follow Kepler’s third law, scaled down.' },
+    beat: { vi: 'Sau vòng chia độ này là bảy môn học.', en: 'Beyond this graduated ring lie seven subjects.' }, land: { vi: 'Chọn nơi bạn muốn đến', en: 'Choose where to go' }, landP: { vi: 'Con số bên mỗi môn là nội dung đã có thật, mở là học được ngay.', en: 'The number beside each subject counts what already exists, ready to open.' }, toSubs: { vi: 'Tới bảng chọn môn', en: 'Go to the subjects' },
     ways: { vi: 'Bạn muốn làm gì hôm nay?', en: 'What would you like to do today?' }, subs: { vi: 'Bảy môn, bảy không gian', en: 'Seven subjects, seven spaces' },
     subsP: { vi: 'Mỗi môn có cách nhìn riêng. Con số dưới đây là nội dung đã có thật.', en: 'Each subject has its own way of seeing. The numbers below count what already exists.' },
     'throw': { vi: 'Cuộn để ném quả bóng', en: 'Scroll to throw the ball' }, throwP: { vi: 'Vũ trụ mô phỏng hoạt động đúng như thế này: bạn điều khiển, phương trình trả lời.', en: 'This is how the Simulation Universe works: you take control, the equations answer.' }, throwA: { vi: 'Mở Vũ trụ mô phỏng', en: 'Open the Simulation Universe' },
@@ -20,18 +21,34 @@
   var lock = function (h) { return window.HelioraShell ? HelioraShell.lock(h) : ''; };
   function esc(s) { return E.esc(String(s == null ? '' : s)); }
 
-  // ---------- Hệ hành tinh ----------
-  var GL = C.glyph;
-  $('planets').innerHTML = C.subjects.map(function (s) {
-    return '<a class="pl" href="mon-hoc.html#' + s.id + '" style="--c:' + s.c + '"><span class="orb"><i class="sh"></i><svg viewBox="0 0 24 24" aria-hidden="true">' + GL[s.id] + '</svg></span><b>' + L(s.t) + '</b></a>';
+  // ---------- Hành trình qua cổng + bảng chọn môn ----------
+  function plRow(s) { return '<strong>' + L(s.t) + '</strong><small>' + L(s.q) + '</small><em>' + C.facts(s, L) + '</em>'; }
+  $('planets').innerHTML = C.subjects.map(function (s, i) {
+    return '<a class="pl" href="mon-hoc.html#' + s.id + '" style="--c:' + s.c + ';--i:' + i + '"><span class="orb"><i class="sh"></i></span><b aria-hidden="true">' + L(s.t) + '</b><span class="pl-i">' + plRow(s) + '</span></a>';
   }).join('');
-  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, EV = ['wheel', 'touchmove', 'keydown'];
-  var orr = window.Orrery.create({ host: $('orrery'), still: reduced, avoid: function () { var a = [].slice.call(document.querySelectorAll('#heroA > *')), rg = document.createRange(); rg.selectNodeContents($('hH1')); return a.concat([rg]); }, onReveal: function () { root.classList.remove('hp-intro'); }, onDone: function () { EV.forEach(function (k) { removeEventListener(k, skip); }); } });
+  var EV = ['wheel', 'touchmove', 'keydown'], fixed = matchMedia('(prefers-reduced-motion: reduce), (max-height: 519px)').matches, seg = function (t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); };
+  var show = function (n, v, y) { n.style.opacity = Math.min(v, .998).toFixed(3); n.style.visibility = v < .01 ? 'hidden' : 'visible'; if (y != null) n.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)'; };
+  var orr = window.Voyage.create({
+    host: $('orrery'), section: $('hero'), still: fixed, head: function () { return $('vyLand'); },
+    // Độ mờ tối đa .998 (không phải 1): lớp được dựng sẵn từ lúc tải nên lần cuộn đầu không khựng.
+    // chữ đi theo cùng một tiến trình với máy quay: đọc xong mới rời, chỗ nào trống mới vào
+    onPaint: fixed ? null : function (p) {
+      var h = innerHeight, i = seg(p, .26, .33), o = seg(p, .43, .49), l = seg(p, .87, .95);
+      show($('heroIn'), 1 - seg(p, .05, .15), -seg(p, .02, .16) * h * .16); show($('vyBeat'), i * (1 - o), (1 - i) * 26 - o * 26);
+      show($('heroN'), seg(p, .64, .68) * (1 - seg(p, .75, .78))); show($('vyLand'), l, (1 - l) * 28); show($('vyGo'), 1 - seg(p, .60, .64)); show($('replay'), 1 - seg(p, .04, .10));
+      $('heroPin').toggleAttribute('data-far', p > .21); $('heroPin').style.setProperty('--vy', seg(p, .02, .20).toFixed(3));
+    },
+    onReveal: function () { root.classList.remove('hp-intro'); }, onDone: function () { EV.forEach(function (k) { removeEventListener(k, skip); }); }
+  });
+  $('vyGo').addEventListener('click', function () { if (orr.still) $('subs').scrollIntoView({ block: 'center' }); else orr.land(); });
+  // hành tinh được bấm bay sang tiêu đề trang môn (trình duyệt không hỗ trợ thì chuyển trang như thường)
+  $('planets').addEventListener('click', function (e) { var a = e.target.closest('.pl'); if (a) a.querySelector('.orb').style.viewTransitionName = 'hl-planet'; });
+  addEventListener('pageshow', function (e) { if (e.persisted) [].forEach.call($('planets').querySelectorAll('.orb'), function (n) { n.style.viewTransitionName = ''; }); });
   function skip() { orr.skip(); root.classList.remove('hp-intro'); }
   function intro() {
     try { sessionStorage.setItem('hl_intro2', '1'); } catch (e) { }
     root.classList.add('hp-intro'); EV.forEach(function (k) { addEventListener(k, skip, { passive: true }); });
-    orr.play(innerWidth < 900 ? 2.6 : 3.2);
+    orr.play(innerWidth < 900 ? 3 : 3.6);
   }
   $('skip').addEventListener('click', skip);
   $('replay').addEventListener('click', function () { scrollTo(0, 0); intro(); });
@@ -41,7 +58,7 @@
   // ---------- Tiếp tục ----------
   var LAST = { 'lich-su': { vi: 'Lịch sử 10', en: 'History 10' }, 'hoc-tap': { vi: 'Vật Lí 10', en: 'Physics 10' }, 'mo-phong': { vi: 'Vũ trụ mô phỏng', en: 'Simulation Universe' }, 'kho-cong-thuc': { vi: 'Dark Arts', en: 'Dark Arts' }, sat: { vi: 'SAT Math', en: 'SAT Math' }, 'toan-song-ngu': { vi: 'Toán song ngữ', en: 'Bilingual maths' }, 'tu-vung': { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }, 'solution-library': { vi: 'Thư viện lời giải', en: 'Solution library' }, 'luyen-tap': { vi: 'Phòng luyện đề', en: 'Practice exams' } };
   function cont() {
-    var b = $('cont'), l = P.last && LAST[P.last.p]; b.hidden = !(P.any || l); if (b.hidden) return;
+    var b = $('cont'), l = P.last && LAST[P.last.p]; $('heroC').hidden = !l; if (l) $('heroC').innerHTML = '<a href="' + P.last.p + '.html' + (/^#[\w=&-]*$/.test(P.last.h || '') ? P.last.h : '') + '">' + L({ vi: 'Tiếp tục ', en: 'Continue ' }) + L(l) + '</a>'; b.hidden = !(P.any || l); if (b.hidden) return;
     var s = [], e = P.exams[0];
     if (e) s.push(L({ vi: 'Bài gần nhất: đề ' + esc(e.code) + ', ' + esc(e.score) + ' điểm.', en: 'Last paper: ' + esc(e.code) + ', scored ' + esc(e.score) + '.' }));
     if (P.mistakes) s.push(L({ vi: P.mistakes + ' câu đang chờ trong sổ câu sai.', en: P.mistakes + ' questions waiting in your mistake notebook.' }));
@@ -166,7 +183,7 @@
   text(); cont();
   var later = [ways, subs, buildThrow, arts, lang, foot, reveal];
   (function nextPart() { setTimeout(function () { var f = later.shift(); if (!f) return; f(); nextPart(); }, 16); })();
-  E.onChange(function () { all(); $('planets').querySelectorAll('b').forEach(function (b, i) { b.textContent = L(C.subjects[i].t); }); if (ob.open) step(); });
+  E.onChange(function () { all(); $('planets').querySelectorAll('.pl').forEach(function (n, i) { n.querySelector('b').textContent = L(C.subjects[i].t); n.querySelector('.pl-i').innerHTML = plRow(C.subjects[i]); }); orr.layout(); if (ob.open) step(); });
   function reveal() {
     if (calm || !('IntersectionObserver' in window)) return;
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });

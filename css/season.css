@@ -27,7 +27,7 @@
 .xm-inv h2 { font-size: clamp(30px, 3.2vw, 42px); } .xm-inv p { margin: 10px 0 0; max-width: 56ch; color: #c3cbe2; }
 .xm-go { flex: none; display: grid; gap: 16px; justify-items: start; } .xm-dots { display: grid; grid-template-columns: repeat(10, 10px); gap: 9px 12px; }
 .xm-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #3f7f72; } .xm-dots .on { background: var(--x-gold); border-color: var(--x-gold); box-shadow: 0 0 8px rgba(255, 214, 130, .7); }
-@media (max-width: 767px) { .xm-inv { flex-direction: column; align-items: stretch; padding: 32px 0; } .xm-go { justify-items: stretch; } .xm .hero .hero-in { padding-bottom: 148px; } }
+@media (max-width: 767px) { .xm-inv { flex-direction: column; align-items: stretch; padding: 32px 0; } .xm-go { justify-items: stretch; } .xm .hero .hero-in { padding-bottom: 66px; } }
 @media (max-width: 1023px) { .xm .hl-rail::after { display: none; } }
 @media (max-width: 420px) { .hl-top .hl-lang button { padding-inline: 6px; } }
 .edu-lite .xm-tw, .edu-lite .xm-scene { animation: none; }

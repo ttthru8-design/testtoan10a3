@@ -8,6 +8,7 @@
   </script>
   <script src="js/i18n.js?v=2"></script>
   <script src="js/lite.js?v=3"></script>
+  <script>if (document.documentElement.classList.contains('edu-lite')) document.documentElement.classList.add('vy-short'); /* máy yếu: đường cuộn ngắn hơn, quyết một lần lúc mở trang để trang không nhảy */</script>
   <script>
     /* Intro: một lần mỗi phiên (home.js ghi nhớ khi intro THẬT SỰ chạy); chỉ bỏ qua khi hệ điều hành bật giảm chuyển động. Chốt an toàn: 7 giây sau nội dung chắc chắn hiện. */
     (function (d) { try { if (!sessionStorage.getItem('hl_intro2') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash) { d.classList.add('hp-intro'); setTimeout(function () { d.classList.remove('hp-intro'); }, 7000); } } catch (e) { } })(document.documentElement);
@@ -21,23 +22,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
   <link rel="stylesheet" href="css/heliora.css?v=3">
-  <link rel="stylesheet" href="css/home.css?v=2">
+  <link rel="stylesheet" href="css/home.css?v=3">
 </head>
 <body class="hp">
-<script src="js/shell.js?v=6"></script>
+<script src="js/shell.js?v=7"></script>
 <main>
-  <section class="hero" id="hero" aria-labelledby="hH1">
-    <div class="orrery" id="orrery"><canvas aria-hidden="true"></canvas><nav class="pls" id="planets"></nav>
+  <section class="hero" id="hero" aria-labelledby="hH1"><div class="vy-pin" id="heroPin">
+    <div class="orrery" id="orrery" data-stage="move"><canvas aria-hidden="true"></canvas><nav class="pls" id="planets"></nav>
       <div class="or-logo" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M34 14V106M86 14V106" stroke="#edf0fa" stroke-width="9" stroke-linecap="round"/></svg><b>Heliora</b></div></div>
-    <div class="hero-in">
+    <div class="hero-in" id="heroIn">
       <h1 id="hH1" data-t="h1">Một vũ trụ để học, luyện và khám phá.</h1>
       <p class="hero-p" data-t="lead">Làm đề lớp 10 và biết điểm ngay. Chạy mô phỏng bằng phương trình thật. Câu nào khó, tra lời giải bằng mã của câu đó.</p>
       <div class="hero-a" id="heroA"><button type="button" class="b1" data-start data-t="cta">Tìm điểm bắt đầu</button><a class="b2" href="luyen-tap.html" data-t="cta2">Vào phòng luyện đề</a></div>
+      <p class="hero-c" id="heroC" hidden></p>
     </div>
-    <p class="hero-n" data-t="orbit">Chọn một hành tinh để mở môn học. Chu kì quay theo định luật Kepler III, đã thu nhỏ.</p>
+    <p class="vy-beat" id="vyBeat" data-t="beat">Sau vòng chia độ này là bảy môn học.</p>
+    <p class="hero-n" id="heroN" data-t="orbit">Chọn một hành tinh để mở môn học. Chu kì quay theo định luật Kepler III, đã thu nhỏ.</p>
+    <div class="vy-land" id="vyLand"><h2 data-t="land">Chọn nơi bạn muốn đến</h2><p data-t="landP">Con số bên mỗi môn là nội dung đã có thật, mở là học được ngay.</p></div>
+    <button type="button" class="vy-go" id="vyGo"><span data-t="toSubs">Tới bảng chọn môn</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></svg></button>
     <button type="button" class="replay" id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg><span data-t="replay">Xem lại intro</span></button>
     <button type="button" class="skip" id="skip" data-t="skip">Bỏ qua</button>
-  </section>
+  </div></section>
 
   <section class="cont wrap" id="cont" hidden></section>
 
@@ -65,7 +70,7 @@
 <dialog class="ob" id="ob" aria-labelledby="obH"><form method="dialog"><div class="ob-b" id="obB"></div></form></dialog>
 
 <script src="js/cosmos-data.js?v=8"></script>
-<script src="js/orrery.js?v=2"></script>
-<script src="js/home.js?v=6"></script>
+<script src="js/voyage.js?v=1"></script>
+<script src="js/home.js?v=7"></script>
 </body>
 </html>

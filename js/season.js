@@ -8,8 +8,8 @@
 (function () {
   'use strict';
   var SEASON = { id: 'xmas-2026', from: '2026-12-14', to: '2027-01-06', page: 'giang-sinh.html' }; // tính cả hai ngày đầu và cuối, theo giờ trên máy
-  var ZONES = { index: '#hero', 'mon-hoc': '.sj-top', 'giang-sinh': '#xqSky' };
-  var CSS = 'css/season.css?v=1', KEY = 'hl_season';
+  var ZONES = { index: '#heroPin', 'mon-hoc': '.sj-top', 'giang-sinh': '#xqSky' };
+  var CSS = 'css/season.css?v=2', KEY = 'hl_season';
 
   if (window.HelioraSeason) return;
   var doc = document, root = doc.documentElement, E = window.EduLang, L = function (o) { return E ? E.L(o) : o.vi; };
@@ -80,7 +80,7 @@
     function frame(t) {
       raf = 0; if (dead || !seen || doc.hidden || still()) { last = 0; return; }
       var d = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
-      if (!root.classList.contains('hp-intro')) { // nhường khung hình cho intro
+      if (!root.classList.contains('hp-intro') && !host.hasAttribute('data-far')) { // nhường khung hình cho intro
         g.clearRect(0, 0, W, H); boost = Math.max(0, boost - d * .35);
         for (var i = 0; i < fl.length; i++) {
           var f = fl[i]; f.p += d * .7; f.y += f.v * d * (1 + boost); f.x += Math.sin(f.p) * f.s * d;
