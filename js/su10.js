@@ -52,8 +52,14 @@
   }
 
   /* ───────── Trang chính ───────── */
+  // Trục thời gian đúng tỉ lệ năm (900–1800)
+  function timeline() {
+    var E1 = [[938, 'Bạch Đằng', 'Bạch Đằng'], [1010, 'Dời đô ra Thăng Long', 'Capital moves to Thăng Long'], [1077, 'Như Nguyệt', 'Như Nguyệt'], [1288, 'Bạch Đằng', 'Bạch Đằng'], [1427, 'Chi Lăng – Xương Giang', 'Chi Lăng – Xương Giang'], [1789, 'Ngọc Hồi – Đống Đa', 'Ngọc Hồi – Đống Đa']];
+    return '<ol class="su-tl">' + E1.map(function (e) { return '<li style="--p:' + ((e[0] - 900) / 9).toFixed(2) + '%"><b>' + e[0] + '</b><span>' + L({ vi: e[1], en: e[2] }) + '</span></li>'; }).join('') + '</ol>';
+  }
+
   function home() {
-    var c = S.cur, H = '<section class="su-hero"><h1>' + L({ vi: 'Lịch sử 10', en: 'History 10' }) + '</h1><p>' + L({ vi: '10 đề thi thử cuối học kì I, 45 phút, 10 điểm. 7,5 điểm lấy từ đề cương, 2,5 điểm là câu mới.', en: '10 mock papers for the end of semester 1: 45 minutes, 10 points. 7.5 points come from the study guide and 2.5 from new questions.' }) + '</p>' + (E.mode === 'vi' ? '' : '<p class="su-dim">' + P({ vi: '', en: 'Questions and answers are in Vietnamese, as in the real exam.' }) + '</p>') + '</section>';
+    var c = S.cur, H = '<section class="su-hero"><h1>' + L({ vi: 'Lịch sử 10', en: 'History 10' }) + '</h1><p>' + L({ vi: '10 đề thi thử cuối học kì I, 45 phút, 10 điểm. 7,5 điểm lấy từ đề cương, 2,5 điểm là câu mới.', en: '10 mock papers for the end of semester 1: 45 minutes, 10 points. 7.5 points come from the study guide and 2.5 from new questions.' }) + '</p>' + (E.mode === 'vi' ? '' : '<p class="su-dim">' + P({ vi: '', en: 'Questions and answers are in Vietnamese, as in the real exam.' }) + '</p>') + timeline() + '</section>';
     if (c) H += '<a class="su-resume" href="#de=' + c.n + '"><span>' + L({ vi: 'Đang làm dở Đề ' + c.n, en: 'Paper ' + c.n + ' is in progress' }) + '</span><b>' + L({ vi: 'Làm tiếp', en: 'Continue' }) + '</b></a>';
     H += '<section><h2>' + L({ vi: 'Đề thi thử', en: 'Mock papers' }) + '</h2><ol class="su-exams">' + D.exams.map(function (e) {
       var b = S.best[e.n], l = S.last[e.n], doing = c && c.n === e.n;

@@ -1428,7 +1428,7 @@
           html.push('<div class="lit-exam-meta">' + escapeHtml(ex.examCategoryLabel || "Đề luyện tập") + " • " + (ex.timeMinutes || 45) + " phút • " + escapeHtml(ex.promptTypeLabel || "") + "</div>");
           html.push("</div>");
           html.push('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px dashed var(--lit-border);">');
-          html.push('<span style="font-size:11.5px;color:var(--lit-ink-soft);">' + (ex.reading ? "Đọc hiểu + " : "") + (ex.paragraph ? "Đoạn văn " : "") + (ex.essay ? "+ Bài văn" : (ex.part1 ? "2 Đoạn văn" : "")) + "</span>");
+          html.push('<span style="font-size:11.5px;color:var(--lit-ink-soft);">' + ([ex.reading && "Đọc hiểu", ex.paragraph && "Đoạn văn", ex.essay && "Bài văn"].filter(Boolean).join(" + ") || (ex.part1 ? "2 Đoạn văn" : "")) + "</span>");
           html.push('<button type="button" class="lit-btn lit-btn-sm lit-btn-primary" data-lit-start="' + escapeHtml(ex.code) + '">' + (dInfo ? "Viết tiếp →" : "Làm đề →") + "</button>");
           html.push("</div></article>");
         });

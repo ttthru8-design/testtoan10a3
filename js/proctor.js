@@ -1746,6 +1746,7 @@
   }
 
   function showFloatingToast(message, type = 'info') {
+    if (window.HLUI) return window.HLUI.note(message, type === 'alert');
     const toast = document.createElement('div');
     toast.className = `fixed top-5 right-5 z-[9999] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 border animate-in slide-in-from-top-4 duration-300 ${
       type === 'alert' ? 'bg-rose-900 border-rose-600 text-white shadow-rose-950/50' : 'bg-slate-900 border-indigo-500 text-white shadow-indigo-950/50'
@@ -2149,7 +2150,7 @@
       }
       const roomCode = formatRoomCode(options.roomCode);
       if (!roomCode) {
-        alert("Vui lòng nhập Mã phòng thi!");
+        showFloatingToast("Vui lòng nhập Mã phòng thi!");
         return;
       }
 
@@ -2279,7 +2280,7 @@
       });
 
       addLog(`Đã phát loa thông báo: <i>"${msg}"</i>`);
-      alert("Đã gửi thông báo đến toàn bộ thí sinh trong phòng!");
+      showFloatingToast("Đã gửi thông báo đến toàn bộ thí sinh trong phòng!");
     },
 
     // Proctor adds extra time (+5 or +10 mins)
@@ -2294,7 +2295,7 @@
 
       broadcastMessage('PROCTOR_ADD_TIME', { seconds });
       addLog(`Giám thị đã cộng thêm <b>+${minutes} phút</b> làm bài cho toàn phòng.`);
-      alert(`Đã cộng thêm ${minutes} phút làm bài cho toàn phòng!`);
+      showFloatingToast(`Đã cộng thêm ${minutes} phút làm bài cho toàn phòng!`);
     },
 
     // Proctor forces submit
@@ -2304,7 +2305,7 @@
 
       broadcastMessage('PROCTOR_FORCE_SUBMIT');
       addLog("Giám thị đã phát lệnh thu bài cưỡng chế toàn phòng.", 'alert');
-      alert("Đã gửi lệnh thu bài đến tất cả thí sinh!");
+      showFloatingToast("Đã gửi lệnh thu bài đến tất cả thí sinh!");
     },
 
     // Proctor kicks a candidate
@@ -2324,7 +2325,7 @@
     exportResultsCsv() {
       const candidates = Object.values(proctorState.candidates);
       if (candidates.length === 0) {
-        alert("Chưa có dữ liệu thí sinh để xuất bảng điểm!");
+        showFloatingToast("Chưa có dữ liệu thí sinh để xuất bảng điểm!");
         return;
       }
 
@@ -2534,13 +2535,13 @@
       addLog(proctorState.isChatMuted 
         ? `<span class="text-rose-400 font-bold">🔒 [CẤM CHAT]</span> Giám thị đã KHÓA tính năng chat toàn phòng thi.` 
         : `<span class="text-emerald-400 font-bold">🔓 [MỞ CHAT]</span> Giám thị đã MỞ LẠI tính năng chat phòng thi.`, 'chat');
-      alert(proctorState.isChatMuted ? "Đã CẤM thí sinh chat trong phòng thi!" : "Đã MỞ LẠI chat cho thí sinh trong phòng thi!");
+      showFloatingToast(proctorState.isChatMuted ? "Đã CẤM thí sinh chat trong phòng thi!" : "Đã MỞ LẠI chat cho thí sinh trong phòng thi!");
     },
 
     sendChatMessage(text) {
       if (!text || !text.trim()) return;
       if (proctorState.role === 'candidate' && proctorState.isChatMuted) {
-        alert("🔇 Giám thị đã khóa tính năng chat trong phòng thi!");
+        showFloatingToast("🔇 Giám thị đã khóa tính năng chat trong phòng thi!");
         return;
       }
 
@@ -2587,7 +2588,7 @@
       proctorState.isLocked = !proctorState.isLocked;
       const statusText = proctorState.isLocked ? "ĐÃ KHÓA (Không cho thí sinh vào nữa)" : "ĐÃ MỞ KHÓA (Cho phép thí sinh vào)";
       addLog(`Giám thị đã chuyển trạng thái phòng: <b>${statusText}</b>`);
-      alert(`Phòng thi: ${statusText}`);
+      showFloatingToast(`Phòng thi: ${statusText}`);
       updateProctorUI();
     },
     toggleShowKey() {
@@ -2626,7 +2627,7 @@
         hostName: proctorState.hostInfo.name
       });
       addLog(`Đã gửi thông điệp nhắc nhở riêng tới <b>${cand.name}</b>: "${text.trim()}"`);
-      alert(`Đã gửi nhắc nhở tới ${cand.name}!`);
+      showFloatingToast(`Đã gửi nhắc nhở tới ${cand.name}!`);
     },
 
     // Show Proctor Guide Modal
@@ -2682,7 +2683,7 @@
 
     copyRoomCode() {
       navigator.clipboard.writeText(proctorState.roomCode).then(() => {
-        alert(`Đã sao chép Mã phòng: ${proctorState.roomCode}`);
+        showFloatingToast(`Đã sao chép Mã phòng: ${proctorState.roomCode}`);
       }).catch(() => {
         prompt("Mã phòng của bạn:", proctorState.roomCode);
       });
@@ -2691,7 +2692,7 @@
     copyInviteLink() {
       const url = `${window.location.origin}${window.location.pathname}?room=${proctorState.roomCode}`;
       navigator.clipboard.writeText(url).then(() => {
-        alert(`Đã sao chép Link mời tham gia phòng thi:\n${url}`);
+        showFloatingToast(`Đã sao chép Link mời tham gia phòng thi:\n${url}`);
       }).catch(() => {
         prompt("Link mời tham gia:", url);
       });

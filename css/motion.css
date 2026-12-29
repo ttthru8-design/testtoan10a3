@@ -119,42 +119,12 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: clip; }
 
-/* ---------- Mở niêm phong (lớp phủ, không chặn thao tác) ---------- */
-.mo-seal { position: fixed; z-index: 60; pointer-events: none; perspective: 1400px; overflow: hidden; border-radius: 18px; }
-.mo-seal-half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
-.mo-seal-half.l { left: 0; transform-origin: 0% 50%; }
-.mo-seal-half.r { right: 0; transform-origin: 100% 50%; }
-.mo-seal-plate { position: absolute; top: 0; bottom: 0; width: 200%;
-  background: linear-gradient(180deg, rgba(20, 24, 64, .97), rgba(10, 12, 36, .97)),
-              repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 40px);
-  box-shadow: inset 0 0 0 1px rgba(160, 190, 255, .25); }
-.mo-seal-half.r .mo-seal-plate { right: 0; }
-.mo-seal-stamp { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; display: grid; place-items: center;
-  color: #fde68a; border: 2px solid currentColor; box-shadow: 0 0 0 6px rgba(253, 230, 138, .12); background: rgba(10, 12, 36, .9); }
-.mo-seal-stamp .ck { stroke-dasharray: 24; stroke-dashoffset: 24; }
-.mo-seal-beam { position: absolute; left: 50%; top: -10%; bottom: -10%; width: 2px; margin-left: -1px; opacity: 0;
-  background: linear-gradient(180deg, transparent, #b9f6ff 30%, #fff 50%, #b9f6ff 70%, transparent); box-shadow: 0 0 18px 4px rgba(120, 230, 255, .55); transform: scaleY(0); }
-/* Phase 1 (0–0.35s): dấu mộc xác nhận xanh lá, nhịp nhỏ */
-.mo-seal.go .mo-seal-stamp { animation: mo-stamp .35s var(--mo-ease) forwards, mo-stamp-out .3s var(--mo-ease-std) .62s forwards; }
-.mo-seal.go .mo-seal-stamp .ck { animation: mo-check .3s var(--mo-ease) .08s forwards; }
-@keyframes mo-stamp { 0% { transform: scale(1); } 55% { transform: scale(1.1); color: #4ade80; box-shadow: 0 0 0 10px rgba(74, 222, 128, .16); } 100% { transform: scale(1); color: #4ade80; box-shadow: 0 0 0 6px rgba(74, 222, 128, .14); } }
-@keyframes mo-stamp-out { to { opacity: 0; transform: scale(.9); } }
-@keyframes mo-check { to { stroke-dashoffset: 0; } }
-/* Phase 2 (0.35–0.9s): tia sáng dọc tâm, hai nửa tách ra có chiều sâu */
-.mo-seal.go .mo-seal-beam { animation: mo-beamv .5s var(--mo-ease) .33s forwards; }
-@keyframes mo-beamv { 0% { opacity: 0; transform: scaleY(0); } 40% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1); } }
-.mo-seal.go .mo-seal-half.l { animation: mo-split-l .6s cubic-bezier(.7, 0, .2, 1) .48s forwards; }
-.mo-seal.go .mo-seal-half.r { animation: mo-split-r .6s cubic-bezier(.7, 0, .2, 1) .48s forwards; }
-@keyframes mo-split-l { to { transform: translate3d(-62%, 0, 0) rotateY(28deg); opacity: 0; } }
-@keyframes mo-split-r { to { transform: translate3d(62%, 0, 0) rotateY(-28deg); opacity: 0; } }
-
 /* ---------- Phòng thi & giảm hiệu ứng: dừng nền chạy liên tục ---------- */
 html.mo-exam body::before, html.mo-exam .sn-orb *, html.mo-exam #lobbyStartBtn::before { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
-  .mo-seal { display: none !important; }
   #lobbyBannerWrapper::after { display: none; }
 }
-@media print { .mo-grid, .mo-stage, .mo-boot-laser, .mo-seal { display: none !important; } }
+@media print { .mo-grid, .mo-stage, .mo-boot-laser { display: none !important; } }
 
 
 /* Hero v11 ép mọi con trực tiếp về position:relative — lớp trang trí v12 phải nằm tuyệt đối */

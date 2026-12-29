@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="css/edu-design.css?v=3">
   <!-- v10: font Fontshare (Pally + Supreme, có dấu tiếng Việt) & giao diện Chill Study -->
   <link rel="stylesheet" href="css/studio-night.css?v=8">
-  <link rel="stylesheet" href="css/motion.css?v=12">
+  <link rel="stylesheet" href="css/motion.css?v=13">
   <link rel="stylesheet" href="css/learning-plus.css?v=2">
   <script>
     window.openMathNoteQuest = function (ev) {
@@ -74,9 +74,10 @@
   <link rel="stylesheet" href="css/heliora.css?v=3">
   <link rel="stylesheet" href="css/proctor-live.css?v=2">
   <link rel="stylesheet" href="css/windows.css?v=1">
-  <link rel="stylesheet" href="css/practice.css?v=3">
-  <link rel="stylesheet" href="css/room.css?v=1">
+  <link rel="stylesheet" href="css/practice.css?v=4">
+  <link rel="stylesheet" href="css/room.css?v=2">
   <link rel="stylesheet" href="css/literature.css?v=1">
+  <link rel="stylesheet" href="css/workspace.css?v=1">
 </head>
 <body data-subject="math" class="min-h-screen text-slate-800 flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
 <script src="js/shell.js?v=7"></script>
@@ -229,6 +230,7 @@
               <label class="lb-fld"><span>Họ và tên thí sinh</span><input type="text" id="joinCandidateNameInput" autocomplete="name" placeholder="Ví dụ: Lê Hoàng Minh"></label>
               <label class="lb-fld"><span>Lớp</span><input type="text" id="joinCandidateClassInput" placeholder="Ví dụ: 10A2"></label>
             </div>
+            <p id="joinErr" class="lb-err" role="alert"></p>
             <button type="button" class="lb-b1 wide" onclick="handleJoinCandidateRoom()"><span>Vào phòng chờ</span></button>
             <p class="lb-note">Thầy cô gửi mã này khi mở phòng. Bạn chờ trong phòng đến lúc phát đề.</p>
           </div>
@@ -267,7 +269,15 @@
       <!-- Chọn mã đề -->
       <section id="examCatalogAccordion" class="lb-sec is-open">
         <div class="lb-h"><h2>Chọn mã đề</h2><span id="examCatalogBadge">10 mã HK I + 1011–1013</span></div>
-        <div id="lobbyExamsList"></div>
+        <div class="lb-find">
+          <label><span class="sr-only">Tìm mã đề</span><input type="search" id="examFind" placeholder="Tìm theo mã hoặc tên đề" autocomplete="off" oninput="window.OMR_APP && window.OMR_APP.filterCatalog()"></label>
+          <div class="lb-seg" role="group" aria-label="Lọc theo tình trạng làm bài">
+            <button type="button" data-cat="all" aria-pressed="true" onclick="window.OMR_APP.filterCatalog('all')"><span>Tất cả</span><b>0</b></button>
+            <button type="button" data-cat="todo" aria-pressed="false" onclick="window.OMR_APP.filterCatalog('todo')"><span>Chưa làm</span><b>0</b></button>
+            <button type="button" data-cat="done" aria-pressed="false" onclick="window.OMR_APP.filterCatalog('done')"><span>Đã làm</span><b>0</b></button>
+          </div>
+        </div>
+        <div id="lobbyExamsList" aria-live="polite"></div>
 
         <div class="lb-packs">
           <div id="lobbyPractice1013Box" class="lb-pack"><b class="mono">1013</b><div><strong>Đề ôn luyện 40 câu trắc nghiệm</strong><p>40 phút. Chấm thang 10, có lời giải chi tiết.</p></div>
@@ -443,196 +453,79 @@
   <div id="examRoomScreen" class="hidden flex-1 flex flex-col">
     
     <!-- Top Header Navigation -->
-    <header class="ed-header bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-      <div class="max-w-7xl mx-auto px-2 sm:px-5 lg:px-8">
-        <div class="flex items-center justify-between h-12 sm:h-14 gap-1.5 sm:gap-2">
-          
-          <!-- Back button & Pin Badge -->
-          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <button id="backToLobbyBtn" class="p-1.5 sm:p-2 hover:bg-slate-100 rounded-xl text-slate-600 transition shrink-0" title="Quay lại Trang chủ">
-              <i data-lucide="arrow-left" class="w-5 h-5"></i>
-            </button>
-            <div id="pinStudentInfo" class="hidden 2xl:block min-w-0">
-              <!-- Injected by JS -->
-            </div>
-          </div>
-
-          <!-- Timer & Actions -->
-          <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <!-- Timer -->
-            <div id="examTimerBox" class="flex items-center gap-1 sm:gap-2 bg-slate-50 border border-slate-200 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl shadow-xs transition-colors">
-              <i data-lucide="clock" class="w-3.5 sm:w-4 h-3.5 sm:h-4 text-blue-600 shrink-0"></i>
-              <span id="examTimer" class="font-mono font-bold text-xs sm:text-base text-slate-800">90:00</span>
-              <button id="pauseTimerBtn" class="text-slate-500 hover:text-slate-700 ml-0.5 p-0.5 hover:bg-slate-200 rounded transition" title="Tạm dừng / Tiếp tục">
-                <i data-lucide="pause" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-
-            <!-- Font Size -->
-            <div class="hidden md:flex items-center border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
-              <button id="decFontSizeBtn" class="px-2 py-1.5 hover:bg-slate-200 text-xs font-bold text-slate-600">A-</button>
-              <span class="w-[1px] h-4 bg-slate-200"></span>
-              <button id="incFontSizeBtn" class="px-2 py-1.5 hover:bg-slate-200 text-xs font-bold text-slate-600">A+</button>
-            </div>
-
-            <!-- Sound Toggle -->
-            <button id="soundToggleBtn" class="hidden sm:flex p-2 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-200 text-slate-600 transition" title="Bật/Tắt âm thanh">
-              <i data-lucide="volume-2" class="w-4 h-4 text-emerald-600"></i>
-            </button>
-
-            <!-- Theme Toggle in Exam Room -->
-            <button id="examThemeToggleBtn" type="button" onclick="window.StudyHub && window.StudyHub.toggleTheme()" class="hidden sm:flex p-2 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-200 text-slate-600 transition cursor-pointer" title="Chuyển chế độ Sáng / Tối">
-              <i data-lucide="moon" class="w-4 h-4 text-slate-600"></i>
-            </button>
-
-            <!-- Fullscreen Mode Toggle -->
-            <button id="toggleFullscreenBtn" class="hidden sm:flex p-2 border border-slate-200 rounded-xl bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 transition" title="Toàn màn hình (F11)">
-              <i data-lucide="maximize" class="w-4 h-4 text-indigo-600"></i>
-            </button>
-
-            <!-- MathNote Scratchpad Toggle (Desktop Header; mobile uses clean row below) -->
-            <button id="noteHeaderBtn" data-member-gate="advancedTools" type="button" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 border border-rose-200 rounded-xl bg-rose-50/80 hover:bg-rose-100 text-xs font-extrabold text-rose-800 transition shadow-2xs cursor-pointer" title="Mở / Đóng Sổ Nháp Toán MathNote Studio (Alt + N)">
-              <i data-lucide="notebook-pen" class="w-4 h-4 text-rose-600"></i>
-              <span class="hidden md:inline">Nháp Toán</span>
-            </button>
-
-            <!-- Geometry / Graphing Sketchpad Toggle -->
-            <button id="geoHeaderBtn" data-member-gate="advancedTools" type="button" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 border border-sky-200 rounded-xl bg-sky-50/80 hover:bg-sky-100 text-xs font-extrabold text-sky-800 transition shadow-2xs cursor-pointer" title="Mở / Đóng Bảng Vẽ Hình 2D & 3D (Alt + G)">
-              <i data-lucide="compass" class="w-4 h-4 text-sky-600"></i>
-              <span class="hidden md:inline">Vẽ hình</span>
-            </button>
-
-            <!-- Casio fx-580VN X / fx-880BTG Calculator Toggle -->
-            <button id="casioHeaderBtn" data-member-gate="casioTool" type="button" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 border border-indigo-200 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 text-xs font-extrabold text-indigo-800 transition shadow-2xs cursor-pointer" title="Mở / Đóng Máy tính Casio fx-580VN X / fx-880BTG (Phím tắt: Alt + C)">
-              <i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i>
-              <span>Casio 580/880</span>
-            </button>
-
-            <!-- Return to Lobby -->
-            <button id="returnToLobbyBtn" class="hidden sm:flex items-center gap-1 px-2.5 sm:px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition" title="Quay lại trang chủ">
-              <i data-lucide="home" class="w-3.5 h-3.5 text-blue-600"></i>
-              <span class="hidden sm:inline">Trang chủ</span>
-            </button>
-
-            <!-- Draw Another Exam Code -->
-            <button id="drawNewExamBtn" class="hidden md:flex items-center gap-1 px-2.5 py-1.5 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-200 text-xs font-medium text-slate-700 transition whitespace-nowrap" title="Bốc mã đề ngẫu nhiên mới">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-600"></i>
-              <span>Bốc đề khác</span>
-            </button>
-
-            <!-- Print Button -->
-            <button id="printExamBtn" class="hidden sm:flex items-center gap-1 px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 hover:bg-slate-200 text-xs font-medium text-slate-700 transition" title="In đề thi">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-            </button>
-
-            <!-- Submit Button -->
-            <button id="submitExamBtn" class="px-3 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-md shadow-emerald-200 hover:shadow-lg transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-              <i data-lucide="check-circle" class="w-4 h-4"></i>
-              <span>Nộp bài</span>
-            </button>
-          </div>
-
+    <header class="ed-header xr-bar">
+      <div class="xr-in">
+        <button id="backToLobbyBtn" type="button" class="xr-i" title="Thoát phòng thi" aria-label="Thoát phòng thi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div id="examTimerBox"><span id="examTimer" role="timer" aria-label="Thời gian còn lại">90:00</span><button id="pauseTimerBtn" type="button" class="xr-i" title="Tạm dừng" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button></div>
+        <span id="examProgressText">0/22 câu (0%)</span>
+        <div id="xrNote" role="status" aria-live="polite"></div>
+        <div id="pinStudentInfo"></div>
+        <div class="xr-tools">
+          <button id="noteHeaderBtn" data-member-gate="advancedTools" type="button" title="Mở / Đóng Sổ Nháp Toán MathNote (Alt+N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5l3 3L9 18z"/><path d="M14 7l3 3"/></svg><span>Nháp</span></button>
+          <button id="geoHeaderBtn" data-member-gate="advancedTools" type="button" title="Mở / Đóng Bảng Vẽ Hình 2D &amp; 3D (Alt+G)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16L9 5z"/></svg><span>Vẽ hình</span></button>
+          <button id="casioHeaderBtn" data-member-gate="casioTool" type="button" title="Mở / Đóng Máy tính Casio (Alt+C)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg><span>Casio</span></button>
         </div>
-
-        <!-- Mobile Clean Docked Tools Strip (Replaces ugly floating buttons that covered questions) -->
-        <div class="sm:hidden py-1.5 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-[11px]">
-          <button type="button" data-member-gate="advancedTools" onclick="window.CasioExam && window.CasioExam.toggleNote()"
-                  class="py-1.5 px-2 rounded-xl border border-rose-200 bg-rose-50/80 text-rose-800 font-bold flex items-center justify-center gap-1 active:scale-95 transition">
-            <span><i class="edi" data-edi="note"></i> Nháp</span>
-          </button>
-          <button type="button" data-member-gate="advancedTools" onclick="window.CasioExam && window.CasioExam.toggleGeo()"
-                  class="py-1.5 px-2 rounded-xl border border-sky-200 bg-sky-50/80 text-sky-800 font-bold flex items-center justify-center gap-1 active:scale-95 transition">
-            <span><i class="edi" data-edi="geometry"></i> Vẽ hình</span>
-          </button>
-          <button type="button" data-member-gate="casioTool" onclick="window.CasioExam && window.CasioExam.toggle()"
-                  class="py-1.5 px-2 rounded-xl border border-indigo-200 bg-indigo-50/80 text-indigo-800 font-bold flex items-center justify-center gap-1 active:scale-95 transition">
-            <span><i class="edi" data-edi="calc"></i> Casio</span>
-          </button>
-        </div>
-
-        <!-- Progress Bar Under Header -->
-        <div class="py-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] sm:text-xs text-slate-600 gap-2">
-          <div class="sm:hidden font-semibold truncate min-w-0" id="mobileTicketBadge">
-            <!-- Mobile info -->
-          </div>
-          <div class="flex items-center gap-2 ml-auto shrink-0">
-            <span id="examProgressText" class="font-semibold whitespace-nowrap">0/22 câu (0%)</span>
-            <div class="w-24 sm:w-48 bg-slate-200 rounded-full h-2 overflow-hidden">
-              <div id="examProgressBar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div class="xr-more">
+          <button id="xrMenuBtn" type="button" aria-expanded="false" aria-controls="xrMenu" title="Tùy chọn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Tùy chọn</span></button>
+          <div id="xrMenu" hidden>
+            <div class="xm-t">
+              <button type="button" data-close data-member-gate="advancedTools" onclick="window.CasioExam && window.CasioExam.toggleNote()">Nháp</button>
+              <button type="button" data-close data-member-gate="advancedTools" onclick="window.CasioExam && window.CasioExam.toggleGeo()">Vẽ hình</button>
+              <button type="button" data-close data-member-gate="casioTool" onclick="window.CasioExam && window.CasioExam.toggle()">Casio</button>
             </div>
+            <div class="xm-r"><span>Cỡ chữ đề</span><button id="decFontSizeBtn" type="button" aria-label="Giảm cỡ chữ">A−</button><button id="incFontSizeBtn" type="button" aria-label="Tăng cỡ chữ">A+</button></div>
+            <label class="xm-r" for="soundToggleBtn"><span>Âm thanh</span><button id="soundToggleBtn" type="button" title="Bật/Tắt âm thanh"><i data-lucide="volume-2" class="w-4 h-4"></i></button></label>
+            <label class="xm-r" for="examThemeToggleBtn"><span>Nền sáng / tối</span><button id="examThemeToggleBtn" type="button" onclick="window.StudyHub && window.StudyHub.toggleTheme()" title="Chuyển chế độ Sáng / Tối"><i data-lucide="moon" class="w-4 h-4"></i></button></label>
+            <label class="xm-r" for="toggleFullscreenBtn" data-close><span>Toàn màn hình</span><button id="toggleFullscreenBtn" type="button" title="Toàn màn hình (F11)"><i data-lucide="maximize" class="w-4 h-4"></i></button></label>
+            <button type="button" class="xm-b" data-close onclick="setTimeout(function(){var p=document.getElementById('emPill');p&&p.click()},0)">Nhạc nền</button>
+            <button id="printExamBtn" type="button" class="xm-b" data-close>In đề thi</button>
+            <button id="drawNewExamBtn" type="button" class="xm-b" data-close>Bốc đề khác</button>
+            <button id="returnToLobbyBtn" type="button" class="xm-b" data-close>Về trang luyện tập</button>
           </div>
         </div>
-
+        <button id="submitExamBtn" type="button">Nộp bài</button>
+        <span id="mobileTicketBadge" hidden></span>
       </div>
+      <div class="xr-line"><div id="examProgressBar" style="width: 0%"></div></div>
     </header>
 
     <!-- Main Two-Column Layout -->
-    <main class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-1.5 sm:py-3 pb-4 lg:pb-16 flex-1 w-full min-w-0">
+    <main class="xr-main flex-1 w-full min-w-0">
 
       <!-- Dedicated Grade 10 Literature Studio Host -->
       <div id="literatureStudioHost" class="hidden"></div>
 
       <!-- Mobile Tab Switcher (Docked cleanly in flow — never clipped under sticky header) -->
-      <div id="mobileTabSwitcher" class="lg:hidden mb-2 p-1 bg-slate-200/90 backdrop-blur-xs rounded-2xl flex items-center gap-1.5 shadow-inner border border-slate-300/80 relative z-10">
-        <button id="mobileTabExamBtn" type="button" class="mobile-tab-btn is-active flex-1 py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
-          <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
-          <span>Đề Bài</span>
-        </button>
-        <button id="mobileTabOmrBtn" type="button" class="mobile-tab-btn flex-1 py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
-          <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
-          <span>Phiếu OMR</span>
-          <span id="mobileOmrBadge" class="px-2 py-0.5 bg-blue-600 text-white text-[10px] rounded-full font-mono font-bold shadow-2xs">0/22</span>
-        </button>
+      <div id="mobileTabSwitcher" class="lg:hidden">
+        <button id="mobileTabExamBtn" type="button" class="mobile-tab-btn is-active"><span>Đề bài</span></button>
+        <button id="mobileTabOmrBtn" type="button" class="mobile-tab-btn"><span>Phiếu trả lời</span><span id="mobileOmrBadge">0/22</span></button>
       </div>
 
-      <div id="stemExamWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-start">
+      <div id="stemExamWorkspace">
         
         <!-- ================= LEFT COLUMN: EXAM PAPER (7 Cols) ================= -->
-        <section id="examColumn" class="sn-paper mobile-tab-active lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col min-w-0 max-w-full h-[calc(100dvh-185px)] sm:h-[calc(100vh-148px)] lg:h-[calc(100vh-204px)] min-h-[400px]">
+        <section id="examColumn" class="sn-paper mobile-tab-active" aria-label="Đề bài">
 
           <!-- Slim Single-Strip Question Navigator & Filter Bar -->
-          <div id="examQuestionNavBar" class="hidden ed-surface-soft px-2.5 sm:px-3.5 py-1.5 bg-slate-50/95 border-b border-slate-200 shrink-0"></div>
+          <div id="examQuestionNavBar" class="hidden"></div>
 
           <!-- Content: Paper Header + Locked/Questions + Footer inside unified scroll container for spacious reading -->
-          <div id="examPaperContainer" class="p-3 sm:p-5 overflow-y-auto flex-1 paper-texture leading-relaxed text-slate-800 space-y-4">
+          <div id="examPaperContainer" class="paper-texture" tabindex="-1">
 
             <!-- Exam Paper Banner (scrolls naturally with paper so questions get 3x more screen space) -->
-            <div class="pb-3 border-b border-dashed border-slate-300 text-center">
-              <div class="text-[11px] sm:text-xs uppercase font-extrabold text-blue-900 tracking-wider">
-                SỞ GIÁO DỤC VÀ ĐÀO TẠO • TRƯỜNG THPT CHUYÊN &amp; CLC
-              </div>
-              <h2 id="examTitle" class="text-sm sm:text-base font-bold text-slate-900 mt-1 uppercase tracking-tight break-words">
-                ĐỀ ÔN TẬP HỌC KÌ I – TOÁN 10
-              </h2>
-              <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs text-slate-600 mt-1 font-medium">
-                <span id="examTimeBadge">Thời gian làm bài: <b>90 phút</b></span>
-                <span>•</span>
-                <span id="examCodeBadge" class="bg-blue-600 text-white px-2 py-0.5 rounded font-mono font-bold">
-                  Mã đề: [Chưa mở]
-                </span>
-              </div>
+            <div class="p-top">
+              <div class="p-org">SỞ GIÁO DỤC VÀ ĐÀO TẠO • TRƯỜNG THPT CHUYÊN &amp; CLC</div>
+              <h2 id="examTitle">ĐỀ ÔN TẬP HỌC KÌ I – TOÁN 10</h2>
+              <div class="p-meta"><span id="examTimeBadge">Thời gian làm bài: <b>90 phút</b></span><span id="examCodeBadge">Mã đề: [Chưa mở]</span></div>
             </div>
-            
+
             <!-- LOCKED STATE NOTICE (WHEN CODE IS NOT YET BUBBLED) -->
-            <div id="examSealedNotice" class="flex flex-col items-center justify-center text-center py-6 px-4 sm:p-8 space-y-4">
-              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-blue-50 border-4 border-blue-200 flex items-center justify-center text-blue-600 animate-bounce">
-                <i data-lucide="lock" class="w-8 h-8 sm:w-10 sm:h-10"></i>
-              </div>
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 uppercase tracking-wide">
-                Đề đang được niêm phong
-              </h3>
-              <div id="sealStatusMessage" class="max-w-md text-xs sm:text-sm text-slate-600 leading-relaxed">
-                <!-- Injected by JS -->
-              </div>
-              <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
-                <button id="goToOmrForCodeBtn" type="button" class="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-blue-500/25">
-                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-                  <span><i class="edi" data-edi="omr"></i> Mở Phiếu OMR để tô mã đề</span>
-                </button>
-                <button id="autoFillCodeBtn" class="px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5 text-amber-600"></i>
-                  <span>Tô nhanh mã đề &amp; SBD (Hỗ trợ)</span>
-                </button>
+            <div id="examSealedNotice">
+              <h3>Đề đang được niêm phong</h3>
+              <div id="sealStatusMessage"></div>
+              <div class="sl-b">
+                <button id="goToOmrForCodeBtn" type="button" class="hl-b go">Mở phiếu để tô mã đề</button>
+                <button id="autoFillCodeBtn" type="button" class="hl-b">Tô nhanh mã đề và SBD</button>
               </div>
             </div>
 
@@ -642,7 +535,7 @@
             </div>
 
             <!-- Exam Paper Footer (scrolls naturally at end of exam) -->
-            <div class="pt-3 mt-4 border-t border-dashed border-slate-200 text-center text-xs text-slate-500 italic">
+            <div class="p-end">
               --- HẾT --- Thí sinh không được sử dụng tài liệu. Cán bộ coi thi không giải thích gì thêm.
             </div>
 
@@ -651,101 +544,45 @@
         </section>
 
         <!-- ================= RIGHT COLUMN: OMR ANSWER SHEET (5 Cols) ================= -->
-        <section id="omrColumn" class="sn-paper mobile-tab-hidden lg:col-span-5 omr-sheet-bg rounded-2xl shadow-md border-2 border-slate-300 overflow-hidden flex flex-col h-[calc(100dvh-185px)] sm:h-[calc(100vh-148px)] lg:h-[calc(100vh-204px)] min-h-[400px]">
-          
-          <!-- OMR Sheet Header -->
-          <div class="p-4 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white shrink-0">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
-                <h3 class="font-extrabold text-sm sm:text-base tracking-wider uppercase">
-                  Phiếu trả lời
-                </h3>
-              </div>
-              <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-mono font-semibold">
-                CHUẨN OMR
-              </span>
+        <section id="omrColumn" class="sn-paper mobile-tab-hidden omr-sheet-bg" aria-label="Phiếu trả lời">
+          <div class="om-top"><h3>Phiếu trả lời</h3><p id="omrStatus" role="status" data-s="wait">Chờ tô mã đề</p></div>
+
+          <div id="omrScrollContainer">
+            <div id="omrMobileLockBanner">
+              <span>Mã đề của bạn: <b id="omrTargetCodeTip">----</b></span>
+              <button type="button" class="hl-b" data-quickfill onclick="document.getElementById('autoFillCodeBtn') && document.getElementById('autoFillCodeBtn').click()">Tô nhanh</button>
             </div>
-            <p class="text-[11px] text-blue-200 mt-0.5">
-              Tô đen các ô tròn bằng bút chì. Bấm lại để xóa vết tô.
-            </p>
-          </div>
 
-          <!-- Scrollable OMR Sheet Body -->
-          <div id="omrScrollContainer" class="p-4 overflow-y-auto flex-1 space-y-4">
-
-            <!-- Mobile Guide Banner when code is locked -->
-            <div id="omrMobileLockBanner" class="p-3 bg-amber-50 border-2 border-amber-300 rounded-xl text-xs text-amber-950 flex items-start gap-2.5 shadow-xs">
-              <div class="w-6 h-6 rounded-full bg-amber-200 text-amber-800 flex items-center justify-center shrink-0 font-bold">!</div>
-              <div class="flex-1">
-                <div class="font-extrabold text-amber-900 uppercase">HÃY TÔ MÃ ĐỀ ĐỂ MỞ ĐỀ THI</div>
-                <div class="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
-                  Mã đề được phát của bạn là: <span id="omrTargetCodeTip" class="font-mono font-bold text-blue-700 bg-white px-2 py-0.5 rounded border border-amber-300 text-xs">1001</span>. Hãy tô đúng 4 chữ số ở khung <b>MÃ ĐỀ THI</b> bên dưới để mở niêm phong!
-                </div>
-                <button type="button" data-quickfill onclick="document.getElementById('autoFillCodeBtn') && document.getElementById('autoFillCodeBtn').click()"
-                        class="mt-2 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] shadow-2xs cursor-pointer transition inline-flex items-center gap-1">
-                  <span><i class="edi" data-edi="bolt"></i> Tô nhanh mã đề &amp; mở đề ngay</span>
-                </button>
+            <div id="omrIdCard" class="om-id">
+              <div class="om-who">
+                <label>Họ và tên<input type="text" id="omrStudentName" readonly /></label>
+                <label>Lớp<input type="text" id="omrStudentClass" readonly /></label>
+                <div>SBD<b id="omrSbdGiven">--</b></div><div>Mã đề<b id="omrCodeGiven">--</b></div>
+                <button type="button" id="omrFoldBtn" class="om-x" aria-expanded="true" aria-controls="omrMatrices">Thu gọn</button>
               </div>
-            </div>
-            
-            <!-- STUDENT INFO CARD -->
-            <div class="border border-slate-300 rounded-xl p-3 bg-white shadow-xs">
-              <div class="text-xs font-bold text-slate-700 uppercase mb-2 pb-1 border-b flex items-center justify-between">
-                <span class="flex items-center gap-1.5">
-                  <i data-lucide="user" class="w-3.5 h-3.5 text-blue-600"></i>
-                  <span>THÔNG TIN THÍ SINH</span>
-                </span>
-                <span class="text-[10px] text-slate-400 font-normal">Tô đúng Mã Đề để mở bài</span>
-              </div>
-              
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Họ và tên thí sinh:</label>
-                  <input type="text" id="omrStudentName" readonly
-                         class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 bg-slate-100 cursor-not-allowed" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Lớp:</label>
-                  <input type="text" id="omrStudentClass" readonly
-                         class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 bg-slate-100 cursor-not-allowed" />
-                </div>
-              </div>
-
-              <!-- DUAL BUBBLE MATRICES: SBD & MÃ ĐỀ (4 CHỮ SỐ TÔ TRÒN) -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <!-- SBD 6 CỘT -->
-                <div id="omrSbdMatrix">
-                  <!-- Injected by JS -->
-                </div>
-
-                <!-- MÃ ĐỀ 4 CỘT TÔ TRÒN -->
-                <div id="omrCodeMatrix">
-                  <!-- Injected by JS -->
-                </div>
-              </div>
+              <div id="omrMatrices"><div id="omrSbdMatrix"></div><div id="omrCodeMatrix"></div></div>
             </div>
 
             <!-- OMR PART I: 12 Câu chọn 1 trong 4 hoặc 40 Câu Đề 1013 -->
-            <div id="omrPart1Container" class="border border-slate-300 rounded-xl p-3 bg-white shadow-xs">
-              <div class="flex items-center justify-between pb-1.5 mb-2 border-b">
-                <span id="omrPart1Title" class="text-xs font-extrabold text-blue-900 uppercase">
+            <div id="omrPart1Container" class="om-part">
+              <div class="om-pt">
+                <span id="omrPart1Title">
                   PHẦN I • CHỌN ĐÁP ÁN (12 CÂU)
                 </span>
-                <span id="omrPart1Score" class="text-[11px] font-semibold text-slate-500">3.0 điểm</span>
+                <span id="omrPart1Score">3.0 điểm</span>
               </div>
-              <div id="omrPart1Grid" class="space-y-0.5">
+              <div id="omrPart1Grid">
                 <!-- Injected by JS -->
               </div>
             </div>
 
             <!-- OMR PART II: 4 Câu Đúng/Sai -->
-            <div id="omrPart2Container" class="border border-slate-300 rounded-xl p-3 bg-white shadow-xs">
-              <div class="flex items-center justify-between pb-1.5 mb-2 border-b">
-                <span class="text-xs font-extrabold text-indigo-900 uppercase">
+            <div id="omrPart2Container" class="om-part">
+              <div class="om-pt">
+                <span id="omrPart2Title">
                   PHẦN II • ĐÚNG / SAI (4 CÂU)
                 </span>
-                <span class="text-[11px] font-semibold text-slate-500">4.0 điểm</span>
+                <span id="omrPart2Score">4.0 điểm</span>
               </div>
               <div id="omrPart2Grid">
                 <!-- Injected by JS -->
@@ -753,12 +590,12 @@
             </div>
 
             <!-- OMR PART III: 6 Câu Trả lời ngắn -->
-            <div id="omrPart3Container" class="border border-slate-300 rounded-xl p-3 bg-white shadow-xs">
-              <div class="flex items-center justify-between pb-1.5 mb-2 border-b">
-                <span id="omrPart3Title" class="text-xs font-extrabold text-emerald-900 uppercase">
+            <div id="omrPart3Container" class="om-part">
+              <div class="om-pt">
+                <span id="omrPart3Title">
                   PHẦN III • TRẢ LỜI NGẮN (6 CÂU)
                 </span>
-                <span id="omrPart3Score" class="text-[11px] font-semibold text-slate-500">3.0 điểm</span>
+                <span id="omrPart3Score">3.0 điểm</span>
               </div>
               <div id="omrPart3Grid">
                 <!-- Injected by JS -->
@@ -768,15 +605,9 @@
           </div>
 
           <!-- OMR Sheet Footer Actions -->
-          <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
-            <button id="resetExamBtn" class="px-3 py-1.5 border border-slate-300 hover:bg-slate-200 text-xs font-semibold text-slate-700 rounded-lg transition flex items-center gap-1">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              <span>Làm lại</span>
-            </button>
-            <button onclick="document.getElementById('submitExamBtn').click()" class="flex-1 py-2 bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow transition flex items-center justify-center gap-1.5">
-              <i data-lucide="send" class="w-3.5 h-3.5"></i>
-              <span>Chấm điểm ngay</span>
-            </button>
+          <div class="om-foot">
+            <button id="resetExamBtn" type="button" class="hl-b">Làm lại</button>
+            <button type="button" class="hl-b" onclick="document.getElementById('submitExamBtn').click()">Nộp và chấm điểm</button>
           </div>
 
         </section>
@@ -1118,7 +949,7 @@
               </div>
             </div>
             <div class="text-left">
-              <div class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">ĐIỂM TỔNG KẾT</div>
+              <div id="resScoreLabel">Điểm tổng kết</div>
               <div class="text-xs font-semibold text-amber-300">Thang điểm 10.0</div>
             </div>
           </div>
@@ -1200,7 +1031,7 @@
           <i data-lucide="eye" class="w-4 h-4"></i>
           <span>Xem lời giải</span>
         </button>
-        <button onclick="document.getElementById('drawNewExamBtn').click(); document.getElementById('closeResultModalBtn').click();" class="px-3.5 py-2.5 sm:py-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs rounded-xl transition cursor-pointer flex items-center gap-1">
+        <button onclick="document.getElementById('drawNewExamBtn').click()" class="px-3.5 py-2.5 sm:py-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs rounded-xl transition cursor-pointer flex items-center gap-1">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span>Bốc đề khác</span>
         </button>
@@ -1246,7 +1077,7 @@
   <script src="data/literature_vocab.js?v=1"></script>
   <script src="data/literature_lessons.js?v=1"></script>
   <script src="js/literature-grader.js?v=3"></script>
-  <script src="js/literature-studio.js?v=1"></script>
+  <script src="js/literature-studio.js?v=2"></script>
   <script src="learn/js/storage.js?v=3"></script>
   <!-- js/peerjs.min.js: proctor.js tự nạp khi vào phòng thi trực tuyến -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
@@ -1258,11 +1089,12 @@
   <script src="js/learning-plus.js?v=6"></script>
   <script src="js/casio-exam.js?v=12"></script>
   <script src="js/solution-permissions.js?v=3"></script>
-  <script src="js/app.js?v=32"></script>
-  <script src="js/proctor.js?v=11"></script>
+  <script src="js/workspace.js?v=1"></script>
+  <script src="js/app.js?v=33"></script>
+  <script src="js/proctor.js?v=12"></script>
   <script src="maytinh580/js/mn/mn-quest-gen.js?v=3"></script>
   <script src="maytinh580/js/mn/mn-quest.js?v=7"></script>
-  <script src="js/fx.js?v=3"></script>
+  <script src="js/fx.js?v=4"></script>
   <script src="js/studio-night.js?v=8"></script>
   <!-- v12: lớp chuyển động (chỉ trình bày, thư viện lỗi thì trang vẫn chạy) -->
   <script src="js/subject-registry.js?v=6"></script>
@@ -1271,8 +1103,8 @@
   <script src="js/motion/motion-core.js?v=5"></script>
   <script src="js/motion/motion-ui.js?v=3"></script>
   <script src="js/motion/motion-nav.js?v=2"></script>
-  <script src="js/motion/omr-reveal.js?v=2"></script>
-  <script src="js/practice.js?v=5"></script>
+  <script src="js/subject-scene.js?v=1"></script>
+  <script src="js/practice.js?v=6"></script>
   <script src="js/chill-music.js?v=2"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -1425,7 +1257,7 @@
       const nameInput = document.getElementById('proctorHostNameInput');
       const hostName = nameInput ? nameInput.value.trim() : "";
       if (!hostName) {
-        alert("Vui lòng nhập Họ tên Cán bộ coi thi (Giám thị)!");
+        window.HLUI.note('Nhập họ tên giám thị trước khi tạo phòng.', true);
         if (nameInput) nameInput.focus();
         return;
       }
@@ -1438,7 +1270,7 @@
       if (codeMode === 'custom') {
         const customCode = (document.getElementById('proctorCustomCodeInput')?.value || '').trim();
         if (!customCode) {
-          alert("Vui lòng nhập mã đề thi bạn muốn phát cho phòng thi!");
+          window.HLUI.note('Nhập mã đề muốn phát cho cả phòng.', true);
           const codeInp = document.getElementById('proctorCustomCodeInput');
           if (codeInp) codeInp.focus();
           return;
@@ -1457,7 +1289,7 @@
             let pinRes;
             try { pinRes = await verifyPrivateExamPinOnServer('2999', teacherPin.trim()); } finally { __pinChecking = false; }
             if (!pinRes.ok) {
-              alert("❌ " + pinRes.reason);
+              window.HLUI.note(pinRes.reason, true);
               return;
             }
           }
@@ -1511,16 +1343,16 @@
       const name = nameInput ? nameInput.value.trim() : "";
       const className = classInput ? classInput.value.trim() : "";
 
-      if (!roomCode) {
-        alert("Vui lòng nhập Mã phòng thi do Giám thị cung cấp!");
-        if (codeInput) codeInput.focus();
-        return;
-      }
-      if (!name) {
-        alert("Vui lòng nhập Họ và tên thí sinh!");
-        if (nameInput) nameInput.focus();
-        return;
-      }
+      // Báo lỗi ngay dưới ô nhập, đưa con trỏ về ô thiếu
+      const err = document.getElementById('joinErr');
+      const fail = (msg, box) => {
+        if (err) err.textContent = msg;
+        [codeInput, nameInput].forEach(i => i && i.setAttribute('aria-invalid', String(i === box)));
+        if (box) box.focus();
+      };
+      if (!roomCode) return fail('Nhập mã phòng thi thầy cô gửi.', codeInput);
+      if (!name) return fail('Nhập họ và tên để giám thị nhận ra bạn.', nameInput);
+      fail('', null);
 
       if (window.Proctor && typeof window.Proctor.joinRoom === 'function') {
         window.Proctor.joinRoom({
@@ -1960,7 +1792,7 @@
     <iframe id="note580Frame" title="MathNote Studio — Sổ nháp Toán học" class="flex-1 w-full bg-white" style="border:0;"></iframe>
   </div>
 
-  <script src="js/i18n-site-dict.js?v=15"></script>
-  <script src="js/i18n-site.js?v=9"></script>
+  <script src="js/i18n-site-dict.js?v=16"></script>
+  <script src="js/i18n-site.js?v=10"></script>
 </body>
 </html>

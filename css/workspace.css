@@ -1,0 +1,50 @@
+/* Heliora — thành phần dùng chung của không gian làm việc: token, nút, hộp hỏi, thông báo, thanh chọn. */
+:root {
+  --w-r: 10px; --w-r2: 14px;                                  /* hai cỡ bo góc: điều khiển, khung */
+  --w-fast: 120ms; --w-mid: 180ms; --w-slow: 240ms;           /* nhịp cho chế độ làm bài */
+  --w-good: #5fce9d; --w-bad: #ff8f8a; --w-warn: var(--h-amber);
+}
+@media screen {
+.hl-b { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border: 1px solid var(--h-line2); border-radius: var(--w-r); background: none; color: inherit; font: 600 14.5px/1.2 var(--h-sans); cursor: pointer; transition: background-color var(--w-fast), border-color var(--w-fast); }
+.hl-b:hover { border-color: currentColor; } .hl-b.go { border-color: var(--h-amber); background: var(--h-amber); color: #1c1204; } .hl-b.go:hover { background: #ffcb80; }
+.hl-b:disabled { opacity: .45; cursor: default; }
+.hl-link { padding: 10px 0; border: 0; background: none; color: var(--h-cyan); font: 600 14.5px/1.3 var(--h-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.hl-ask { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 26px 28px 24px; overflow: auto; border: 1px solid var(--h-line2); border-radius: var(--w-r2); background: var(--h-bg2); color: var(--h-ink); font: 400 15px/1.55 var(--h-sans); }
+.hl-ask::backdrop { background: rgba(4, 7, 18, .68); }
+.hl-ask[open] { animation: hl-ask var(--w-slow) var(--ease); } @keyframes hl-ask { from { opacity: 0; transform: translateY(8px); } }
+.hl-ask h2 { margin: 0; font: 500 24px/1.25 var(--h-serif) !important; letter-spacing: -.01em !important; color: var(--h-ink); } .hl-ask p { margin: 8px 0 0; color: var(--h-mute); }
+.hl-ask :focus-visible { outline: 2px solid var(--h-cyan); outline-offset: 2px; }
+.hl-ask-b { display: flex; gap: 10px; margin-top: 22px; } .hl-ask-b > * { flex: 1; }
+.hl-ask.bad .go { border-color: #d9534e; background: #d9534e; color: #fff; } .hl-ask.bad .go:hover { background: #c74540; }
+.hl-sum { margin: 18px 0 0; border-top: 1px solid var(--h-line); } .hl-sum > div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--h-line); } .hl-sum dt { color: var(--h-mute); } .hl-sum dd { margin: 0; font: 500 15px/1.5 var(--h-mono); font-variant-numeric: tabular-nums; } .hl-sum .warn dd, .hl-ask .hl-sub.warn { color: var(--w-warn); } .hl-ask .hl-sub { font-size: 13.5px; margin-top: 12px; }
+
+#hlNote { position: fixed; z-index: 130; left: 50%; bottom: calc(var(--botbar, 0px) + 20px); width: max-content; max-width: min(520px, calc(100vw - 32px)); padding: 12px 18px; border: 1px solid var(--h-line2); border-radius: var(--w-r); background: var(--h-bg3); color: var(--h-ink); font: 500 14px/1.4 var(--h-sans); text-align: center; pointer-events: none; opacity: 0; visibility: hidden; transform: translate(-50%, 6px); transition: opacity var(--w-mid), transform var(--w-mid), visibility 0s var(--w-mid); }
+#hlNote.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; } #hlNote.bad { border-color: var(--w-bad); }
+@media (max-width: 1023px) { body.in-exam:not(.lit-active-room) #hlNote { top: 61px; bottom: auto; left: 8px; right: 8px; width: auto; max-width: none; padding: 11px 14px; transform: none; } }
+}
+@media print { #hlNote, .hl-ask { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .hl-ask[open], #hlNote { animation: none; transition: none; } }
+
+/* Phòng viết Ngữ Văn: thông báo và nút nhạc nằm ở khoảng trống của đầu trang, không đè lên ngữ liệu hay ô viết */
+@media (min-width: 1024px) {
+  body.lit-active-room #hlNote { top: 56px; bottom: auto; left: auto; right: 72px; padding: 9px 14px; transform: none; font-size: 14px; }
+  html body.lit-active-room #eduMusic { top: 54px; right: 20px; bottom: auto; left: auto; }
+}
+
+/* ---------- In đề ra giấy: chỉ còn tờ đề, mực đen trên giấy trắng ---------- */
+@media print {
+  @page { margin: 14mm 15mm; }
+  html:has(body.in-exam), body.in-exam { color-scheme: light !important; background: #fff !important; }
+  body.in-exam #examRoomScreen, body.in-exam #examRoomScreen * { background: none !important; box-shadow: none !important; text-shadow: none !important; color: #000 !important; }
+  body.in-exam { padding: 0 !important; margin: 0 !important; }
+  body.in-exam :is(.xr-bar, #mobileTabSwitcher, #examQuestionNavBar, #omrColumn, #mobileFabContainer, #examToolsFloatingDock, .q-a, .q-id, .q-3, .q-sb, [data-p4-note], .p-end), body.in-exam > :not(#examRoomScreen):not(:has(#examRoomScreen)) { display: none !important; }
+  body.in-exam :is(#examRoomScreen, #stemExamWorkspace, #examColumn, #examPaperContainer, #examQuestions) { display: block !important; width: auto !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; border: 0 !important; position: static !important; }
+  body.in-exam #examPaperContainer { font: 11.5pt/1.5 Newsreader, "Times New Roman", serif !important; }
+  body.in-exam .p-top { text-align: center; } body.in-exam #examTitle { margin: 4pt 0; font: 600 15pt/1.3 Newsreader, "Times New Roman", serif !important; } body.in-exam .p-meta > * { margin: 0 8pt; }
+  body.in-exam .exam-hero-card { margin: 8pt 0 !important; padding: 6pt 0 !important; border: solid #000 !important; border-width: .5pt 0 !important; border-radius: 0 !important; } body.in-exam .exam-hero-card :is(h1, h2, h3) { display: none; } body.in-exam .exam-hero-card * { border: 0 !important; }
+  body.in-exam .p-sec { display: flex; gap: 8pt; margin-top: 14pt; break-after: avoid; } body.in-exam .p-sec :is(span, h2) { font: 600 12.5pt/1.3 Newsreader, "Times New Roman", serif !important; } body.in-exam .p-sub { margin: 2pt 0 6pt; font-style: italic; break-after: avoid; break-inside: avoid; }
+  body.in-exam .question-item { margin: 0 !important; padding: 7pt 0 !important; border: 0 !important; break-inside: avoid; } body.in-exam .q-n { font-weight: 700; } body.in-exam .question-item img { max-width: 62%; max-height: 62mm; }
+  body.in-exam .q-os { display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 18pt; margin-top: 4pt; } body.in-exam .option-item { display: flex; gap: 6pt; min-height: 0; padding: 0 !important; border: 0 !important; } body.in-exam .q-l { font-weight: 700; } body.in-exam .q-l::after { content: "."; }
+  body.in-exam .q-s { display: flex; gap: 6pt; padding: 2pt 0; border: 0 !important; }
+}
