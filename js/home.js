@@ -23,8 +23,10 @@
 
   // ---------- Hành trình qua cổng + bảng chọn môn ----------
   function plRow(s) { return '<strong>' + L(s.t) + '</strong><small>' + L(s.q) + '</small><em>' + C.facts(s, L) + '</em>'; }
+  // Cloudflare Pages chuyển hướng tệp .html sang địa chỉ không đuôi; đi qua lượt chuyển hướng thì mất hiệu ứng hành tinh bay sang trang môn
+  var EXT = /\.pages\.dev$/.test(location.hostname) ? '' : '.html';
   $('planets').innerHTML = C.subjects.map(function (s, i) {
-    return '<a class="pl" href="mon-hoc.html#' + s.id + '" style="--c:' + s.c + ';--i:' + i + '"><span class="orb"><i class="sh"></i></span><b aria-hidden="true">' + L(s.t) + '</b><span class="pl-i">' + plRow(s) + '</span></a>';
+    return '<a class="pl" href="mon-hoc' + EXT + '#' + s.id + '" style="--c:' + s.c + ';--i:' + i + '"><span class="orb"><i class="sh"></i></span><b aria-hidden="true">' + L(s.t) + '</b><span class="pl-i">' + plRow(s) + '</span></a>';
   }).join('');
   var EV = ['wheel', 'touchmove', 'keydown'], fixed = matchMedia('(prefers-reduced-motion: reduce), (max-height: 519px)').matches, seg = function (t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); };
   var show = function (n, v, y) { n.style.opacity = Math.min(v, .998).toFixed(3); n.style.visibility = v < .01 ? 'hidden' : 'visible'; if (y != null) n.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)'; };
