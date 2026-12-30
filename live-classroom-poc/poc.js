@@ -64,7 +64,7 @@
   }
 
   /* ---------- Phiên phòng ---------- */
-  let errorCode = null;
+  let errorCode = null, errorDetail = '';
   const pending = new Set();
   const log = [];
   const session = new window.HeliLiveSession({
@@ -81,9 +81,9 @@
 
   async function run(key, action) {
     if (pending.has(key)) return;
-    pending.add(key); errorCode = null; render();
+    pending.add(key); errorCode = null; errorDetail = ''; render();
     try { await action(); }
-    catch (err) { if (err.code !== 'cancelled') errorCode = err.code || 'other'; }
+    catch (err) { if (err.code !== 'cancelled') { errorCode = err.code || 'other'; errorDetail = err.detail || ''; } }
     finally { pending.delete(key); render(); }
   }
   const me = () => session.room && session.room.localParticipant;
@@ -170,7 +170,7 @@
     $('state').textContent = t(session.state);
     $('state').dataset.state = session.state;
     $('error').hidden = !errorCode;
-    $('error').textContent = errorCode ? t('e.' + errorCode) : '';
+    $('error').textContent = errorCode ? t('e.' + errorCode) + (errorDetail ? ' (' + errorDetail + ')' : '') : '';
     $('error').dataset.code = errorCode || '';
     $('join').hidden = session.state !== 'idle';
     $('join').disabled = !account || pending.has('join');

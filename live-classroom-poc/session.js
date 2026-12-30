@@ -13,7 +13,7 @@
   const TOKEN_URL = '/api/live/token';
 
   class LiveError extends Error {
-    constructor(code) { super(code); this.code = code; }
+    constructor(code, detail) { super(code); this.code = code; this.detail = detail || ''; }
   }
 
   function mediaCode(err) {
@@ -50,7 +50,7 @@
         });
       } catch (e) { throw new LiveError(signal.aborted ? 'cancelled' : 'network'); }
       try { body = await res.json(); } catch (e) { /* máy chủ tĩnh trả HTML khi chưa có hàm */ }
-      if (!res.ok) throw new LiveError(body.error || 'not_found');
+      if (!res.ok) throw new LiveError(body.error || 'not_found', Array.isArray(body.missing) ? body.missing.join(', ') : '');
       if (!body.serverUrl || !body.token) throw new LiveError('not_found');
       return body;
     }

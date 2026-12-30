@@ -20,11 +20,12 @@ const UPSTREAM_TIMEOUT_MS = 6000;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 class Refusal extends Error {
-  constructor(status, code, headers) {
+  constructor(status, code, headers, extra) {
     super(code);
     this.status = status;
     this.code = code;
     this.headers = headers || {};
+    this.extra = extra || {};
   }
 }
 
@@ -43,9 +44,9 @@ function reply(status, body, headers) {
 /* ---------- Cấu hình ---------- */
 
 function readConfig(env) {
-  const get = name => String(env[name] || '').trim();
+  const get = name => String(env[name] || '').trim().replace(/^(["'])(.*)\1$/, '$2'); // bỏ dấu nháy nếu lỡ dán kèm
   const cfg = {
-    livekitUrl: get('LIVEKIT_URL'),
+    livekitUrl: get('LIVEKIT_URL').replace(/^https:/, 'wss:'),
     apiKey: get('LIVEKIT_API_KEY'),
     apiSecret: get('LIVEKIT_API_SECRET'),
     supabaseUrl: (get('SUPABASE_URL') || SUPABASE_URL).replace(/\/+$/, ''),
@@ -53,9 +54,13 @@ function readConfig(env) {
     // email hoặc UUID; để trống là không ai vào được
     allowed: new Set(get('LIVE_POC_ALLOWED_USERS').toLowerCase().split(/[\s,;]+/).filter(Boolean))
   };
-  const missing = !cfg.livekitUrl || !cfg.apiKey || !cfg.apiSecret;
   const local = /^ws:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(cfg.livekitUrl);
-  if (missing || !(cfg.livekitUrl.startsWith('wss://') || local)) throw new Refusal(503, 'not_configured');
+  // Chỉ nêu TÊN biến còn thiếu hoặc sai dạng, không bao giờ nêu giá trị
+  const missing = [];
+  if (!(cfg.livekitUrl.startsWith('wss://') || local)) missing.push('LIVEKIT_URL');
+  if (!cfg.apiKey) missing.push('LIVEKIT_API_KEY');
+  if (!/^[\x21-\x7e]+$/.test(cfg.apiSecret)) missing.push('LIVEKIT_API_SECRET');
+  if (missing.length) throw new Refusal(503, 'not_configured', {}, { missing });
   return cfg;
 }
 
@@ -192,7 +197,7 @@ export async function onRequest({ request, env }) {
     const name = await authorize(cfg, user, accessToken);
     return reply(200, { serverUrl: cfg.livekitUrl, token: await signToken(cfg, user.id, name) });
   } catch (err) {
-    if (err instanceof Refusal) return reply(err.status, { error: err.code }, err.headers);
+    if (err instanceof Refusal) return reply(err.status, { error: err.code, ...err.extra }, err.headers);
     console.error('live/token: lỗi không lường trước', err && err.name); // không ghi vé, khóa hay thông tin người dùng
     return reply(500, { error: 'internal' });
   }
