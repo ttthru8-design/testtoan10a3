@@ -1,0 +1,23 @@
+/* Giao diện tối thiểu cho Phase 0. Chỉ trang này nạp tệp này. */
+:root { color-scheme: light dark; --line: #8886; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 960px; padding: 16px; font: 16px/1.5 system-ui, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+h1 { font-size: 1.35rem; margin: 0; }
+h2 { font-size: 1.05rem; }
+p { overflow-wrap: anywhere; }
+.note { opacity: .8; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; }
+button { min-height: 44px; padding: 8px 14px; font: inherit; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+button:focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: default; }
+button[aria-pressed="true"] { background: #15803d; color: #fff; }
+#leave { background: #b91c1c; color: #fff; }
+#error { border: 1px solid #dc2626; border-radius: 8px; padding: 10px 12px; }
+#tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 0; }
+.tile.speaking { border-color: #16a34a; }
+.tile video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 4px; margin-bottom: 6px; }
+.tile video.mirror { transform: scaleX(-1); }
+#log { max-height: 220px; overflow: auto; font-size: .875rem; padding-left: 0; list-style: none; }

@@ -1,0 +1,9 @@
+# Bí mật cục bộ: không bao giờ đưa lên GitHub
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+# Thư mục tạm của wrangler
+.wrangler/
+node_modules/
