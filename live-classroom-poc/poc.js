@@ -113,6 +113,7 @@
       if (!el) {
         el = track.attach();
         if (track.kind === 'video') { el.muted = true; el.playsInline = true; }
+        if (track.kind === 'video') el.addEventListener('resize', () => render());
         elements.set(track, el);
       }
       el.classList.toggle('mirror', host.mirror);
@@ -140,6 +141,9 @@
       const bits = [t(p.isMicrophoneEnabled ? 'tMicOn' : 'tMicOff'), t(p.isCameraEnabled ? 'tCamOn' : 'tCamOff')];
       if (p.isScreenShareEnabled) bits.push(t('tScreen'));
       bits.push(t('quality') + ' ' + t('q.' + p.connectionQuality));
+      const cam = p.getTrackPublication(Source.Camera);
+      const size = cam && !cam.isMuted && cam.videoTrack && elements.get(cam.videoTrack);
+      if (size && size.videoHeight) bits.push(size.videoWidth + '×' + size.videoHeight);
       tile.label.textContent = (p.name || p.identity) + (p.isLocal ? ' (' + t('you') + ')' : '') + ': ' + bits.join(', ');
       p.trackPublications.forEach(pub => {
         const track = pub.track;

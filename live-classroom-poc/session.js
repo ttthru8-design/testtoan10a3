@@ -65,12 +65,17 @@
         const ticket = await this.fetchTicket(roomName, abort.signal);
         if (abort.signal.aborted) throw new LiveError('cancelled');
         room = this.room = new LK.Room({
-          adaptiveStream: true,
+          adaptiveStream: { pixelDensity: 2 }, // xin bản hình nét gấp đôi cỡ ô; phòng thử chỉ có tối đa 4 người
           dynacast: true,
           disconnectOnPageLeave: true,
           stopLocalTrackOnUnpublish: true,
-          publishDefaults: { stopMicTrackOnMute: true }, // tắt mic là nhả hẳn thiết bị
-          videoCaptureDefaults: { resolution: LK.VideoPresets.h540.resolution }
+          publishDefaults: {
+            stopMicTrackOnMute: true, // tắt mic là nhả hẳn thiết bị
+            audioPreset: { maxBitrate: 64000 },
+            videoEncoding: LK.VideoPresets.h720.encoding,
+            videoSimulcastLayers: [LK.VideoPresets.h180, LK.VideoPresets.h360] // mạng yếu tự hạ xuống
+          },
+          videoCaptureDefaults: { resolution: LK.VideoPresets.h720.resolution }
         });
         this.listen(room);
         await room.connect(ticket.serverUrl, ticket.token);
