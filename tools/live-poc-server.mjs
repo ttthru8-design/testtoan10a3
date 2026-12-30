@@ -96,7 +96,7 @@ function envFor(headers) {
   try {
     const { sub } = JSON.parse(Buffer.from(headers.get('Authorization').split('.')[1], 'base64url'));
     return { ...env, LIVE_POC_ALLOWED_USERS: String(sub) };
-  } catch (e) { return env; }
+  } catch (e) { return { ...env, LIVE_POC_ALLOWED_USERS: '-' }; }
 }
 
 async function api(req, res) {

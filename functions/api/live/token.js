@@ -52,7 +52,7 @@ function readConfig(env) {
     supabaseUrl: (get('SUPABASE_URL') || SUPABASE_URL).replace(/\/+$/, ''),
     supabaseKey: get('SUPABASE_PUBLISHABLE_KEY') || SUPABASE_PUBLISHABLE_KEY,
     // email hoặc UUID; để trống là không ai vào được
-    allowed: new Set(get('LIVE_POC_ALLOWED_USERS').toLowerCase().split(/[\s,;]+/).filter(Boolean))
+    allowed: new Set(get('LIVE_POC_ALLOWED_USERS').toLowerCase().split(/[\s,;"'<>()\[\]\u200b\u00a0\ufeff]+/).filter(Boolean))
   };
   const local = /^ws:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(cfg.livekitUrl);
   // Chỉ nêu TÊN biến còn thiếu hoặc sai dạng, không bao giờ nêu giá trị
@@ -60,6 +60,7 @@ function readConfig(env) {
   if (!(cfg.livekitUrl.startsWith('wss://') || local)) missing.push('LIVEKIT_URL');
   if (!cfg.apiKey) missing.push('LIVEKIT_API_KEY');
   if (!/^[\x21-\x7e]+$/.test(cfg.apiSecret)) missing.push('LIVEKIT_API_SECRET');
+  if (!cfg.allowed.size) missing.push('LIVE_POC_ALLOWED_USERS');
   if (missing.length) throw new Refusal(503, 'not_configured', {}, { missing });
   return cfg;
 }
@@ -132,7 +133,10 @@ async function verifyUser(cfg, accessToken) {
 
 async function authorize(cfg, user, accessToken) {
   const userId = user.id;
-  if (!cfg.allowed.has(userId) && !(user.email && cfg.allowed.has(user.email))) throw new Refusal(403, 'not_a_member');
+  if (!cfg.allowed.has(userId) && !(user.email && cfg.allowed.has(user.email))) {
+    // Chỉ nói với chính chủ tài khoản: email của họ đã xác nhận hay chưa
+    throw new Refusal(403, user.email ? 'not_a_member' : 'email_unconfirmed');
+  }
   const [profiles, settings] = await Promise.all([
     supabase(cfg, '/rest/v1/student_profiles?select=id,full_name&id=eq.' + userId, accessToken),
     supabase(cfg, '/rest/v1/site_settings?select=config&id=eq.global', accessToken)

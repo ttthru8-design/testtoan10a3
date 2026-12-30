@@ -31,6 +31,7 @@
     'n.subscribe_failed': ['Không nhận được luồng của một người', 'Could not receive a participant’s stream'],
     'e.unauthenticated': ['Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Hãy đăng nhập lại.', 'Your sign-in is invalid or has expired. Please sign in again.'],
     'e.not_a_member': ['Tài khoản này chưa có trong danh sách phòng thử.', 'This account is not on the test room list.'],
+    'e.email_unconfirmed': ['Email của tài khoản này chưa được xác nhận. Hãy mở thư xác nhận của Heliora rồi đăng nhập lại.', 'This account’s email is not confirmed. Open the Heliora confirmation email, then sign in again.'],
     'e.no_profile': ['Tài khoản chưa có hồ sơ trên hệ thống.', 'This account has no profile yet.'],
     'e.account_locked': ['Tài khoản đang bị khóa.', 'This account is locked.'],
     'e.not_found': ['Phòng thử đang tắt trên máy chủ này.', 'The test room is switched off on this server.'],
