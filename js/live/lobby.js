@@ -14,8 +14,8 @@
   }
 
   class HeliLiveLobby {
-    constructor({ root, client, getAccessToken, currentRoom, onEnter, onError }) {
-      Object.assign(this, { root, client, getAccessToken, currentRoom, onEnter, onError });
+    constructor({ root, client, getAccessToken, currentRoom, onEnter, onError, onChange }) {
+      Object.assign(this, { root, client, getAccessToken, currentRoom, onEnter, onError, onChange });
       this.signedIn = false;
       this.canHost = false;
       this.rooms = [];
@@ -66,6 +66,12 @@
       }
       this.rooms = rooms;
       this.draw();
+      this.onChange();
+    }
+
+    /** Chủ phòng vừa vào: mở sẵn danh sách để thấy ngay người chờ duyệt. */
+    showPeople(id) {
+      if (this.rooms.some(r => r.id === id && r.room_role === 'host') && !this.people.has(id)) { this.people.set(id, []); this.refresh().catch(() => {}); }
     }
 
     async act(action) {
@@ -109,13 +115,14 @@
       this.noteLine = el('p', {});
       this.noteLine.setAttribute('role', 'status');
       this.list = el('div');
-      this.root.append(this.hostPart, el('section', {}, this.joinHead = el('h2'), this.joinForm, this.noteLine), el('section', {}, this.listHead = el('h2'), this.list));
+      this.root.append(this.hostPart, this.joinPart = el('section', {}, this.joinHead = el('h2'), this.joinForm, this.noteLine), el('section', {}, this.listHead = el('h2'), this.list));
     }
 
     /** Chỉ dựng lại danh sách khi dữ liệu đổi, và giữ nguyên nút đang được chọn bằng bàn phím. */
     draw(force) {
       const inside = this.currentRoom();
-      this.hostPart.hidden = !this.canHost;
+      this.hostPart.hidden = !this.canHost || Boolean(inside);
+      this.joinPart.hidden = Boolean(inside); // đang trong phòng thì chỉ cần danh sách
       this.hostHead.textContent = t('newRoom');
       this.titleInput.placeholder = t('roomTitle');
       this.titleInput.setAttribute('aria-label', t('newRoom'));
@@ -163,7 +170,7 @@
         manage.setAttribute('aria-expanded', String(shown));
         bar.append(manage);
         if (open) bar.append(this.button('copy' + room.id, 'copy', e => this.copy(room, e.currentTarget)));
-        bar.append(this.button('status' + room.id, open ? 'close' : 'open', () => {
+        bar.append(this.button('status' + room.id, open ? 'closeRoom' : 'open', () => {
           if (!open) this.act(() => this.rpc('live_set_room_status', { p_room: room.id, p_status: 'open' }));
           else if (confirm(t('askClose'))) this.act(() => this.moderate({ room: room.id, action: 'close' }));
         }));

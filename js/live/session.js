@@ -24,6 +24,9 @@
     return 'device_error';
   }
 
+  const WEAK_AFTER_MS = 6000;     // mạng yếu liên tục bấy lâu thì hạ hình
+  const RECOVER_AFTER_MS = 20000; // mạng khá lại bấy lâu mới nâng, tránh nhảy qua nhảy lại
+
   class HeliLiveSession {
     constructor({ getAccessToken, onChange, onNote }) {
       this.getAccessToken = getAccessToken;
@@ -35,6 +38,12 @@
       this.endReason = null;
       this.volume = 1.5;
       this.headphones = false;
+      this.devices = { audioinput: '', videoinput: '', audiooutput: '' }; // rỗng = trình duyệt tự chọn
+      this.facing = 'user';
+      this.mode = 'auto'; // auto | save (hình nhỏ) | audio (chỉ nghe, vẫn thấy màn hình chia sẻ)
+      this.weak = false;
+      this.crowd = 0;     // số ô đang hiện, đông thì xin hình cỡ vừa
+      this.weakSince = this.fineSince = 0;
       this.previous = new Map(); // số đo lần trước của từng người, để tính trung bình theo khoảng
     }
 
@@ -68,7 +77,7 @@
         const ticket = await this.fetchTicket(roomName, abort.signal);
         if (abort.signal.aborted) throw new LiveError('cancelled');
         room = this.room = new LK.Room({
-          adaptiveStream: { pixelDensity: 2 }, // xin bản hình nét gấp đôi cỡ ô; phòng thử chỉ có tối đa 4 người
+          adaptiveStream: { pixelDensity: 2 }, // nét gấp đôi cỡ ô; applyReceive() đặt trần khi đông người hoặc mạng yếu
           dynacast: true,
           disconnectOnPageLeave: true,
           stopLocalTrackOnUnpublish: true,
@@ -78,17 +87,19 @@
             dtx: false, // gửi tiếng liên tục, không nuốt chữ đầu câu sau khoảng lặng
             // Giữ hình ở mức vừa phải để mạng nhà không nghẽn làm tiếng bị trễ và đứt
             videoEncoding: { maxBitrate: 700000, maxFramerate: 20 },
-            videoSimulcastLayers: [LK.VideoPresets.h180],
+            videoSimulcastLayers: [LK.VideoPresets.h180, new LK.VideoPreset(640, 360, 300000, 20)],
             screenShareEncoding: { maxBitrate: 1500000, maxFramerate: 10 },
             screenShareSimulcastLayers: []
           },
           audioCaptureDefaults: this.micOptions(),
           webAudioMix: true, // cho phép tăng âm lượng quá 100%
-          videoCaptureDefaults: { resolution: LK.VideoPresets.h540.resolution }
+          videoCaptureDefaults: this.cameraOptions(true),
+          audioOutput: this.devices.audiooutput ? { deviceId: this.devices.audiooutput } : undefined
         });
         this.listen(room);
         await room.connect(ticket.serverUrl, ticket.token);
         if (abort.signal.aborted) throw new LiveError('cancelled');
+        this.applyReceive();
         this.set('connected');
       } catch (err) {
         await this.dispose(room);
@@ -106,6 +117,7 @@
         E.TrackPublished, E.TrackUnpublished, E.LocalTrackPublished, E.LocalTrackUnpublished, E.AudioPlaybackStatusChanged,
         E.ActiveSpeakersChanged, E.ConnectionQualityChanged].forEach(ev => room.on(ev, changed));
       room.on(E.TrackSubscribed, mine((track, pub, p) => this.applyVolume(p)));
+      [E.TrackPublished, E.TrackSubscribed].forEach(ev => room.on(ev, mine(() => this.applyReceive())));
       room.on(E.ParticipantConnected, mine(p => this.onNote('joined', p.name || p.identity)));
       room.on(E.ParticipantDisconnected, mine(p => this.onNote('left', p.name || p.identity)));
       room.on(E.TrackSubscriptionFailed, mine(() => this.onNote('subscribe_failed')));
@@ -132,8 +144,15 @@
     }
     /** Đeo tai nghe thì không có tiếng vọng, nên tắt khử vọng và khử ồn: hai bộ này hay cắt mất chữ. */
     micOptions() {
-      return { echoCancellation: !this.headphones, noiseSuppression: !this.headphones, autoGainControl: true, voiceIsolation: false };
+      return { echoCancellation: !this.headphones, noiseSuppression: !this.headphones, autoGainControl: true, voiceIsolation: false, ...this.pick('audioinput') };
     }
+    /** Dạng của LiveKit có `resolution`; dạng của trình duyệt có width/height. */
+    cameraOptions(forLiveKit) {
+      const size = LK.VideoPresets.h540.resolution;
+      const base = forLiveKit ? { resolution: size } : { width: { ideal: size.width }, height: { ideal: size.height } };
+      return { ...base, ...(this.devices.videoinput ? this.pick('videoinput') : { facingMode: this.facing }) };
+    }
+    pick(kind) { return this.devices[kind] ? { deviceId: { ideal: this.devices[kind] } } : {}; } // ideal: thiết bị đã rút thì tự dùng cái khác
     async setMic(on) {
       await this.setDevice('setMicrophoneEnabled', on, this.micOptions());
     }
@@ -148,7 +167,70 @@
       await me.unpublishTrack(pub.track, true);
       if (talking && this.state === 'connected') await this.setMic(true);
     }
-    setCamera(on) { return this.setDevice('setCameraEnabled', on); }
+    setCamera(on) { return this.setDevice('setCameraEnabled', on, this.cameraOptions(true)); }
+
+    /** Đổi thiết bị; đang gọi thì đổi ngay mà không rời phòng. */
+    async selectDevice(kind, id) {
+      this.devices[kind] = id;
+      if (kind === 'videoinput') this.facing = 'user';
+      if (this.state !== 'connected') return;
+      const fallback = kind === 'videoinput' ? await this.firstCamera() : 'default';
+      try { if (id || fallback) await this.room.switchActiveDevice(kind, id || fallback, false); }
+      catch (err) { throw new LiveError(mediaCode(err)); }
+    }
+    async firstCamera() {
+      const list = await navigator.mediaDevices.enumerateDevices();
+      const cam = list.find(d => d.kind === 'videoinput');
+      return cam && cam.deviceId;
+    }
+    /** Điện thoại: đổi camera trước/sau. */
+    async flipCamera() {
+      const pub = this.room && this.room.localParticipant.getTrackPublication(LK.Track.Source.Camera);
+      if (!pub || !pub.track) return;
+      const next = this.facing === 'user' ? 'environment' : 'user';
+      try { await pub.track.restartTrack({ facingMode: next, resolution: LK.VideoPresets.h540.resolution }); }
+      catch (err) { throw new LiveError(mediaCode(err)); }
+      this.facing = next;
+      this.devices.videoinput = '';
+      this.onChange();
+    }
+
+    /* ---------- Chất lượng hình NHẬN về ---------- */
+    setMode(mode) {
+      this.mode = ['auto', 'save', 'audio'].includes(mode) ? mode : 'auto';
+      this.applyReceive();
+      this.onChange();
+    }
+    setCrowd(count) {
+      if (count === this.crowd) return;
+      this.crowd = count;
+      this.applyReceive();
+    }
+    /** Chỉ hạ camera. Màn hình chia sẻ luôn giữ nét để còn đọc được chữ. */
+    applyReceive() {
+      if (!this.room) return;
+      const Q = LK.VideoQuality;
+      const quality = this.mode === 'save' || this.weak ? Q.LOW : this.crowd > 4 ? Q.MEDIUM : Q.HIGH;
+      this.room.remoteParticipants.forEach(p => p.trackPublications.forEach(pub => {
+        if (pub.source !== LK.Track.Source.Camera) return;
+        const want = this.mode !== 'audio';
+        if (pub.isDesired !== want) pub.setSubscribed(want);
+        if (want) pub.setVideoQuality(quality);
+      }));
+    }
+    /** Gọi đều đặn khi đang trong phòng. */
+    watchNetwork(now = Date.now()) {
+      if (!this.room || this.state !== 'connected') return;
+      const q = this.room.localParticipant.connectionQuality;
+      const bad = q === 'poor' || q === 'lost';
+      if (bad) { this.fineSince = 0; this.weakSince = this.weakSince || now; }
+      else { this.weakSince = 0; this.fineSince = this.fineSince || now; }
+      const weak = this.weak ? !(this.fineSince && now - this.fineSince >= RECOVER_AFTER_MS) : Boolean(this.weakSince && now - this.weakSince >= WEAK_AFTER_MS);
+      if (weak === this.weak) return;
+      this.weak = weak;
+      this.applyReceive();
+      this.onNote(weak ? 'weak' : 'strong');
+    }
     setScreen(on) { return this.setDevice('setScreenShareEnabled', on, { audio: false, contentHint: 'detail', resolution: { width: 1920, height: 1080, frameRate: 10 } }); }
 
     /** Âm lượng người khác: 1 = nguyên gốc, tối đa 3. */
@@ -220,6 +302,8 @@
       if (!room) return;
       if (this.room === room) this.room = null;
       this.previous.clear();
+      this.weak = false;
+      this.weakSince = this.fineSince = this.crowd = 0;
       this.stopLocal(room);
       room.removeAllListeners();
       try { await room.disconnect(true); } catch (e) { /* đã ngắt */ }
@@ -228,5 +312,6 @@
     set(state) { this.state = state; this.onChange(); }
   }
 
+  HeliLiveSession.mediaCode = mediaCode;
   window.HeliLiveSession = HeliLiveSession;
 })();

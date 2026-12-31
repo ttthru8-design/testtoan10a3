@@ -2,11 +2,20 @@
 (function () {
   'use strict';
   const TEXT = {
+    check: ['Thử mic, camera, loa', 'Test mic, camera, speaker'], settings: ['Cài đặt', 'Settings'], peopleBtn: ['Mọi người', 'People'], flip: ['Đổi camera', 'Flip'], closeSide: ['Đóng', 'Close'],
+    setupNote: ['Vào phòng rồi mic và camera vẫn tắt. Bạn bấm nút khi muốn bật.', 'Your mic and camera stay off after you enter. Turn them on when you are ready.'],
+    tryCam: ['Thử camera', 'Test camera'], stopCam: ['Tắt thử camera', 'Stop camera test'], tryMic: ['Thử mic', 'Test mic'], stopMic: ['Tắt thử mic', 'Stop mic test'],
+    level: ['Mức tiếng, nói thử để thấy thanh chạy', 'Input level, speak to see it move'], trySpeaker: ['Phát thử', 'Play test'],
+    audioinput: ['Mic', 'Microphone'], videoinput: ['Camera', 'Camera'], audiooutput: ['Loa', 'Speaker'], auto: ['Tự động', 'Automatic'],
+    modeLabel: ['Hình của người khác', 'Video from others'], 'mode.auto': ['Tự chỉnh theo mạng', 'Adjust to my network'], 'mode.save': ['Hình nhỏ, tiết kiệm 4G', 'Small video, save data'], 'mode.audio': ['Chỉ nghe, tắt camera của người khác', 'Audio only, hide cameras'],
+    details: ['Thông số đường truyền', 'Connection details'], close: ['Đóng', 'Close'],
+    weak: ['mạng yếu', 'weak network'], pin: ['bấm để phóng to hoặc thu lại', 'press to enlarge or shrink'], prevPage: ['Trang trước', 'Previous page'], nextPage: ['Trang sau', 'Next page'],
+    'n.weak': ['Mạng yếu, đang nhận hình nhỏ để giữ tiếng', 'Weak network, receiving small video to keep audio'], 'n.strong': ['Mạng khá lại, đã nâng hình', 'Network recovered, video restored'],
     newRoom: ['Tạo phòng mới', 'Create a room'], roomTitle: ['Tên phòng, ví dụ: Toán 10A3 tối thứ Tư', 'Room name, e.g. Math 10A3 Wednesday'], create: ['Tạo phòng', 'Create'],
     joinTitle: ['Vào phòng bằng mã', 'Join with a code'], codeHint: ['Mã 8 ký tự giáo viên gửi', '8-character code from your teacher'], ask: ['Xin vào', 'Ask to join'],
     myRooms: ['Phòng của tôi', 'My rooms'], noRooms: ['Chưa có phòng nào.', 'No rooms yet.'],
     enter: ['Vào phòng', 'Enter'], inside: ['Đang ở trong phòng', 'You are inside'], refresh: ['Tải lại', 'Refresh'],
-    manage: ['Quản lý người vào', 'Manage people'], hide: ['Ẩn danh sách', 'Hide list'], close: ['Đóng phòng', 'Close room'], open: ['Mở lại phòng', 'Reopen room'],
+    manage: ['Quản lý người vào', 'Manage people'], hide: ['Ẩn danh sách', 'Hide list'], closeRoom: ['Đóng phòng', 'Close room'], open: ['Mở lại phòng', 'Reopen room'],
     copy: ['Sao chép link mời', 'Copy invite link'], copied: ['Đã sao chép', 'Copied'],
     code: ['Mã', 'Code'], teacher: ['Giáo viên', 'Teacher'], opened: ['Đang mở', 'Open'], closed: ['Đã đóng', 'Closed'],
     waitingN: ['người đang chờ duyệt', 'waiting for approval'],

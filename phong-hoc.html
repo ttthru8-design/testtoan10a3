@@ -2,10 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>Heliora: Phòng học trực tuyến</title>
-  <link rel="stylesheet" href="css/live.css">
+  <link rel="stylesheet" href="css/live.css?v=2">
 </head>
 <body>
   <header>
@@ -13,40 +13,67 @@
     <button type="button" id="lang"></button>
   </header>
   <main>
-    <p class="note" data-t="purpose"></p>
-    <p id="account"></p>
-    <p id="signin" hidden><a href="hoc-tap.html" data-t="signin"></a></p>
-    <p id="state" role="status"></p>
-    <p id="error" role="alert" hidden></p>
-    <h2 id="roomName"></h2>
-    <div class="bar">
-      <button type="button" id="leave" data-t="leave" hidden></button>
-      <button type="button" id="mic" aria-pressed="false" hidden></button>
-      <button type="button" id="cam" aria-pressed="false" hidden></button>
-      <button type="button" id="screen" aria-pressed="false" hidden></button>
-      <button type="button" id="audio" data-t="audio" hidden></button>
+    <div id="intro">
+      <p class="note" data-t="purpose"></p>
+      <p id="account"></p>
+      <p id="signin" hidden><a href="hoc-tap.html" data-t="signin"></a></p>
+      <button type="button" id="check" data-t="check" hidden></button>
     </div>
+    <p id="error" role="alert" hidden></p>
+    <div id="callHead"><h2 id="roomName"></h2><p id="state" role="status"></p><p id="modeNote" role="status"></p></div>
     <section id="room" hidden>
-      <label class="check"><input type="checkbox" id="headphones"> <span data-t="headphones"></span></label>
-      <label class="volume"><span data-t="volume"></span> <output id="volumeText"></output>
-        <input type="range" id="volume" min="0" max="3" step="0.25" value="1.5"></label>
-      <h2><span data-t="people"></span> (<span id="count">0</span>)</h2>
       <div id="stage"></div>
       <div id="tiles"></div>
+      <div id="pager" hidden></div>
     </section>
-    <div id="lobby" hidden></div>
-    <section>
-      <h2 data-t="log"></h2>
-      <ol id="log"></ol>
-    </section>
+    <div class="bar" id="controls">
+      <button type="button" id="mic" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
+      <button type="button" id="cam" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v10H4zM15 11l5-3v8l-5-3"/></svg><span></span></button>
+      <button type="button" id="flip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-2l2 2M20 4v5h-5M20 15a8 8 0 0 1-14 2l-2-2M4 20v-5h5"/></svg><span data-t="flip"></span></button>
+      <button type="button" id="screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3zM9 21h6M12 14V8M9 11l3-3 3 3"/></svg><span></span></button>
+      <button type="button" id="people" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 19a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 3 5"/></svg><span><span data-t="peopleBtn"></span> <span id="count">0</span></span><b id="waiting"></b></button>
+      <button type="button" id="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4"/></svg><span data-t="settings"></span></button>
+      <button type="button" id="audio" data-t="audio" hidden></button>
+      <button type="button" id="leave" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg><span data-t="leave"></span></button>
+    </div>
+    <aside id="side">
+      <button type="button" id="closeSide" data-t="closeSide" hidden></button>
+      <div id="lobby" hidden></div>
+      <section>
+        <h2 data-t="log"></h2>
+        <ol id="log"></ol>
+      </section>
+    </aside>
   </main>
+  <dialog id="setup" aria-labelledby="setupTitle">
+    <h2 id="setupTitle"></h2>
+    <p id="setupNote" data-t="setupNote" hidden></p>
+    <p id="setupError" role="alert" hidden></p>
+    <div id="tests">
+      <video id="preview" autoplay muted playsinline hidden></video>
+      <button type="button" id="tryCam"></button>
+    </div>
+    <label class="row"><span data-t="videoinput"></span><select id="videoinput"></select></label>
+    <label class="row"><span data-t="audioinput"></span><select id="audioinput"></select></label>
+    <div id="micTest"><button type="button" id="tryMic"></button><label><span data-t="level"></span><meter id="level" min="0" max="1" value="0"></meter></label></div>
+    <div id="speakerRow"><label class="row"><span data-t="audiooutput"></span><select id="audiooutput"></select></label></div>
+    <button type="button" id="trySpeaker" data-t="trySpeaker"></button>
+    <label class="check"><input type="checkbox" id="headphones"> <span data-t="headphones"></span></label>
+    <label class="volume"><span data-t="volume"></span> <output id="volumeText"></output>
+      <input type="range" id="volume" min="0" max="3" step="0.25" value="1.5"></label>
+    <label class="row"><span data-t="modeLabel"></span><select id="mode"><option value="auto"></option><option value="save"></option><option value="audio"></option></select></label>
+    <details><summary data-t="details"></summary><ul id="stats"></ul></details>
+    <div class="bar" id="setupBar"><button type="button" id="enter" class="main" data-t="enter" hidden></button><button type="button" id="closeSetup" data-t="close"></button></div>
+  </dialog>
   <div id="speakers" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="js/cloud-config.js"></script>
   <script src="js/live/vendor/livekit-client-2.26.3.umd.js"></script>
-  <script src="js/live/text.js"></script>
-  <script src="js/live/session.js"></script>
-  <script src="js/live/lobby.js"></script>
-  <script src="js/live/page.js"></script>
+  <script src="js/live/text.js?v=2"></script>
+  <script src="js/live/session.js?v=2"></script>
+  <script src="js/live/lobby.js?v=2"></script>
+  <script src="js/live/setup.js?v=2"></script>
+  <script src="js/live/stage.js?v=2"></script>
+  <script src="js/live/page.js?v=2"></script>
 </body>
 </html>
