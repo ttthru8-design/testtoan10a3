@@ -70,8 +70,17 @@
       this.previous = new Map(); // số đo lần trước của từng người, để tính trung bình theo khoảng
     }
 
+    /** Mạng chập chờn hoặc vé đăng nhập vừa hết hạn: thử lại đúng một lần trước khi báo lỗi. */
     async fetchTicket(roomName, signal) {
-      const accessToken = await this.getAccessToken();
+      try { return await this.askTicket(roomName, signal); }
+      catch (err) {
+        if (signal.aborted || !['network', 'auth_unavailable', 'internal', 'unauthenticated'].includes(err.code)) throw err;
+        await new Promise(done => setTimeout(done, 800));
+        return this.askTicket(roomName, signal, err.code === 'unauthenticated');
+      }
+    }
+    async askTicket(roomName, signal, renew) {
+      const accessToken = await this.getAccessToken(renew);
       if (!accessToken) throw new LiveError('unauthenticated');
       let res, body = {};
       try {
@@ -131,7 +140,7 @@
         await this.dispose(room);
         if (this.abort === abort) { this.abort = null; this.set('idle'); }
         if (err instanceof LiveError) throw err;
-        throw new LiveError(abort.signal.aborted ? 'cancelled' : 'connect_failed');
+        throw new LiveError(abort.signal.aborted ? 'cancelled' : /exceeded.*max participants/i.test((err && err.message) || '') ? 'room_crowded' : 'connect_failed');
       }
       // Thiết bị lỗi thì vẫn ở trong phòng; báo lỗi đầu tiên cho giao diện
       const opened = await Promise.allSettled([start.mic && this.setMic(true), start.cam && this.setCamera(true)]);

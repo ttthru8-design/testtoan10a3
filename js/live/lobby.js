@@ -14,14 +14,19 @@
     return node;
   }
 
-  const cleanCode = text => String(text || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 8).toUpperCase();
+  /** Nhận cả link mời hoặc cả đoạn tin nhắn có mã. Mã chỉ có số và A đến F, nên O là số 0, I và L là số 1. */
+  function cleanCode(text) {
+    const s = String(text || '');
+    const found = /[?&]ma=([0-9A-Za-z]{8})/.exec(s) || (s.length > 9 && /(?:^|[^0-9A-Za-z])([0-9A-Fa-f]{8})(?![0-9A-Za-z])/.exec(s));
+    return (found ? found[1] : s).replace(/[^0-9A-Za-z]/g, '').slice(0, 8).toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1');
+  }
   const locale = () => (HeliLiveText.lang === 'en' ? 'en-GB' : 'vi-VN');
   const when = iso => new Date(iso).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
   const month = iso => new Date(iso).toLocaleString(locale(), { month: 'short' });
 
   class HeliLiveLobby {
-    constructor({ root, joinSlot, manageSlot, maker, client, getAccessToken, currentRoom, onEnter, onError, onChange }) {
-      Object.assign(this, { root, joinSlot, manageSlot, maker, client, getAccessToken, currentRoom, onEnter, onError, onChange });
+    constructor({ root, joinSlot, manageSlot, maker, client, getAccessToken, currentRoom, onEnter, onAdmitted, onKnock, onError, onChange }) {
+      Object.assign(this, { root, joinSlot, manageSlot, maker, client, getAccessToken, currentRoom, onEnter, onAdmitted, onKnock, onError, onChange });
       this.extended = null; // máy chủ đã có phòng tự học chưa: null = chưa biết
       this.loaded = false; // đã tải được danh sách lần nào chưa: chưa thì không được nói "chưa có lớp"
       this.query = '';
@@ -41,7 +46,9 @@
     needsPolling() { return this.rooms.some(r => r.status === 'open'); }
 
     async rpc(name, args) {
-      const { data, error } = await this.client.rpc(name, args);
+      let { data, error } = await this.client.rpc(name, args);
+      // Vé đăng nhập hết hạn (hay gặp khi đồng hồ máy chạy sai): xin vé mới rồi thử lại một lần
+      if (error && /^PGRST30[123]$/.test(error.code || '') && await this.getAccessToken(true).catch(() => null)) ({ data, error } = await this.client.rpc(name, args));
       if (!error) return data;
       const code = error.code === 'P0001' ? error.message : error.code === 'PGRST202' ? 'not_ready' : 'auth_unavailable';
       throw Object.assign(new Error(code), { code });
@@ -84,7 +91,13 @@
         if (rooms.some(r => r.id === id && r.room_role === 'host')) this.people.set(id, await this.rpc('live_room_people', { p_room: id }));
         else this.people.delete(id);
       }
+      const before = new Map(this.rooms.map(r => [r.id, r]));
       this.rooms = rooms;
+      if (this.loaded) {
+        rooms.filter(r => r.room_role === 'host' && r.waiting > ((before.get(r.id) || {}).waiting || 0)).forEach(r => this.onKnock(r));
+        const letIn = rooms.find(r => r.status === 'open' && r.state === 'active' && (before.get(r.id) || {}).state === 'pending');
+        if (letIn) { this.note = ''; this.onAdmitted(letIn); }
+      }
       this.loaded = true;
       this.draw();
       this.onChange();
@@ -116,7 +129,7 @@
     /* ---------- Giao diện ---------- */
 
     build() {
-      this.codeInput = el('input', { type: 'text', id: 'code', maxLength: 9, autocomplete: 'off', spellcheck: false });
+      this.codeInput = el('input', { type: 'text', id: 'code', autocomplete: 'off', spellcheck: false });
       this.codeInput.autocapitalize = 'characters';
       this.codeInput.value = cleanCode(new URLSearchParams(location.search).get('ma'));
       this.codeInput.oninput = () => { this.codeInput.value = cleanCode(this.codeInput.value); this.joinError = ''; this.draw(); };
@@ -147,13 +160,23 @@
       if (!/^[0-9A-F]{8}$/.test(code)) { this.joinError = 'codeBad'; this.draw(); this.codeInput.focus(); return; }
       this.joinError = '';
       this.joining = true;
+      const known = new Set(this.rooms.filter(r => r.status === 'open' && r.state === 'active').map(r => r.id));
+      let entered = false;
       this.act(async () => {
         const state = await this.rpc('live_request_join', { p_code: code });
         if (state === 'closed') throw Object.assign(new Error(state), { code: 'room_closed' });
         if (state === 'removed') throw Object.assign(new Error(state), { code: 'removed' });
         this.codeInput.value = '';
         this.note = state === 'pending' ? 'asked' : 'admitted';
-      }, err => { this.joinError = 'e.' + (err.code || 'other'); }).finally(() => { this.joining = false; this.draw(); });
+        entered = state === 'active';
+      }, err => { this.joinError = 'e.' + (err.code || 'other'); }).finally(() => {
+        this.joining = false;
+        // Vào thẳng thì mở luôn màn hình chuẩn bị, khỏi phải tìm phòng trong danh sách
+        const open = this.rooms.filter(r => r.status === 'open' && r.state === 'active');
+        const room = entered && (open.find(r => r.join_code === code) || open.find(r => !known.has(r.id)) || (open.filter(r => r.room_role !== 'host').length === 1 && open.find(r => r.room_role !== 'host')));
+        if (room) { this.note = ''; this.onAdmitted(room); }
+        this.draw();
+      });
     }
 
     /* ---------- Hộp tạo phòng ---------- */
@@ -212,6 +235,7 @@
       this.codeInput.setAttribute('aria-invalid', String(Boolean(bad)));
       this.joinButton.textContent = t(this.joining ? 'asking' : 'ask');
       this.joinButton.disabled = this.busy;
+      this.joinButton.classList.toggle('main', this.codeInput.value.length === 8);
       this.search.placeholder = t('find');
       this.search.setAttribute('aria-label', t('find'));
       this.search.hidden = this.rooms.length < 6;
@@ -327,7 +351,7 @@
 
     async copy(room, button) {
       const link = location.origin + '/phong-hoc?ma=' + room.join_code;
-      try { await navigator.clipboard.writeText(link); button.textContent = t('copied'); }
+      try { await navigator.clipboard.writeText(t('inviteText') + ' ' + room.title + '\n' + link + '\n' + t('code') + ': ' + room.join_code); button.textContent = t('copied'); }
       catch (e) { prompt(t('copy'), link); }
     }
   }

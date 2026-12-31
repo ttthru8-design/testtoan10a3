@@ -17,7 +17,11 @@
     const { data } = await client.auth.getSession();
     return (data && data.session) || null;
   }
-  const getAccessToken = async () => { const s = await readSession(); return s && s.access_token; };
+  const getAccessToken = async renew => {
+    if (renew && client && client.auth.refreshSession) { const { data } = await client.auth.refreshSession(); if (data && data.session) return data.session.access_token; }
+    const s = await readSession();
+    return s && s.access_token;
+  };
 
   function signedIn(s) {
     const user = s && s.user;
@@ -31,6 +35,24 @@
         .then(({ data }) => { if (account === id && data && data.full_name) { name = data.full_name; setup.render(); render(); } }).catch(() => {});
     }
   }
+
+  /* ---------- Link mời, và những chỗ mở link hay bị kẹt ---------- */
+  const invited = (new URLSearchParams(location.search).get('ma') || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 8).toUpperCase();
+  $('login').href = 'hoc-tap.html?phong=' + invited;
+  $('signup').href = 'hoc-tap.html?moi=1&phong=' + invited;
+  $('reload').onclick = () => location.reload();
+  // Trình duyệt nằm trong Zalo, Messenger… thường không cho dùng mic; máy quá cũ thì không gọi được
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|TikTok|musical_ly|Bytedance|MicroMessenger/i.test(navigator.userAgent);
+  const noCall = !window.RTCPeerConnection || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const trapped = inApp || noCall;
+  $('inAppText').dataset.t = inApp ? 'inApp' : 'noCall';
+  if (inApp && /Android/i.test(navigator.userAgent)) $('inChrome').href = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end';
+  else $('inChrome').hidden = true;
+  $('copyHere').onclick = async e => {
+    const b = e.currentTarget;
+    const link = location.origin + location.pathname + (invited ? '?ma=' + invited : '');
+    try { await navigator.clipboard.writeText(link); b.dataset.t = 'copied'; b.textContent = t('copied'); } catch (err) { prompt(t('copyHere'), link); }
+  };
 
   /* ---------- Phiên phòng ---------- */
   let errorCode = null, errorDetail = '';
@@ -50,9 +72,11 @@
     onData(topic, text, p) {
       if (topic === window.HeliLiveBoard.TOPIC) board.receive(text, p);
       else if (topic === HAND) hearHand(text, p);
+      else if (topic === window.HeliLiveQuiz.TOPIC) quiz.receive(text, p);
     },
-    onPeer(p) { if (hands.has(me().identity)) session.sendData(HAND, '1', { to: p.identity }).catch(() => {}); },
+    onPeer(p) { quiz.greet(p); if (hands.has(me().identity)) session.sendData(HAND, '1', { to: p.identity }).catch(() => {}); },
     onNote(kind, detail) {
+      if (kind === 'reconnected') quiz.resume();
       if (kind === 'reconnected' && board.room) board.sync(); // nét viết lúc rớt mạng đã lỡ mất
       if (kind === 'ended' && ['DUPLICATE_IDENTITY', 'PARTICIPANT_REMOVED', 'ROOM_DELETED'].includes(detail)) errorCode = detail;
       else if (kind === 'ended') errorCode = 'connect_failed';
@@ -101,6 +125,13 @@
     getAccessToken,
     currentRoom: () => (session.state === 'idle' ? null : current && current.id),
     onEnter: room => { errorCode = null; preparing = true; setup.show(room); render(); },
+    // Chủ phòng vừa cho vào: đang ở sảnh thì mở luôn màn hình chuẩn bị (không tự bật mic hay camera)
+    onAdmitted(room) {
+      if (session.state !== 'idle' || preparing || $('maker').open) return;
+      errorCode = null; preparing = true; setup.show(room); render();
+      toast(t('n.letIn'));
+    },
+    onKnock: room => { if (session.state === 'idle' || !current || current.id !== room.id) toast(room.title + ': ' + room.waiting + ' ' + t('waitingN')); },
     onChange: () => render(),
     onError(err) { errorCode = err ? err.code || 'other' : null; errorDetail = ''; render(); }
   });
@@ -154,6 +185,8 @@
   }
   async function lower(id) { await session.sendData(HAND, 'down:' + id); hands.delete(id); }
 
+  const quiz = new window.HeliLiveQuiz({ session, root: $('quiz'), maker: $('quizMaker'), isHost: p => board.isHost(p), onChange: () => render(), onNote: toast, onError: err => { fail(err); render(); } });
+
   setup.onRender = () => { if (ready && !drawing) render(); };
 
   /* ---------- Nút ---------- */
@@ -168,6 +201,7 @@
     catch (err) { if (err.code === 'cancelled') toast(t('n.noShare')); throw err; }
   });
   $('board').onclick = () => board.toggle();
+  $('ask').onclick = $('askSide').onclick = () => quiz.open();
   $('hand').onclick = () => run('hand', () => raise(!hands.has(me().identity)));
   $('error').onclick = () => { errorCode = null; setup.error = null; render(); };
   $('flip').onclick = () => run('cam', () => session.flipCamera());
@@ -193,8 +227,8 @@
     run('chat', async () => { await session.sendChat(text); $('chatText').value = ''; });
   };
   $('lang').onclick = () => { window.HeliLiveText.toggle(); lobby.draw(true); setup.render(); drawChat(); render(); };
-  /* Phím tắt trong phòng: M mic, V camera, B bảng, H giơ tay, Ctrl+Z bỏ nét vừa viết */
-  const KEYS = { m: 'mic', v: 'cam', b: 'board', h: 'hand' };
+  /* Phím tắt trong phòng: M mic, V camera, B bảng, H giơ tay, Q hỏi nhanh, Ctrl+Z bỏ nét vừa viết */
+  const KEYS = { m: 'mic', v: 'cam', b: 'board', h: 'hand', q: 'askSide' };
   document.addEventListener('keydown', e => {
     if (session.state !== 'connected' || e.repeat || e.altKey || !(e.target instanceof Element) || e.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, select, dialog')) return;
     const key = e.key.toLowerCase();
@@ -335,6 +369,20 @@
     if (back) { const b = $('roster').querySelector(`[data-id="${CSS.escape(back[0])}"] [data-act]`); if (b) b.focus(); }
   }
 
+  /** Có người xin vào lúc chủ phòng đang gọi: hiện ngay trên màn hình, bấm một cái là cho vào. */
+  let knock = '';
+  function drawKnock(room, waiting) {
+    const who = waiting ? (lobby.people.get(room.id) || []).filter(p => p.state === 'pending') : [];
+    const next = who.length ? JSON.stringify([who.map(p => p.user_id), lobby.busy, window.HeliLiveText.lang]) : '';
+    $('knock').hidden = !who.length;
+    if (next === knock) return;
+    knock = next;
+    if (!who.length) return $('knock').replaceChildren();
+    const text = Object.assign(document.createElement('span'), { textContent: (who[0].full_name || '?') + (who.length > 1 ? ' +' + (who.length - 1) : '') + ' ' + t('knocks') });
+    const ok = lobby.button('knock' + who[0].user_id, 'approve', () => lobby.act(() => lobby.rpc('live_set_member', { p_room: room.id, p_user: who[0].user_id, p_state: 'active' })), false, 'main');
+    $('knock').replaceChildren(text, ok);
+  }
+
   /** Điện thoại hẹp: nhãn một từ, tên đầy đủ vẫn nằm ở nhãn trợ năng. */
   const narrow = matchMedia('(max-width: 620px)');
   narrow.addEventListener('change', () => render());
@@ -365,8 +413,8 @@
     if (inRoom && setup.shown) { setup.hide(); preparing = false; } // nhả mic, camera thử TRƯỚC khi phòng mở thiết bị của nó
     if (drawnState !== session.state) {
       drawnState = session.state;
-      if (session.state === 'connected' && !board.room && current) board.start(current);
-      if (session.state === 'idle') { board.stop(); hands.clear(); gone(); panel = null; if (errorCode && !setup.shown) preparing = false; }
+      if (session.state === 'connected' && !board.room && current) { board.start(current); quiz.start(current); }
+      if (session.state === 'idle') { board.stop(); quiz.stop(); hands.clear(); gone(); panel = null; if (errorCode && !setup.shown) preparing = false; }
       setup.render(); keepAwake();
     }
     const view = inRoom ? 'call' : preparing ? 'prejoin' : 'home';
@@ -374,11 +422,18 @@
     ['home', 'prejoin', 'call'].forEach(id => { $(id).hidden = id !== view; });
 
     document.documentElement.lang = window.HeliLiveText.lang;
-    document.title = (inRoom && current ? current.title + ' · ' : '') + 'Heliora Live';
+    document.title = (knock && document.hidden ? '● ' : '') + (inRoom && current ? current.title + ' · ' : '') + 'Heliora Live';
     document.querySelectorAll('[data-t]').forEach(el => { const text = t(el.dataset.t); if (el.textContent !== text) el.textContent = text; });
+    document.querySelectorAll('[data-l]').forEach(el => el.setAttribute('aria-label', t(el.dataset.l)));
     $('lang').textContent = t('lang');
     $('account').textContent = !checked ? t('checking') : account ? name || account : '';
-    $('signin').hidden = !checked || Boolean(account);
+    $('signin').hidden = !checked || Boolean(account) || !client;
+    $('broken').hidden = !checked || Boolean(client);
+    $('inviteCode').hidden = !invited;
+    $('inviteCode').textContent = t('code') + ': ' + invited;
+    $('signinNote').textContent = t(invited ? 'invited.d' : 'signinNote');
+    if (!account && checked && client && invited) document.querySelector('.lead h1').textContent = t('invited');
+    $('inApp').hidden = !trapped || inRoom;
     $('homeActs').hidden = !account;
     $('create').hidden = !lobby.canCreate;
     const code = errorCode || setup.error;
@@ -400,6 +455,11 @@
       toolButton('board', 'board', board.shown, false);
       toolButton('hand', 'hand', hands.has(p.identity), pending.has('hand'));
       hands.forEach((at, id) => { if (id !== p.identity && !session.room.remoteParticipants.has(id)) hands.delete(id); });
+      const mayAsk = quiz.canAsk(p);
+      $('ask').hidden = $('askSide').hidden = !mayAsk;
+      $('ask').disabled = $('askSide').disabled = session.state !== 'connected';
+      label($('ask'), 'askBtn');
+      quiz.render();
       session.setBoard(board.shown);
       board.render();
       $('flip').disabled = pending.has('cam') || session.state !== 'connected';
@@ -408,6 +468,7 @@
       for (const [id, key] of [['flip', 'flip'], ['people', 'peopleBtn'], ['chat', 'chatBtn'], ['settings', 'settings'], ['leave', 'leave']]) label($(id), key);
       const mine = current && lobby.rooms.find(r => r.id === current.id);
       const waiting = mine && mine.room_role === 'host' ? mine.waiting : 0;
+      drawKnock(mine, waiting);
       $('waiting').hidden = !waiting;
       $('waiting').textContent = waiting || '';
       $('waiting').title = waiting ? waiting + ' ' + t('waitingN') : '';
