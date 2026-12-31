@@ -30,6 +30,7 @@
       { h: 'tu-vung.html', t: { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }, d: { vi: 'Thuật ngữ Anh – Việt và thẻ ghi nhớ', en: 'English–Vietnamese terms and flashcards' } }] },
     { id: 'learn', t: { vi: 'Học', en: 'Learn' }, d: { vi: 'Đi theo bài, có thứ tự.', en: 'Follow lessons in order.' }, items: [
       { h: 'hoc-tap.html', t: { vi: 'Vật Lí 10', en: 'Physics 10' }, d: { vi: 'Bài học động học, dạng bài và bảy lab', en: 'Kinematics lessons, problem types, seven labs' } },
+      { h: 'phong-hoc.html', t: { vi: 'Phòng học trực tuyến', en: 'Live classroom' }, d: { vi: 'Gọi video, chia sẻ màn hình, học nhóm', en: 'Video calls, screen sharing, group study' } },
       { h: 'luyen-noi.html', t: { vi: 'Luyện Speaking', en: 'Speaking Practice' }, d: { vi: 'Living Green: nghe, nhại, nhớ dần, nói và thi thử', en: 'Living Green: listen, shadow, recall, speak and mock test' } },
       { h: 'toan-song-ngu.html', t: { vi: 'Toán song ngữ', en: 'Bilingual maths' }, d: { vi: 'Toán 10 bằng tiếng Anh, theo chủ đề đã học', en: 'Grade 10 maths in English, by topic' } },
       { h: 'sat.html', t: { vi: 'SAT Math', en: 'SAT Math' }, d: { vi: 'Luyện kỹ năng và thi thử hai module', en: 'Skill practice and two-module tests' } },
@@ -60,7 +61,7 @@
   ];
   var BELONG = { 'mon-hoc': 'explore', 'mo-phong': 'explore', 'kho-cong-thuc': 'explore', 'tu-vung': 'explore', 'giang-sinh': 'explore', 'hoc-tap': 'learn', 'luyen-noi': 'learn', 'toan-song-ngu': 'learn', sat: 'learn', 'cosmic-academy': 'learn', 'luyen-tap': 'practice', 'lich-su': 'practice', 'solution-library': 'practice', 'khong-gian': 'me', 'do-phu-song-ngu': 'me' };
   // Khách: báo trước mục nào sẽ hỏi đăng nhập (chỉ là nhãn; cổng quyền vẫn ở cloud-auth.js và máy chủ)
-  var LOCK = /#go=(geo|note|sprint|handbook|notebook|class|join|teacher|proctor)$|hoc-tap\.html#sim=/;
+  var LOCK = /#go=(geo|note|sprint|handbook|notebook|class|join|teacher|proctor)$|hoc-tap\.html#sim=|^phong-hoc\.html$/;
   var guest = function () { return !hasSession(); };
   var LK = function (h) { return LOCK.test(h) && guest() ? '<span class="hl-lk">' + L({ vi: 'Cần đăng nhập', en: 'Sign-in needed' }) + '</span>' : ''; };
   var role = ''; try { role = localStorage.getItem('hl_role') || ''; } catch (e) { }

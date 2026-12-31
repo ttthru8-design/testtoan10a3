@@ -201,6 +201,8 @@
     ];
     const sent = await session.measureSending();
     if (sent) rows.push(['f.send', [['sRtt', sent.rtt, ' ms'], ['sLost', sent.lost, '%'], ['', sent.jitter, ' ms jitter'], ['', sent.kbps, ' kbps']].filter(x => x[1] != null).map(x => (x[0] ? t(x[0]) + ' ' : '') + x[1] + x[2]).join(' · ') || t('f.unknown')]);
+    const cam = await session.measureCamera();
+    if (cam) rows.push(['f.cam', [cam.size, cam.fps + ' fps', cam.kbps != null && cam.kbps + ' kbps', cam.limit === 'bandwidth' && t('limNet'), cam.limit === 'cpu' && t('limCpu')].filter(Boolean).join(' · ')]);
     const names = new Map(session.room ? [...session.room.remoteParticipants.values()].map(p => [p.identity, p.name || p.identity]) : []);
     const heard = [...await session.measure()].map(([id, m]) => {
       const verdict = m.lost > 3 || m.patched > 5 ? 'vNet' : m.rtt > 250 || m.buffer > 300 ? 'vSlow' : 'vOk';

@@ -15,6 +15,11 @@
   const CHAT_TOPIC = 'heli-chat';
   const CHAT_MAX = 500;
 
+  /* Camera: 720p. Máy tính 30 hình/giây, điện thoại 24 cho đỡ nóng máy. Mạng yếu thì LiveKit tự bỏ lớp to, còn lớp vừa và nhỏ.
+     Tiếng được ưu tiên cao hơn hình nên hình nét hơn không giành mạng của tiếng. */
+  const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  const CAMERA = { width: 1280, height: 720, frameRate: PHONE ? 24 : 30 };
+
   class LiveError extends Error {
     constructor(code, detail) { super(code); this.code = code; this.detail = detail || ''; }
   }
@@ -91,11 +96,10 @@
           publishDefaults: {
             // Tắt tiếng thì ngừng gửi nhưng giữ thiết bị. Nhả ra rồi mở lại làm mất 0,4-1,1 giây đầu câu.
             stopMicTrackOnMute: false,
-            audioPreset: { maxBitrate: 64000 },
+            audioPreset: { maxBitrate: 64000, priority: 'high' },
             dtx: false, // gửi tiếng liên tục, không nuốt chữ đầu câu sau khoảng lặng
-            // Giữ hình ở mức vừa phải để mạng nhà không nghẽn làm tiếng bị trễ và đứt
-            videoEncoding: { maxBitrate: 700000, maxFramerate: 20 },
-            videoSimulcastLayers: [LK.VideoPresets.h180, new LK.VideoPreset(640, 360, 300000, 20)],
+            videoEncoding: { maxBitrate: 1700000, maxFramerate: CAMERA.frameRate, priority: 'low' },
+            videoSimulcastLayers: [new LK.VideoPreset(320, 180, 150000, 15), new LK.VideoPreset(640, 360, 500000, 24)],
             screenShareEncoding: { maxBitrate: 1500000, maxFramerate: 10 },
             screenShareSimulcastLayers: []
           },
@@ -165,8 +169,7 @@
     micOptions() { return Audio.micOptions({ profile: this.profile, headphones: this.headphones, deviceId: this.devices.audioinput }); }
     /** Dạng của LiveKit có `resolution`; dạng của trình duyệt có width/height. */
     cameraOptions(forLiveKit) {
-      const size = LK.VideoPresets.h540.resolution;
-      const base = forLiveKit ? { resolution: size } : { width: { ideal: size.width }, height: { ideal: size.height } };
+      const base = forLiveKit ? { resolution: CAMERA } : { width: { ideal: CAMERA.width }, height: { ideal: CAMERA.height }, frameRate: { ideal: CAMERA.frameRate } };
       return { ...base, ...(this.devices.videoinput ? this.pick('videoinput') : { facingMode: this.facing }) };
     }
     pick(kind) { return this.devices[kind] ? { deviceId: { ideal: this.devices[kind] } } : {}; } // ideal: thiết bị đã rút thì tự dùng cái khác
@@ -217,7 +220,7 @@
       const pub = this.room && this.room.localParticipant.getTrackPublication(LK.Track.Source.Camera);
       if (!pub || !pub.track) return;
       const next = this.facing === 'user' ? 'environment' : 'user';
-      try { await pub.track.restartTrack({ facingMode: next, resolution: LK.VideoPresets.h540.resolution }); }
+      try { await pub.track.restartTrack({ facingMode: next, resolution: CAMERA }); }
       catch (err) { throw new LiveError(mediaCode(err)); }
       this.facing = next;
       this.devices.videoinput = '';
@@ -306,6 +309,28 @@
         this.previous.set(p.identity, { id: inbound.id, totalSamplesReceived: inbound.totalSamplesReceived, concealedSamples: inbound.concealedSamples, silentConcealedSamples: inbound.silentConcealedSamples, jitterBufferDelay: inbound.jitterBufferDelay, jitterBufferEmittedCount: inbound.jitterBufferEmittedCount, packetsLost: inbound.packetsLost, packetsReceived: inbound.packetsReceived });
       }
       return out;
+    }
+
+    /** Camera đang GỬI đi: { size, fps, kbps, limit } của lớp to nhất đang chạy, hoặc null khi camera tắt. */
+    async measureCamera() {
+      const pub = this.room && this.room.localParticipant.getTrackPublication(LK.Track.Source.Camera);
+      if (!pub || !pub.track || pub.isMuted) return null;
+      let report;
+      try { report = await pub.track.getRTCStatsReport(); } catch (e) { return null; }
+      if (!report) return null;
+      let top = null, bytes = 0, at = 0;
+      report.forEach(r => {
+        if (r.type !== 'outbound-rtp' || r.kind !== 'video') return;
+        bytes += r.bytesSent || 0; at = r.timestamp;
+        if (r.framesPerSecond && (!top || r.frameWidth > top.frameWidth)) top = r;
+      });
+      const old = this.camSent;
+      this.camSent = { at, bytes };
+      if (!top) return null;
+      return {
+        size: top.frameWidth + '×' + top.frameHeight, fps: Math.round(top.framesPerSecond), limit: top.qualityLimitationReason,
+        kbps: old && at > old.at && bytes >= old.bytes ? Math.round((bytes - old.bytes) * 8 / (at - old.at)) : null
+      };
     }
 
     /** Đo tiếng đang GỬI đi: { rtt, lost, jitter, kbps } hoặc null khi chưa gửi. */

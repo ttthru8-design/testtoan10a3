@@ -11,6 +11,7 @@
     'secClass.d': ['Giáo viên dạy, duyệt từng người vào.', 'Led by a teacher who approves each person.'],
     secStudy: ['Phòng tự học', 'Study rooms'],
     'secStudy.d': ['Bạn bè tự mở để học cùng nhau.', 'Opened by students to work together.'],
+    'f.cam': ['Camera gửi đi', 'Camera sending'], limNet: ['đang giảm vì mạng', 'reduced by network'], limCpu: ['đang giảm vì máy nóng hoặc yếu', 'reduced by this device'],
     loadingRooms: ['Đang tải danh sách phòng…', 'Loading rooms…'],
     loadFailed: ['Không tải được danh sách phòng. Kiểm tra mạng rồi thử lại.', 'Could not load your rooms. Check your connection and try again.'],
     retry: ['Thử lại', 'Try again'],
