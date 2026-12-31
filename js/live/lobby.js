@@ -6,6 +6,8 @@
   'use strict';
   const HeliLiveText = window.HeliLiveText;
   const { t } = HeliLiveText;
+  const { HeliLiveOrbit } = window;
+  const HeliLiveStage = { icon: name => window.HeliLiveStage.icon(name) }; // stage.js nạp sau tệp này
   const POLL_MS = 5000;
 
   function el(tag, props, ...children) {
@@ -245,6 +247,7 @@
       this.drawn = now;
       const active = document.activeElement;
       const focused = this.root.contains(active) || this.manageSlot.contains(active) ? active.dataset.key : null;
+      this.drawSky();
       const match = r => !this.query || [r.title, r.topic, r.owner_name, r.join_code].some(x => (x || '').toLowerCase().includes(this.query));
       this.parts.study.box.hidden = !this.extended;
       for (const [kind, part] of Object.entries(this.parts)) {
@@ -263,6 +266,14 @@
       this.manageSlot.replaceChildren(...(here ? [this.tools(here), this.peopleList(here)] : []));
       if (focused) { const again = [...document.querySelectorAll('[data-key]')].find(b => b.dataset.key === focused); if (again) again.focus(); }
       this.tick();
+    }
+
+    /** Phòng của bạn trên quỹ đạo. Sáng lên khi máy chủ báo có người đang ở trong. */
+    drawSky() {
+      const open = this.rooms.filter(r => r.status === 'open');
+      const inside = open.reduce((n, r) => n + (r.present || 0), 0);
+      document.getElementById('sky').replaceChildren(window.HeliLiveOrbit.sky(this.rooms));
+      document.getElementById('skyNote').textContent = open.length ? open.length + ' ' + t('skyNote') + (inside ? ' · ' + inside + ' ' + t('skyIn') : '') : '';
     }
 
     /** Đồng hồ đếm tới lớp gần nhất. Chỉ hiện khi giáo viên thật sự đã đặt giờ. */
@@ -308,7 +319,8 @@
       }
       if (open && room.state === 'active') acts.append(this.button('enter' + room.id, 'enter', () => this.onEnter(room), false, 'soft'));
       const node = el('article', { className: 'room' + (open ? '' : ' shut') + (this.fresh === room.id ? ' fresh' : '') },
-        room.starts_at ? el('time', { className: 'date', dateTime: room.starts_at }, el('b', { textContent: new Date(room.starts_at).getDate() }), el('small', { textContent: month(room.starts_at) })) : null,
+        room.kind === 'study' ? el('span', { className: 'lead-i' }, room.present == null || !open ? HeliLiveStage.icon('group') : HeliLiveOrbit.seats(room.present, 12)) :
+          room.starts_at ? el('time', { className: 'date', dateTime: room.starts_at }, el('b', { textContent: new Date(room.starts_at).getDate() }), el('small', { textContent: month(room.starts_at) })) : el('span', { className: 'lead-i' }, HeliLiveStage.icon('board')),
         el('div', { className: 'room-t' }, el('h3', { textContent: room.title }),
           el('p', {}, el('span', { className: 'dot ' + status[1], textContent: t(status[0]) }), ...facts.map(f => el('span', { textContent: f })),
             room.starts_at && el('span', { textContent: when(room.starts_at) }))),

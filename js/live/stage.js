@@ -1,5 +1,8 @@
 /**
  * HeliLiveStage : xếp người trong phòng.
+ *   Một mình: mặt đồng hồ chờ hoặc khung tự xem vừa phải, bên cạnh là phần mời (page.js viết chữ).
+ *   Không ai bật camera: các thiên thể nhỏ trên nền trống, không vẽ những khung chữ nhật rỗng.
+ *   Hai người, một camera: hình lớn cho người có camera, tấm hẹp cho người kia.
  *   Lưới: ô to nhất có thể theo số người và khung còn lại, không cố định hai cột.
  *   Tâm điểm: màn hình chia sẻ, người được ghim, hoặc (điện thoại, từ 3 người) người đang nói; số còn lại thu vào dải nhỏ.
  * Camera không nằm trên trang đang xem thì không gắn vào trang, nên LiveKit ngừng tải hình đó.
@@ -9,8 +12,8 @@
   const LK = window.LivekitClient;
   const Source = LK.Track.Source;
   const { t } = window.HeliLiveText;
-  const GAP = 10, WIDE = 16 / 9;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const M = window.HeliLiveMotion, O = window.HeliLiveOrbit;
+  const GAP = 12, WIDE = 16 / 9;
 
   function el(tag, className, ...children) {
     const node = document.createElement(tag);
@@ -27,7 +30,6 @@
     svg.append(use);
     return svg;
   }
-  const initial = name => name.trim().split(/\s+/).pop().charAt(0).toUpperCase();
 
   /** Chọn số cột cho ô to nhất. */
   function bestGrid(n, width, height) {
@@ -43,9 +45,30 @@
     return best;
   }
 
+  /** Không ai bật camera: ô vuông nhỏ, càng đông càng gọn. */
+  function voiceGrid(n, width, height) {
+    const cap = n < 3 ? 430 : n < 5 ? 330 : 240;
+    let best = { w: 0, h: 0 };
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const w = Math.floor(Math.min(cap, (width - GAP * (cols - 1)) / cols, (height - GAP * (rows - 1)) / rows));
+      if (w > best.w) best = { w, h: w };
+    }
+    return best;
+  }
+  /** Hai người, một camera: cùng cao (màn ngang) hoặc cùng rộng (màn dọc). */
+  function pairSizes(width, height) {
+    if (width > height) {
+      const h = Math.floor(Math.min(height, (width - GAP) / (WIDE + 0.62)));
+      return { film: { w: Math.floor(h * WIDE), h }, plate: { w: Math.floor(h * 0.62), h } };
+    }
+    const w = Math.floor(width), plate = Math.floor(Math.min(height * 0.3, 220));
+    return { film: { w, h: Math.floor(Math.min(height - plate - GAP, w / 0.8)) }, plate: { w, h: plate } };
+  }
+
   class HeliLiveStage {
-    constructor({ room, stage, tiles, speakers, pager, onChange }) {
-      Object.assign(this, { room, stage, tiles, speakers, pager, onChange });
+    constructor({ room, stage, tiles, alone, speakers, pager, onChange }) {
+      Object.assign(this, { room, stage, tiles, alone, speakers, pager, onChange });
       this.elements = new Map(); // track → phần tử, mỗi track đúng một
       this.boxes = new Map();    // identity → ô
       this.shared = new Map();   // identity → khung màn hình chia sẻ
@@ -109,12 +132,13 @@
       return box.node;
     }
 
-    tile(p, hand) {
+    tile(p, hand, brief) {
       let box = this.boxes.get(p.identity);
       if (!box) {
         box = { node: el('button', 'tile'), face: el('span', 'face'), name: el('span', 'name'), net: el('span', 'net'), hand: el('span', 'hand', icon('hand')) };
         box.node.type = 'button';
-        box.node.append(box.hand, box.face, el('span', 'cap', icon('mic'), box.name, box.net));
+        box.node.append(box.hand, box.face, el('span', 'cap', el('span', 'ear', icon('mic'), el('i', 'eq', el('i'), el('i'), el('i'))), box.name, box.net));
+        if (p.isLocal) { box.dial = O.dial(); box.node.prepend(box.dial.node); box.node.classList.add('mine'); }
         box.node.querySelector('.cap .i').append(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'use')));
         box.node.querySelector('.cap .i').lastChild.setAttribute('href', '#i-slash');
         box.node.onclick = () => { this.pinned = this.pinned === p.identity ? null : p.identity; this.onChange(); };
@@ -122,14 +146,17 @@
       }
       const name = p.name || p.identity;
       const weak = p.connectionQuality === 'poor' || p.connectionQuality === 'lost';
-      box.face.textContent = initial(name);
-      box.name.textContent = name + (p.isLocal ? ' (' + t('you') + ')' : '');
+      box.p = p;
+      if (box.drawn !== name) { box.drawn = name; box.face.replaceChildren(O.body(p.identity, name)); }
+      const full = name + (p.isLocal ? ' (' + t('you') + ')' : '');
+      box.name.textContent = brief ? name.trim().split(/\s+/).slice(-2).join(' ') : full; // ô nhỏ: giữ tên gọi, đừng để bị cắt mất
       box.hand.hidden = !hand;
       box.net.textContent = weak ? t('weak') : '';
       box.node.classList.toggle('speaking', p.isSpeaking && p.isMicrophoneEnabled);
       box.node.classList.toggle('muted', !p.isMicrophoneEnabled);
+      box.node.classList.toggle('lost', p.connectionQuality === 'lost');
       box.node.setAttribute('aria-pressed', String(this.pinned === p.identity));
-      box.node.setAttribute('aria-label', [box.name.textContent, hand ? t('handUp') : '', t(p.isMicrophoneEnabled ? 'tMicOn' : 'tMicOff'), t(p.isCameraEnabled ? 'tCamOn' : 'tCamOff'), weak ? t('weak') : '', t('pin')].filter(Boolean).join(', '));
+      box.node.setAttribute('aria-label', [full, hand ? t('handUp') : '', t(p.isMicrophoneEnabled ? 'tMicOn' : 'tMicOff'), t(p.isCameraEnabled ? 'tCamOn' : 'tCamOff'), weak ? t('weak') : '', t('pin')].filter(Boolean).join(', '));
       return box.node;
     }
 
@@ -142,7 +169,8 @@
         const pub = p.getTrackPublication(source);
         return pub && pub.track && !pub.isMuted ? pub.track : null;
       };
-      const before = this.positions();
+      const before = this.before || this.positions();
+      this.before = null;
       const wanted = new Map();
 
       if (this.board !== board) { if (this.board) { if (document.fullscreenElement === this.board) document.exitFullscreen().catch(() => {}); this.board.classList.remove('fill'); this.board.remove(); } if (board) this.stage.prepend(board); this.board = board; }
@@ -168,17 +196,19 @@
       this.visible = shown.length + (focus ? 1 : 0);
 
       const place = p => {
-        const node = this.tile(p, hands.has(p.identity));
+        const node = this.tile(p, hands.has(p.identity), big && this.phone && p !== focus);
         const cam = (p.isLocal || !audioOnly) && video(p, Source.Camera);
         if (cam) wanted.set(cam, { node, mirror: p.isLocal && mirror });
+        node.classList.toggle('film', Boolean(cam));
         return node;
       };
       const nodes = shown.map(place);
       const main = focus ? place(focus) : null;
-      this.boxes.forEach((box, id) => { if (!byId.has(id)) { box.node.remove(); this.boxes.delete(id); } });
+      this.boxes.forEach((box, id) => { if (!byId.has(id)) { M.leave(box.node, before.get(box.node)); box.node.remove(); this.boxes.delete(id); } });
       this.shared.forEach((box, id) => {
         if (sharing.some(p => p.identity === id)) return;
         if (document.fullscreenElement === box.node) document.exitFullscreen().catch(() => {});
+        M.leave(box.node, before.get(box.node));
         box.node.remove(); this.shared.delete(id);
       });
       // Chỉ đụng DOM khi thứ tự thật sự đổi, để hình không chớp và không mất tiêu điểm bàn phím
@@ -193,44 +223,74 @@
       }));
       this.attach(wanted);
 
-      this.room.className = big ? (side ? 'big side' : 'big') : '';
+      const films = nodes.filter(n => n.classList.contains('film')).length;
+      const kind = big ? (side ? 'big side' : 'big') : everyone.length === 1 ? 'solo' : !films ? 'voice' : everyone.length === 2 && films === 1 ? 'pair' : '';
+      this.room.className = kind;
+      if (this.alone.hidden !== (kind !== 'solo')) {
+        if (kind !== 'solo') M.leave(this.alone, before.get(this.alone));
+        this.alone.hidden = kind !== 'solo';
+      }
       this.pager.hidden = pages < 2;
       this.prev.disabled = this.page === 0;
       this.next.disabled = this.page === pages - 1;
       this.prev.setAttribute('aria-label', t('prevPage'));
       this.next.setAttribute('aria-label', t('nextPage'));
       this.where.textContent = (this.page + 1) + ' / ' + pages;
-      if (!big && nodes.length) {
-        const g = bestGrid(nodes.length, this.tiles.clientWidth, this.tiles.clientHeight);
-        this.tiles.style.setProperty('--w', g.w + 'px');
-        this.tiles.style.setProperty('--h', g.h + 'px');
+      if (!big && nodes.length && kind !== 'solo') {
+        const w = this.tiles.clientWidth, h = this.tiles.clientHeight;
+        const two = kind === 'pair' && pairSizes(w, h);
+        const same = two ? null : kind === 'voice' ? voiceGrid(nodes.length, w, h) : bestGrid(nodes.length, w, h);
+        nodes.forEach(node => {
+          const size = same || (node.classList.contains('film') ? two.film : two.plate);
+          node.style.setProperty('--w', size.w + 'px'); node.style.setProperty('--h', size.h + 'px');
+        });
       }
-      this.glide(before, nodes.concat(main || []));
+      this.glide(before, nodes.concat(main || []), sharing.map(p => [this.shared.get(p.identity).node, this.boxes.get(p.identity).node]));
       return everyone.length;
     }
 
-    /* ---------- Chuyển chỗ mượt: ghi vị trí cũ rồi trượt tới vị trí mới ---------- */
+    /* ---------- Chuyển chỗ mượt: nhớ vị trí đang thấy rồi bay tới vị trí mới ---------- */
     positions() {
       const map = new Map();
-      if (calm.matches || !this.room.offsetParent) return map;
-      this.boxes.forEach(({ node }) => { if (node.isConnected) map.set(node, node.getBoundingClientRect()); });
+      if (M.calm() || !this.room.offsetParent) return map;
+      const add = node => { if (node.isConnected && !node.hidden) map.set(node, M.rect(node)); };
+      this.boxes.forEach(box => add(box.node));
+      this.shared.forEach(box => add(box.node));
+      add(this.alone);
       return map;
     }
-    glide(before, nodes) {
-      if (calm.matches || !this.room.offsetParent) return;
-      const signature = nodes.map(n => n.offsetLeft + ',' + n.offsetTop + ',' + n.offsetWidth).join('|') + this.room.clientWidth + 'x' + this.room.clientHeight;
+    /** Trang gọi trước khi mở bảng bên hay đổi khung, để vị trí cũ được nhớ đúng. */
+    mark() { this.before = this.positions(); }
+
+    glide(before, nodes, shared) {
+      if (M.calm() || !this.room.offsetParent) return;
+      const signature = this.room.className + nodes.map(n => n.offsetLeft + ',' + n.offsetTop + ',' + n.offsetWidth + ',' + n.offsetHeight).join('|') + shared.length;
       if (signature === this.signature) return;
-      const resized = this.box && this.box !== this.room.clientWidth + 'x' + this.room.clientHeight;
-      this.box = this.room.clientWidth + 'x' + this.room.clientHeight;
       this.signature = signature;
-      const ease = { duration: 260, easing: 'cubic-bezier(.2,.7,.1,1)' };
+      const view = innerWidth + 'x' + innerHeight;
+      const resized = this.view && this.view !== view; // người dùng đang kéo cửa sổ: đứng yên theo cửa sổ
+      this.view = view;
+      const all = nodes.concat(shared.map(x => x[0]));
+      all.forEach(M.land);
+      let late = 0;
       nodes.forEach(node => {
-        const a = before.get(node), b = node.getBoundingClientRect();
-        if (!a) { node.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], ease); return; }
-        if (resized || !b.width || (Math.abs(a.left - b.left) < 2 && Math.abs(a.top - b.top) < 2 && Math.abs(a.width - b.width) < 2)) return;
-        node.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], ease);
+        const from = before.get(node) || (this.arrival && node.classList.contains('mine') ? this.arrival : null);
+        if (from) { if (!resized) M.flip(node, from); } else M.enter(node, 60 + 45 * late++);
+      });
+      // Màn hình chia sẻ mở ra từ chính ô của người chia sẻ
+      shared.forEach(([node, tile]) => { if (!resized) M.flip(node, before.get(node) || before.get(tile)); });
+      if (!this.alone.hidden && !before.has(this.alone) && !this.arrival) M.enter(this.alone, 120);
+      this.arrival = null;
+    }
+
+    /** Mức tiếng thật: của mình đo từ mic, của người khác do máy chủ báo. Không nói thì bằng 0. */
+    levels(mine) {
+      this.boxes.forEach(({ node, p }) => {
+        if (!node.isConnected) return;
+        M.level(node, !p.isMicrophoneEnabled ? 0 : p.isLocal ? mine : p.isSpeaking ? Math.min(1, Math.sqrt(p.audioLevel || 0)) : 0);
       });
     }
+    clock(seconds) { this.boxes.forEach(box => { if (box.dial) box.dial.tick(seconds); }); }
 
     attach(wanted) {
       this.elements.forEach((node, track) => {
@@ -251,6 +311,6 @@
     }
   }
 
-  Object.assign(HeliLiveStage, { icon, initial, bestGrid });
+  Object.assign(HeliLiveStage, { icon, bestGrid });
   window.HeliLiveStage = HeliLiveStage;
 })();

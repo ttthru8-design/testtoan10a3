@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id);
   const { t } = window.HeliLiveText;
   const { icon } = window.HeliLiveStage;
+  const M = window.HeliLiveMotion, O = window.HeliLiveOrbit;
   let ready = false; // các phần dưới dựng xong mới vẽ
 
   /* ---------- Đăng nhập: chỉ ĐỌC phiên có sẵn của Heliora ---------- */
@@ -168,7 +169,7 @@
     inside = null;
     if (id) lobby.presence(id, false).then(() => lobby.refresh()).catch(() => {});
   }
-  const stage = new window.HeliLiveStage({ room: $('room'), stage: $('stage'), tiles: $('tiles'), speakers: $('speakers'), pager: $('pager'), onChange: () => render() });
+  const stage = new window.HeliLiveStage({ room: $('room'), stage: $('stage'), tiles: $('tiles'), alone: $('alone'), speakers: $('speakers'), pager: $('pager'), onChange: () => render() });
   const board = new window.HeliLiveBoard({ session, icon, fullscreen: node => stage.fullscreen(node), onChange: () => render(), onNote: (kind, who) => toast((who ? who + ' ' : '') + t('n.' + kind)) });
 
   /* ---------- Giơ tay: người khác chỉ đổi được tay của chính họ, chủ phòng hạ được tay mọi người ---------- */
@@ -220,6 +221,12 @@
   }
   Object.entries(openers).forEach(([key, b]) => { b.onclick = () => openPanel(panel === key ? null : key); });
   $('closeSide').onclick = () => openPanel(null);
+  $('aloneCopy').onclick = async e => {
+    const b = e.currentTarget;
+    await lobby.copy(hosting(), b);
+    setTimeout(() => { b.textContent = t('copy'); }, 2500);
+  };
+  $('chart').append(O.chart());
   $('chatForm').onsubmit = e => {
     e.preventDefault();
     const text = $('chatText').value;
@@ -266,7 +273,9 @@
     if (session.state !== 'connected') { live.follow(null); micWarning = ''; return; }
     const on = Boolean(me() && me().isMicrophoneEnabled);
     live.follow(on ? session.micTrack : null);
-    $('mic').style.setProperty('--lv', live.read().toFixed(3));
+    const loud = live.read();
+    M.level($('mic'), loud);
+    stage.levels(loud > 0.32 ? loud : 0); // dưới mức này chỉ là tiếng nền phòng, không vẽ như đang nói
     const w = on ? live.warning() : '';
     const next = w === 'quiet' ? '' : w; // trong phòng, im lặng là chuyện bình thường
     if (next !== micWarning) { micWarning = next; render(); }
@@ -275,7 +284,7 @@
   /* ---------- Thông số: chỉ những gì đo được ---------- */
   let permission = null;
   setInterval(async () => {
-    if (session.state === 'connected') { session.watchNetwork(); drawClock(); }
+    if (session.state === 'connected') { session.watchNetwork(); drawClock(); drawSignal(); }
     if (!$('diag').open || !$('diag').offsetParent) return;
     try { permission = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) { permission = null; }
     const track = setup.micTrack || session.micTrack;
@@ -313,12 +322,24 @@
   function drawClock() {
     const s = Math.floor((Date.now() - session.joinedAt) / 1000);
     const two = n => String(n).padStart(2, '0');
+    stage.clock(s);
     $('clock').textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
   }
+
+  /** Chất lượng mạng do LiveKit đo. Chưa có số đo thì nói là chưa rõ. */
+  function drawSignal() {
+    const q = me() ? String(me().connectionQuality || 'unknown') : 'unknown';
+    $('signal').dataset.q = q;
+    $('signal').lastElementChild.textContent = t('netWord') + ' ' + t('q.' + q);
+    $('signal').title = $('rNet').parentNode.title = t('netWord') + ': ' + t('q.' + q);
+    $('rNet').textContent = t('q.' + q); $('rNet').className = q === 'excellent' || q === 'good' ? 'on' : '';
+  }
+  const hosting = () => { const r = current && lobby.rooms.find(x => x.id === current.id); return r && r.room_role === 'host' && r.join_code ? r : null; };
 
   /* ---------- Vẽ ---------- */
   function drawChat() {
     const box = $('messages');
+    $('chatNone').hidden = messages.length > 0;
     const low = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.replaceChildren(...messages.map((m, i) => {
       const li = document.createElement('li');
@@ -342,7 +363,8 @@
     const back = held && [held.closest('li').dataset.id, held.dataset.act];
     $('roster').replaceChildren(...people.map(p => {
       const li = document.createElement('li');
-      const face = Object.assign(document.createElement('span'), { className: 'face', textContent: window.HeliLiveStage.initial(p.name || p.identity) });
+      const face = Object.assign(document.createElement('span'), { className: 'face' });
+      face.append(O.body(p.identity, p.name || p.identity));
       const who = Object.assign(document.createElement('b'), { textContent: (p.name || p.identity) + (p.isLocal ? ' (' + t('you') + ')' : '') });
       const state = document.createElement('span');
       state.className = 'states';
@@ -383,24 +405,21 @@
     $('knock').replaceChildren(text, ok);
   }
 
-  /** Điện thoại hẹp: nhãn một từ, tên đầy đủ vẫn nằm ở nhãn trợ năng. */
-  const narrow = matchMedia('(max-width: 620px)');
-  narrow.addEventListener('change', () => render());
+  /** Nhãn trên nút là một từ nên không bao giờ bị cắt; tên đầy đủ hiện khi rê chuột và ở nhãn trợ năng. */
   function label(b, key) {
-    b.lastElementChild.textContent = t((narrow.matches ? 's.' : '') + key);
-    b.title = t(key);
+    b.lastElementChild.textContent = t('s.' + key);
+    b.dataset.tip = t(key);
     b.setAttribute('aria-label', t(key));
   }
   function toolButton(id, key, on, busy) {
     const b = $(id);
     label(b, key + (on ? 'On' : 'Off'));
-    if (busy && !narrow.matches) b.lastElementChild.textContent = t('opening');
     b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-busy', String(busy));
     b.disabled = busy || session.state !== 'connected';
   }
   const TITLES = { people: 'peopleTitle', chat: 'chatBtn', settings: 'settings' };
-  let drawnState = '', drawing = false;
+  let drawnState = '', drawing = false, born = false;
 
   function render() {
     if (!ready || drawing) return;
@@ -410,6 +429,7 @@
   function draw() {
     const inRoom = session.state === 'connected' || session.state === 'reconnecting';
     const p = me();
+    stage.mark();
     if (inRoom && setup.shown) { setup.hide(); preparing = false; } // nhả mic, camera thử TRƯỚC khi phòng mở thiết bị của nó
     if (drawnState !== session.state) {
       drawnState = session.state;
@@ -418,7 +438,9 @@
       setup.render(); keepAwake();
     }
     const view = inRoom ? 'call' : preparing ? 'prejoin' : 'home';
-    if (document.body.dataset.view !== view) { document.body.dataset.view = view; scrollTo(0, 0); }
+    const entered = document.body.dataset.view !== view && view;
+    if (entered === 'call' && !$('prejoin').hidden) stage.arrival = M.rect($('lens')); // khung xem thử bay thành ô của mình
+    if (entered) { document.body.dataset.view = view; scrollTo(0, 0); }
     ['home', 'prejoin', 'call'].forEach(id => { $(id).hidden = id !== view; });
 
     document.documentElement.lang = window.HeliLiveText.lang;
@@ -444,10 +466,19 @@
 
     if (inRoom) {
       $('roomName').textContent = current ? current.title : '';
+      $('roomMeta').textContent = current ? [t(current.kind === 'study' ? 'k.study' : 'k.class'), current.topic].filter(Boolean).join(' · ') : '';
+      $('call').dataset.state = session.state;
+      $('call').dataset.kind = current && current.kind === 'study' ? 'study' : 'class';
+      drawSignal();
       $('state').textContent = t(session.state);
       $('state').dataset.state = session.state;
       $('modeNote').textContent = micWarning ? t('w.' + micWarning) : session.mode === 'audio' ? t('mode.audio') : session.weak ? t('n.weak') : '';
       drawClock();
+      const own = hosting();
+      $('aloneNote').textContent = t(own ? 'aloneHost' : 'aloneGuest');
+      $('aloneInvite').hidden = !own;
+      if (own && ($('aloneCode').textContent !== own.join_code || $('aloneCopy').dataset.lang !== window.HeliLiveText.lang)) { $('aloneCode').textContent = own.join_code; $('aloneCopy').textContent = t('copy'); $('aloneCopy').dataset.lang = window.HeliLiveText.lang; }
+      for (const [id, on] of [['rMic', p.isMicrophoneEnabled], ['rCam', p.isCameraEnabled]]) { $(id).textContent = t(on ? 'isOn' : 'isOff'); $(id).className = on ? 'on' : ''; }
       toolButton('mic', 'mic', Boolean(p.isMicrophoneEnabled), pending.has('mic'));
       toolButton('cam', 'cam', Boolean(p.isCameraEnabled), pending.has('cam'));
       toolButton('screen', 'screen', Boolean(p.isScreenShareEnabled), pending.has('screen'));
@@ -478,14 +509,21 @@
       $('chatText').setAttribute('aria-label', t('chatHint'));
       $('closeSide').setAttribute('aria-label', t('close'));
       Object.entries(openers).forEach(([key, b]) => b.setAttribute('aria-expanded', String(panel === key)));
-      $('side').hidden = !panel;
+      M.show($('side'), Boolean(panel), { transform: innerWidth <= 620 ? 'translateY(48px)' : 'translateX(36px)' });
       $('call').classList.toggle('with-side', Boolean(panel));
       if (panel) $('sideTitle').textContent = t(TITLES[panel]);
-      document.querySelectorAll('.pane').forEach(el => { el.hidden = el.dataset.pane !== panel; });
-    } else if ($('side').hidden === false) $('side').hidden = true;
+      if (panel) document.querySelectorAll('.pane').forEach(el => { el.hidden = el.dataset.pane !== panel; });
+      M.follow($('mark'), panel && panel !== 'settings' ? openers[panel] : null);
+    } else if ($('side').hidden === false) M.hideNow($('side'));
 
     const total = stage.render(inRoom ? session.room : null, { mirror: session.facing === 'user', audioOnly: session.mode === 'audio', board: inRoom && board.shown ? board.node : null, hands });
-    $('count').textContent = total || '';
+    M.bump($('count'), String(total || ''));
+    $('crowd').title = total + ' ' + t('peopleN');
+    if (entered === 'call') M.play($('call'), 1100, [ // một lần, ngay khi máy chủ báo đã kết nối; nút bấm được từ đầu
+      ['#chart ellipse', 'draw', 0, 0.8], ['#callHead > *', 'drop', 0.05, 0.55], ['.dial .rim', 'draw', 0.1, 0.9], ['.dial .ticks, .dial .hours, .dial .ghost', 'fade', 0.3, 1],
+      ['.alone > *', 'rise', 0.25, 0.8], ['#controls', 'rise', 0.2, 0.75]]);
+    if (entered === 'home' || !born) M.play($('home'), 1500, [['#sky .far, #sky .near', 'draw', 0, 0.75], ['#sky .sun', 'fade', 0, 0.4], ['#sky .room-dot', 'fade', 0.5, 0.9]]);
+    born = true;
     if (inRoom) {
       session.setCrowd(stage.visible);
       if (panel === 'people') drawRoster([session.room.localParticipant, ...session.room.remoteParticipants.values()]);

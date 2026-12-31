@@ -204,7 +204,8 @@
       $('preview').hidden = !this.stream.video;
       $('lensOff').hidden = Boolean(this.stream.video);
       $('lensNote').textContent = t('lensOff');
-      $('myFace').textContent = (this.name() || 'H').trim().split(/\s+/).pop().charAt(0).toUpperCase();
+      const who = this.name() || 'Heliora';
+      if ($('myFace').dataset.who !== who) { $('myFace').dataset.who = who; $('myFace').replaceChildren(window.HeliLiveOrbit.body(who, who)); }
 
       $('speakerRow').hidden = !s.canPickSpeaker;
       KINDS.forEach(kind => {

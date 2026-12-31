@@ -3,6 +3,12 @@
   'use strict';
   const TEXT = {
     's.micOn': ['Mic', 'Mic'], 's.micOff': ['Mic', 'Mic'], 's.camOn': ['Camera', 'Video'], 's.camOff': ['Camera', 'Video'], 's.flip': ['Xoay', 'Flip'], 's.screenOn': ['Dừng', 'Stop'], 's.screenOff': ['Chia sẻ', 'Share'], 's.peopleBtn': ['Người', 'People'], 's.chatBtn': ['Chat', 'Chat'], 's.settings': ['Cài đặt', 'Setup'], 's.leave': ['Rời', 'Leave'],
+    alone1: ['Đang chờ', 'Waiting for'], alone2: ['mọi người', 'the others'],
+    aloneHost: ['Phòng đã mở. Gửi mã này cho bạn học, ai vào được là hiện ngay tại đây.', 'The room is open. Share this code and people will appear here as they enter.'],
+    aloneGuest: ['Bạn đang ở trong phòng. Người khác vào là hiện ngay tại đây.', 'You are in the room. Others will appear here as they enter.'],
+    netWord: ['Mạng', 'Network'], isOn: ['đang bật', 'on'], isOff: ['đang tắt', 'off'], peopleN: ['người trong phòng', 'in the room'],
+    skyNote: ['phòng đang mở', 'rooms open'], skyIn: ['người đang học', 'people inside'],
+    chatNone: ['Chưa có tin nhắn nào. Viết câu đầu tiên cho cả phòng.', 'No messages yet. Say something to the room.'],
     navLearn: ['Học tập', 'Study'],
     navPractice: ['Luyện tập', 'Practice'],
     lead: ['Vào lớp, hoặc mở phòng học cùng bạn', 'Join a class, or study together'],
