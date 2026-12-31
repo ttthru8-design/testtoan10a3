@@ -15,6 +15,9 @@ button:disabled { opacity: .5; cursor: default; }
 button[aria-pressed="true"] { background: #15803d; color: #fff; }
 #leave { background: #b91c1c; color: #fff; }
 #error { border: 1px solid #dc2626; border-radius: 8px; padding: 10px 12px; }
+.volume { display: block; margin-top: 12px; max-width: 420px; }
+.volume input { display: block; width: 100%; min-height: 32px; }
+.stats { font-size: .875rem; opacity: .8; }
 #tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 12px; }
 .tile { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 0; }
 .tile.speaking { border-color: #16a34a; }

@@ -15,6 +15,8 @@
     camOn: ['Tắt camera', 'Turn camera off'], camOff: ['Bật camera', 'Turn camera on'],
     screenOn: ['Dừng chia sẻ', 'Stop sharing'], screenOff: ['Chia sẻ màn hình', 'Share screen'],
     audio: ['Bấm để nghe âm thanh', 'Click to hear audio'],
+    volume: ['Âm lượng người khác:', 'Volume of others:'],
+    sRtt: ['mạng tới máy chủ', 'network to server'], sBuffer: ['bộ đệm tiếng', 'audio buffer'], sLost: ['mất gói', 'packet loss'], sLevel: ['mức tiếng nhận', 'received level'], sRoute: ['đường', 'route'],
     people: ['Người trong phòng', 'People in the room'], log: ['Nhật ký', 'Log'], you: ['bạn', 'you'],
     lang: ['English', 'Tiếng Việt'],
     checking: ['Đang kiểm tra đăng nhập…', 'Checking sign-in…'],
@@ -94,6 +96,7 @@
   $('cam').onclick = () => run('cam', () => session.setCamera(!me().isCameraEnabled));
   $('screen').onclick = () => run('screen', () => session.setScreen(!me().isScreenShareEnabled));
   $('audio').onclick = () => run('audio', () => session.startAudio());
+  $('volume').oninput = e => { session.setVolume(e.target.value); render(); };
   $('lang').onclick = () => {
     lang = lang === 'en' ? 'vi' : 'en';
     try { localStorage.setItem('edu_lang', lang); } catch (e) { /* bỏ qua */ }
@@ -121,6 +124,13 @@
     });
   }
 
+  let stats = new Map();
+  setInterval(async () => {
+    if (session.state !== 'connected') { stats = new Map(); return; }
+    stats = await session.measure();
+    render();
+  }, 2000);
+
   const tiles = new Map(); // identity → { node, label }
   function renderPeople() {
     const room = session.room;
@@ -131,9 +141,10 @@
     people.forEach(p => {
       let tile = tiles.get(p.identity);
       if (!tile) {
-        tile = { node: document.createElement('figure'), label: document.createElement('figcaption') };
+        tile = { node: document.createElement('figure'), label: document.createElement('figcaption'), stats: document.createElement('div') };
+        tile.stats.className = 'stats';
         tile.node.className = 'tile';
-        tile.node.append(tile.label);
+        tile.node.append(tile.label, tile.stats);
         $('tiles').append(tile.node);
         tiles.set(p.identity, tile);
       }
@@ -145,6 +156,9 @@
       const size = cam && !cam.isMuted && cam.videoTrack && elements.get(cam.videoTrack);
       if (size && size.videoHeight) bits.push(size.videoWidth + '×' + size.videoHeight);
       tile.label.textContent = (p.name || p.identity) + (p.isLocal ? ' (' + t('you') + ')' : '') + ': ' + bits.join(', ');
+      const m = stats.get(p.identity);
+      tile.stats.textContent = !m || !p.isMicrophoneEnabled ? '' : [['sRtt', m.rtt, ' ms'], ['sBuffer', m.buffer, ' ms'], ['sLost', m.lost, '%'], ['sLevel', m.level == null ? null : Math.round(m.level * 100), '%'], ['sRoute', m.route, '']]
+        .filter(x => x[1] != null).map(x => t(x[0]) + ' ' + x[1] + x[2]).join(' · ');
       p.trackPublications.forEach(pub => {
         const track = pub.track;
         if (!track || (pub.isMuted && track.kind === 'video')) return;
@@ -153,6 +167,7 @@
       });
     });
     syncMedia(wanted);
+    $('volumeText').textContent = Math.round(session.volume * 100) + '%';
     $('count').textContent = people.length;
   }
 

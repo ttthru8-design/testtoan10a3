@@ -33,6 +33,8 @@
       this.room = null;
       this.abort = null;
       this.endReason = null;
+      this.volume = 1.5;
+      this.previous = new Map(); // số đo lần trước của từng người, để tính trung bình theo khoảng
     }
 
     async fetchTicket(roomName, signal) {
@@ -72,9 +74,12 @@
           publishDefaults: {
             stopMicTrackOnMute: true, // tắt mic là nhả hẳn thiết bị
             audioPreset: { maxBitrate: 64000 },
+            dtx: false, // gửi tiếng liên tục, không nuốt chữ đầu câu sau khoảng lặng
             videoEncoding: LK.VideoPresets.h720.encoding,
             videoSimulcastLayers: [LK.VideoPresets.h180, LK.VideoPresets.h360] // mạng yếu tự hạ xuống
           },
+          audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: false }, // lọc giọng mạnh làm tiếng nhỏ; vẫn giữ khử vọng, khử ồn, tự cân âm
+          webAudioMix: true, // cho phép tăng âm lượng quá 100%
           videoCaptureDefaults: { resolution: LK.VideoPresets.h720.resolution }
         });
         this.listen(room);
@@ -96,6 +101,7 @@
       [E.ParticipantConnected, E.ParticipantDisconnected, E.TrackSubscribed, E.TrackUnsubscribed, E.TrackMuted, E.TrackUnmuted,
         E.TrackPublished, E.TrackUnpublished, E.LocalTrackPublished, E.LocalTrackUnpublished, E.AudioPlaybackStatusChanged,
         E.ActiveSpeakersChanged, E.ConnectionQualityChanged].forEach(ev => room.on(ev, changed));
+      room.on(E.TrackSubscribed, mine((track, pub, p) => this.applyVolume(p)));
       room.on(E.ParticipantConnected, mine(p => this.onNote('joined', p.name || p.identity)));
       room.on(E.ParticipantDisconnected, mine(p => this.onNote('left', p.name || p.identity)));
       room.on(E.TrackSubscriptionFailed, mine(() => this.onNote('subscribe_failed')));
@@ -124,6 +130,49 @@
     setCamera(on) { return this.setDevice('setCameraEnabled', on); }
     setScreen(on) { return this.setDevice('setScreenShareEnabled', on, { audio: false }); }
 
+    /** Âm lượng người khác: 1 = nguyên gốc, tối đa 3. */
+    setVolume(value) {
+      this.volume = Math.min(3, Math.max(0, Number(value) || 0));
+      if (this.room) this.room.remoteParticipants.forEach(p => this.applyVolume(p));
+    }
+    applyVolume(p) {
+      p.audioTrackPublications.forEach(pub => { if (pub.audioTrack) pub.audioTrack.setVolume(this.volume); });
+    }
+
+    /** Đo tiếng đang NHẬN: { identity → { rtt, buffer, lost, level, route } } (ms, %, 0..1). */
+    async measure() {
+      const out = new Map();
+      const room = this.room;
+      if (!room || this.state !== 'connected') return out;
+      for (const p of room.remoteParticipants.values()) {
+        const pub = p.getTrackPublication(LK.Track.Source.Microphone);
+        if (!pub || !pub.audioTrack) continue;
+        let report;
+        try { report = await pub.audioTrack.getRTCStatsReport(); } catch (e) { continue; }
+        if (!report) continue;
+        let inbound, pair;
+        report.forEach(r => {
+          if (r.type === 'inbound-rtp' && r.kind === 'audio') inbound = r;
+          if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') pair = r;
+        });
+        if (!inbound) continue;
+        const old = this.previous.get(p.identity) || {};
+        const since = key => Math.max(0, (inbound[key] || 0) - (old.id === inbound.id ? old[key] || 0 : 0));
+        const emitted = since('jitterBufferEmittedCount');
+        const packets = since('packetsLost') + since('packetsReceived');
+        const local = pair && report.get(pair.localCandidateId);
+        out.set(p.identity, {
+          rtt: pair && pair.currentRoundTripTime != null ? Math.round(pair.currentRoundTripTime * 1000) : null,
+          buffer: emitted ? Math.round(since('jitterBufferDelay') / emitted * 1000) : null,
+          lost: packets ? Math.round(since('packetsLost') / packets * 1000) / 10 : null,
+          level: inbound.audioLevel == null ? null : inbound.audioLevel,
+          route: local ? (local.candidateType === 'relay' ? 'relay/' : '') + (local.relayProtocol || local.protocol) : null
+        });
+        this.previous.set(p.identity, { id: inbound.id, jitterBufferDelay: inbound.jitterBufferDelay, jitterBufferEmittedCount: inbound.jitterBufferEmittedCount, packetsLost: inbound.packetsLost, packetsReceived: inbound.packetsReceived });
+      }
+      return out;
+    }
+
     get canShareScreen() { return Boolean(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia); }
     get needsAudioClick() { return Boolean(this.room && !this.room.canPlaybackAudio); }
     startAudio() { return this.room ? this.room.startAudio() : Promise.resolve(); }
@@ -146,6 +195,7 @@
     async dispose(room) {
       if (!room) return;
       if (this.room === room) this.room = null;
+      this.previous.clear();
       this.stopLocal(room);
       room.removeAllListeners();
       try { await room.disconnect(true); } catch (e) { /* đã ngắt */ }
