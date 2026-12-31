@@ -184,6 +184,7 @@
         const latest = [...this.spoke].filter(([id]) => byId.has(id)).sort((a, b) => b[1] - a[1])[0];
         focus = byId.get(this.pinned) || (this.phone && everyone.length > 2 ? byId.get(latest ? latest[0] : others[0].identity) : null);
       }
+      this.main = focus ? focus.identity : null;
       const big = sharing.length > 0 || Boolean(focus || board);
       const side = big && this.room.clientWidth / Math.max(1, this.room.clientHeight) > 1.5; // khung rộng: dải nhỏ đứng bên phải
       const size = big ? (this.phone ? 3 : side ? 4 : 5) : this.phone ? 4 : 9;

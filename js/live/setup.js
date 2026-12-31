@@ -31,22 +31,25 @@
 
       const saved = this.saved = load();
       KINDS.forEach(kind => { if (typeof saved[kind] === 'string') session.devices[kind] = saved[kind]; });
-      session.headphones = saved.headphones === true;
+      if (session.devices.audiooutput) Audio.setSpeaker(session.devices.audiooutput);
       if (Audio.PROFILES.includes(saved.voice)) session.profile = saved.voice;
-      session.setVolume(saved.volume == null ? 1.5 : saved.volume);
+      session.setVolume(saved.volume == null ? 1 : saved.volume);
       session.setMode(saved.mode);
       session.setShare(saved.share);
+      session.setCameraQuality(saved.camera);
 
       $('preMic').onclick = () => this.toggle('audio');
       $('preCam').onclick = () => this.toggle('video');
       $('enter').onclick = () => this.enter();
       $('closeSetup').onclick = () => { this.hide(); this.onClose(); };
-      KINDS.forEach(kind => { $(kind).onchange = e => this.change(kind, e.target.value, () => session.selectDevice(kind, e.target.value)); });
-      $('headphones').onchange = e => this.change('headphones', e.target.checked, () => session.setHeadphones(e.target.checked));
+      // Giữ giá trị ngay lúc chọn: đến lượt áp dụng thì ô chọn có thể đã bị vẽ lại
+      const pick = (id, key, apply) => { $(id).onchange = e => { const value = e.target.value; this.change(key, value, () => apply(value)); }; };
+      KINDS.forEach(kind => pick(kind, kind, value => session.selectDevice(kind, value)));
       document.querySelectorAll('[name=voice]').forEach(r => { r.onchange = () => this.change('voice', r.value, () => session.setProfile(r.value)); });
       $('volume').oninput = e => { session.setVolume(e.target.value); this.save('volume', session.volume); this.render(); };
       $('mode').onchange = e => { session.setMode(e.target.value); this.save('mode', session.mode); this.render(); };
       $('share').onchange = e => { session.setShare(e.target.value); this.save('share', session.share); this.render(); };
+      pick('camQ', 'camera', value => session.setCameraQuality(value));
       $('trySpeaker').onclick = () => this.guard(() => this.beep());
       $('testRun').onclick = () => {
         if (this.test.state === 'recording') return this.test.stop();
@@ -134,6 +137,7 @@
       if (!navigator.mediaDevices) throw Object.assign(new Error(), { code: 'device_error' });
       this.opening[what] = true; this.render();
       try {
+        await this.session.look();
         const stream = await navigator.mediaDevices.getUserMedia(what === 'audio' ? { audio: this.session.micOptions() } : { video: this.session.cameraOptions() });
         if (!this.shown) { stream.getTracks().forEach(track => track.stop()); return; } // rời đi lúc còn đang hỏi quyền
         this.stream[what] = stream;
@@ -222,11 +226,13 @@
       const refused = track ? Audio.inspect(track, s.micOptions()).refused : [];
       $('refused').hidden = !refused.length;
       $('refused').textContent = refused.length ? t('refused') + ' ' + refused.map(k => t(k)).join(', ') + '.' : '';
-      $('headphones').checked = s.headphones;
+      $('volume').max = Audio.LOUDEST;
       $('volume').value = s.volume;
       $('volumeText').textContent = Math.round(s.volume * 100) + '%';
       $('mode').value = s.mode;
       $('share').value = s.share;
+      $('camQ').value = s.camera;
+      [...$('camQ').options].forEach(o => { o.textContent = t('cq.' + o.value); });
       $('shareRow').hidden = !s.canShareScreen;
       [...$('share').options].forEach(o => { o.textContent = t('share.' + o.value); });
       [...$('mode').options].forEach(o => { o.textContent = t('mode.' + o.value); });

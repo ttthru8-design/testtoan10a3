@@ -22,13 +22,13 @@
    * Luôn kèm deviceId: SDK 2.26.3 mở lại mic với `audio: true` nếu thiếu, tức là mất hết thiết lập.
    * voiceIsolation phải ghi rõ false, vì SDK mặc định bật và nó lọc mạnh hơn cả lọc ồn.
    */
-  function micOptions({ profile, headphones, deviceId }) {
+  function micOptions({ profile, device }) {
     return {
       ...(PROFILES[profile] || PROFILES.balanced),
-      echoCancellation: !headphones, // đeo tai nghe thì không có tiếng vọng để khử
+      echoCancellation: true, // không bao giờ tắt: người khác là người phải nghe vọng, mình thì không biết
       voiceIsolation: false,
       channelCount: { ideal: 1 },
-      deviceId: { ideal: deviceId || 'default' }
+      deviceId: device || { ideal: 'default' }
     };
   }
 
@@ -151,28 +151,45 @@
     set(state) { this.state = state; this.onChange(); }
   }
 
-  /* ---------- Nghe người khác ---------- */
+  /* ---------- Nghe người khác ----------
+   * Mặc định phát bằng thẻ <audio>. Bộ khử vọng của trình duyệt phải biết loa đang phát gì thì mới trừ được khỏi mic:
+   * tiếng phát qua thẻ <audio> thì trình duyệt nào cũng biết, còn tiếng đi qua Web Audio thì chỉ Chrome mới trên máy tính biết
+   * (đo được: khử vọng kiểu cũ + Web Audio thì vọng còn nguyên). Vì vậy to hơn 100% chỉ mở ở nơi đã đo là an toàn. */
+  const agent = navigator.userAgentData;
+  const chromium = agent && !agent.mobile && /Windows|macOS|Linux/.test(agent.platform || '') && (agent.brands || []).find(b => b.brand === 'Chromium');
+  const LOUDEST = chromium && Number(chromium.version) >= 120 ? 3 : 1;
   const TRIM = 0.75; // bù lại mức tự nâng của bộ chặn đỉnh, để 100% đúng bằng tiếng gốc
   const chains = new WeakMap();
+  let speakers = null, sink = '';
 
-  /** volume: 1 = nguyên gốc, tối đa 3. Gọi nhiều lần vẫn chỉ có một chuỗi xử lý. */
+  function setSpeaker(id) {
+    sink = id || '';
+    if (speakers && speakers.setSinkId) speakers.setSinkId(sink).catch(() => {});
+  }
+  /** volume: 1 = nguyên gốc, tối đa LOUDEST. Mỗi track chỉ phát theo đúng một đường: thẻ <audio>, hoặc Web Audio khi cần to hơn 100%. */
   function setLoudness(track, volume) {
-    const ctx = track.audioContext;
-    if (!ctx) { track.setVolume(Math.min(1, volume)); return; }
-    let chain = chains.get(track);
-    if (!chain || chain.ctx !== ctx) {
-      const boost = ctx.createGain();
-      const limiter = ctx.createDynamicsCompressor();
+    if (volume <= 1 || LOUDEST <= 1) {
+      if (chains.delete(track)) { track.setWebAudioPlugins([]); track.setAudioContext(undefined); }
+      track.setVolume(Math.min(1, volume));
+      return;
+    }
+    if (!speakers || speakers.state === 'closed') { speakers = new AudioContext(); if (sink) setSpeaker(sink); }
+    if (speakers.state === 'suspended') speakers.resume().catch(() => {});
+    let boost = chains.get(track);
+    if (!boost) {
+      boost = speakers.createGain();
+      const limiter = speakers.createDynamicsCompressor();
       limiter.threshold.value = -6; limiter.knee.value = 0; limiter.ratio.value = 20;
       limiter.attack.value = 0.002; limiter.release.value = 0.12;
       boost.gain.value = volume;
-      chain = { ctx, boost };
-      chains.set(track, chain);
+      chains.set(track, boost);
       track.setWebAudioPlugins([boost, limiter]);
+      track.setAudioContext(speakers); // SDK tự tắt tiếng thẻ <audio> nên không phát hai lần
       track.setVolume(TRIM);
     }
-    chain.boost.gain.setTargetAtTime(volume, ctx.currentTime, 0.03);
+    boost.gain.setTargetAtTime(volume, speakers.currentTime, 0.03);
   }
+  function restSpeakers() { if (speakers && speakers.state === 'running') speakers.suspend().catch(() => {}); }
 
-  window.HeliLiveAudio = { PROFILES: Object.keys(PROFILES), micOptions, inspect, context, MicMeter, MicTest, setLoudness };
+  window.HeliLiveAudio = { PROFILES: Object.keys(PROFILES), micOptions, inspect, context, MicMeter, MicTest, LOUDEST, setLoudness, setSpeaker, restSpeakers };
 })();

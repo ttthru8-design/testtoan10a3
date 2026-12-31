@@ -28,6 +28,7 @@
     const user = s && s.user;
     const id = user ? user.email || user.id : null;
     if (id === account) return;
+    setTimeout(() => notify.signIn(user ? user.id : null), 0); // không gọi Supabase ngay trong lúc nó đang báo đăng nhập
     account = id;
     name = '';
     // Tên hiện trong phòng do máy chủ lấy từ hồ sơ; ở đây chỉ đọc lại đúng hồ sơ đó để hiển thị
@@ -67,6 +68,63 @@
   let current = null; // phòng đang vào
   let preparing = false;
 
+  /* ---------- Thông báo và âm báo ---------- */
+  const Notify = window.HeliLiveNotify;
+  const amHost = () => Boolean(me()) && me().metadata === 'host';
+  const sound = new window.HeliLiveSound({
+    speaker: () => session.devices.audiooutput,
+    talking: () => Boolean(session.room) && (session.room.activeSpeakers || []).some(p => !p.isLocal),
+    onChange: () => { if (ready) notices.draw(); }
+  });
+  const notify = new Notify({
+    sound, client, isHost: amHost,
+    sharing: () => Boolean(me() && me().isScreenShareEnabled),
+    onShow: item => notices.show(item),
+    onChange: () => { if (panel === 'alerts') notify.fresh = 0; if (ready) notices.draw(); }
+  });
+  const notices = new window.HeliLiveNotices({ notify, sound, onOpen: which => { if (session.state !== 'idle') openPanel(which); } });
+  const toast = text => notices.say(text);
+  let begun = false, hosted = false, lostTimer = 0, lostTold = false, sharingNow = false;
+  const handTold = new Set(), quizTold = new Set(), mentionedBy = new Map();
+
+  /** Vừa vào phòng: người và tay có sẵn từ trước không phải là việc mới. */
+  function beginNotices() {
+    notify.begin();
+    handTold.clear(); quizTold.clear(); mentionedBy.clear();
+    lostTold = false; hosted = amHost();
+    begun = hosted || [...session.room.remoteParticipants.values()].some(p => p.metadata === 'host');
+    setTimeout(() => { if (session.state === 'connected') notices.invite(); }, 1600);
+  }
+  function endNotices() { clearTimeout(lostTimer); notify.stop(); notices.reset(); sound.rest(); }
+
+  /** Từ sự kiện của LiveKit sang thông báo. */
+  function announceNote(kind, detail, person) {
+    if (kind === 'joined') {
+      const first = person.host && current && current.kind === 'class' && !begun;
+      if (first) begun = true;
+      notify.push(first ? 'start' : 'join', { who: detail, from: person.id, back: person.back, still: person.back }); // vừa rớt rồi quay lại: hiện chữ, không kêu
+    } else if (kind === 'left') { handTold.delete(person.id); notify.push('leave', { who: detail, from: person.id }); }
+    else if (kind === 'reconnecting') { clearTimeout(lostTimer); lostTimer = setTimeout(() => { if (session.state === 'reconnecting') { lostTold = true; notify.push('lost'); } }, 1500); }
+    else if (kind === 'reconnected') { clearTimeout(lostTimer); if (lostTold) notify.push('back'); lostTold = false; }
+    else if (kind === 'weak' || kind === 'strong') notify.push(kind);
+    else if (kind === 'ended') { // khung lỗi đã nói rõ bằng chữ, ở đây chỉ thêm tiếng
+      if (detail === 'ROOM_DELETED') { if (!hosted) notify.push('end', { reading: true }); }
+      else if (!['CLIENT_INITIATED', 'PARTICIPANT_REMOVED', 'DUPLICATE_IDENTITY'].includes(detail)) notify.push('lost', { reading: true });
+    } else toast((detail ? detail + ' ' : '') + t('n.' + kind));
+  }
+
+  /** Gói sự kiện có phiên bản: nhắc tên, thông báo lớp. Người gửi và vai trò lấy từ LiveKit. */
+  function hearEvent(text, p) {
+    const m = current && notify.read(text, { room: current.id, from: p.identity, host: current.kind === 'class' && board.isHost(p) });
+    if (!m) return;
+    const name = p.name || p.identity;
+    if (m.k === 'mention') { mentionedBy.set(p.identity, Date.now()); return; } // tin nhắn đi ngay sau gói này
+    messages.push({ id: p.identity, name, text: m.text, at: new Date(), mine: false, announce: true });
+    if (panel !== 'chat') unread += 1;
+    notify.push('announce', { who: name, from: p.identity, text: m.text });
+    drawChat(); render();
+  }
+
   const session = new window.HeliLiveSession({
     getAccessToken,
     onChange: () => render(),
@@ -74,23 +132,29 @@
       if (topic === window.HeliLiveBoard.TOPIC) board.receive(text, p);
       else if (topic === HAND) hearHand(text, p);
       else if (topic === window.HeliLiveQuiz.TOPIC) quiz.receive(text, p);
+      else if (topic === Notify.TOPIC) hearEvent(text, p);
     },
     onPeer(p) { quiz.greet(p); if (hands.has(me().identity)) session.sendData(HAND, '1', { to: p.identity }).catch(() => {}); },
-    onNote(kind, detail) {
+    onNote(kind, detail, person) {
       if (kind === 'reconnected') quiz.resume();
       if (kind === 'reconnected' && board.room) board.sync(); // nét viết lúc rớt mạng đã lỡ mất
       if (kind === 'ended' && ['DUPLICATE_IDENTITY', 'PARTICIPANT_REMOVED', 'ROOM_DELETED'].includes(detail)) errorCode = detail;
       else if (kind === 'ended') errorCode = 'connect_failed';
       log.unshift({ at: new Date(), kind, detail });
       log.length = Math.min(log.length, 50);
-      if (kind !== 'ended' && kind !== 'reconnecting') toast( // đang nối lại đã có dòng trạng thái riêng
-        (detail && kind !== 'ended' ? detail + ' ' : '') + t('n.' + kind));
+      announceNote(kind, detail, person);
       render();
     },
     onChat(m) {
       messages.push(m);
       if (messages.length > 200) messages.shift();
-      if (panel !== 'chat') { unread += 1; toast(m.name + ': ' + m.text.slice(0, 80)); }
+      const reading = panel === 'chat' && !document.hidden;
+      if (!reading) unread += 1;
+      if (!m.mine) {
+        m.toMe = Date.now() - (mentionedBy.get(m.id) || 0) < 5000;
+        mentionedBy.delete(m.id);
+        notify.push(m.toMe ? 'mention' : 'chat', { who: m.name, from: m.id, text: m.text.slice(0, 160), reading });
+      }
       drawChat();
       render();
     }
@@ -110,16 +174,6 @@
     fading = setTimeout(() => { if (session.state === 'connected') { errorCode = null; render(); } }, 12000);
   }
 
-  let lastToast = null;
-  function toast(text) {
-    if (lastToast && lastToast.isConnected && lastToast.textContent === text) return;
-    const node = lastToast = document.createElement('p');
-    node.textContent = text;
-    $('toasts').append(node);
-    while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
-    setTimeout(() => node.remove(), 3600);
-  }
-
   const lobby = new window.HeliLiveLobby({
     root: $('lobby'), joinSlot: $('joinSlot'), manageSlot: $('manage'), maker: $('maker'),
     client,
@@ -132,7 +186,10 @@
       errorCode = null; preparing = true; setup.show(room); render();
       toast(t('n.letIn'));
     },
-    onKnock: room => { if (session.state === 'idle' || !current || current.id !== room.id) toast(room.title + ': ' + room.waiting + ' ' + t('waitingN')); },
+    onKnock: room => {
+      if (session.state === 'idle' || !current || current.id !== room.id) toast(room.title + ': ' + room.waiting + ' ' + t('waitingN'));
+      else notify.push('knock', { reading: true }); // thanh "Cho vào" đã hiện trên màn hình
+    },
     onChange: () => render(),
     onError(err) { errorCode = err ? err.code || 'other' : null; errorDetail = ''; render(); }
   });
@@ -143,6 +200,7 @@
     onClose: () => { preparing = false; if (session.state === 'connecting') session.leave(); render(); },
     async onJoin(room, start) {
       current = room;
+      if (notify.prefs.on) sound.unlock(); // đã bật từ trước, và đây là cú bấm Vào phòng
       messages.length = 0; unread = 0; drawChat();
       // Nút trong phòng báo đang mở cho tới khi thiết bị mang theo từ đây mở xong
       const carried = ['mic', 'cam'].filter(k => start[k]);
@@ -174,9 +232,15 @@
 
   /* ---------- Giơ tay: người khác chỉ đổi được tay của chính họ, chủ phòng hạ được tay mọi người ---------- */
   function hearHand(text, p) {
-    if (text === '1') { if (!hands.has(p.identity)) toast((p.name || p.identity) + ' ' + t('n.hand')); hands.set(p.identity, hands.get(p.identity) || Date.now()); }
-    else if (text === '0') hands.delete(p.identity);
-    else if (text.startsWith('down:') && board.isHost(p)) hands.delete(text.slice(5));
+    const id = p.identity, who = p.name || id;
+    if (text === '1') {
+      // Máy kia gửi lại khi có người mới vào hoặc vừa nối lại: chỉ báo lần đầu
+      if (!handTold.has(id)) { handTold.add(id); notify.push('hand', { who, from: id, key: 'hand:' + id }); }
+      hands.set(id, hands.get(id) || Date.now());
+    } else if (text === '0') {
+      if (hands.delete(id) && handTold.delete(id)) { notify.cancel('hand', id); if (amHost()) notify.push('handDown', { who, from: id }); }
+    }
+    else if (text.startsWith('down:') && board.isHost(p)) { hands.delete(text.slice(5)); handTold.delete(text.slice(5)); }
     render();
   }
   async function raise(up) {
@@ -184,9 +248,9 @@
     await session.sendData(HAND, up ? '1' : '0');
     if (up) hands.set(id, Date.now()); else hands.delete(id);
   }
-  async function lower(id) { await session.sendData(HAND, 'down:' + id); hands.delete(id); }
+  async function lower(id) { await session.sendData(HAND, 'down:' + id); hands.delete(id); handTold.delete(id); }
 
-  const quiz = new window.HeliLiveQuiz({ session, root: $('quiz'), maker: $('quizMaker'), isHost: p => board.isHost(p), onChange: () => render(), onNote: toast, onError: err => { fail(err); render(); } });
+  const quiz = new window.HeliLiveQuiz({ session, root: $('quiz'), maker: $('quizMaker'), isHost: p => board.isHost(p), onChange: () => render(), onAsk: (who, from, id) => { if (!quizTold.has(id)) { quizTold.add(id); notify.push('quiz', { who, from, reading: true }); } }, onError: err => { fail(err); render(); } });
 
   setup.onRender = () => { if (ready && !drawing) render(); };
 
@@ -207,13 +271,14 @@
   $('error').onclick = () => { errorCode = null; setup.error = null; render(); };
   $('flip').onclick = () => run('cam', () => session.flipCamera());
   $('audio').onclick = () => run('audio', () => session.startAudio());
-  const openers = { people: $('people'), chat: $('chat'), settings: $('settings') };
+  const openers = { people: $('people'), chat: $('chat'), settings: $('settings'), alerts: $('bell') };
   function openPanel(which) {
     const from = panel;
     panel = which;
-    if (which) $('toasts').replaceChildren(); // không để thông báo cũ che bảng vừa mở
+    if (which) notices.clearCards(); // không để thông báo cũ che bảng vừa mở
     if (which === 'chat') unread = 0;
     if (which === 'settings') setup.list();
+    if (which === 'alerts') notify.seen();
     render();
     if (which === 'chat') { $('chatText').focus(); $('messages').scrollTop = 1e6; }
     else if (which) $('closeSide').focus();
@@ -227,13 +292,30 @@
     setTimeout(() => { b.textContent = t('copy'); }, 2500);
   };
   $('chart').append(O.chart());
+  $('alertSettings').onclick = () => { openPanel('settings'); $('alertSet').scrollIntoView({ block: 'start' }); $('nOn').focus({ preventScroll: true }); };
+  /* Chat: gõ @ để nhắc tên; giáo viên gửi được thông báo cho cả lớp */
+  const mention = new window.HeliLiveMention({ input: $('chatText'), list: $('mentions'), people: () => (session.room ? [...session.room.remoteParticipants.values()].map(p => ({ id: p.identity, name: p.name || p.identity })) : []) });
+  let announcing = false;
+  $('announce').onclick = () => { announcing = !announcing; render(); $('chatText').focus(); };
   $('chatForm').onsubmit = e => {
     e.preventDefault();
-    const text = $('chatText').value;
-    if (!text.trim()) return;
-    run('chat', async () => { await session.sendChat(text); $('chatText').value = ''; });
+    const text = $('chatText').value.trim();
+    if (!text) return;
+    run('chat', async () => {
+      if (announcing && amHost()) {
+        await session.sendData(Notify.TOPIC, Notify.write('announce', current.id, text));
+        const p = me();
+        messages.push({ id: p.identity, name: p.name || p.identity, text: text.slice(0, Notify.TEXT_MAX), at: new Date(), mine: true, announce: true });
+        announcing = false; drawChat();
+      } else {
+        const to = mention.resolve(text);
+        if (to.length) await session.sendData(Notify.TOPIC, Notify.write('mention', current.id), { to }).catch(() => {}); // không tới thì vẫn là tin nhắn thường
+        await session.sendChat(text);
+      }
+      $('chatText').value = '';
+    });
   };
-  $('lang').onclick = () => { window.HeliLiveText.toggle(); lobby.draw(true); setup.render(); drawChat(); render(); };
+  $('lang').onclick = () => { window.HeliLiveText.toggle(); lobby.draw(true); setup.render(); drawChat(); render(); notices.draw(); notices.relabel(); };
   /* Phím tắt trong phòng: M mic, V camera, B bảng, H giơ tay, Q hỏi nhanh, Ctrl+Z bỏ nét vừa viết */
   const KEYS = { m: 'mic', v: 'cam', b: 'board', h: 'hand', q: 'askSide' };
   document.addEventListener('keydown', e => {
@@ -244,7 +326,7 @@
   });
   document.addEventListener('fullscreenchange', () => render());
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel && !document.querySelector('.shared.fill') && !document.fullscreenElement) openPanel(null); });
-  window.addEventListener('pagehide', () => { board.stop(); setup.hide(); session.leave(); });
+  window.addEventListener('pagehide', () => { board.stop(); setup.hide(); session.leave(); sound.close(); });
 
   /* ---------- Giữ màn hình điện thoại sáng trong lúc gọi ---------- */
   let wake = null, asking = false;
@@ -262,6 +344,7 @@
   }
   document.addEventListener('visibilitychange', () => {
     keepAwake();
+    if (!document.hidden && panel === 'chat' && unread) { unread = 0; render(); } // vừa quay lại đúng chỗ đang đọc
     if (!document.hidden && session.needsAudioClick) session.startAudio().catch(() => {}); // điện thoại vừa quay lại trang
   });
 
@@ -282,9 +365,26 @@
   }, 50);
 
   /* ---------- Thông số: chỉ những gì đo được ---------- */
-  let permission = null;
+  let permission = null, turn = 0, pressure = null, drawingCamera = false;
+  try { new PressureObserver(list => { pressure = list[list.length - 1].state; }).observe('cpu', { sampleInterval: 2000 }).catch(() => {}); } catch (e) { /* trình duyệt chưa đo được sức máy */ }
+
+  /** Dòng dưới ô chọn chất lượng: nói đúng mức camera đang quay và đang gửi, không nói mức mong muốn. */
+  async function drawCamera() {
+    const note = $('camState');
+    if (!note.offsetParent || drawingCamera) return;
+    drawingCamera = true;
+    try {
+      const own = setup.stream.video && setup.stream.video.getVideoTracks()[0];
+      const s = own ? own.getSettings() : null;
+      const m = s ? null : await session.measureVideo('camera');
+      const down = session.balance.cam ? session.balance.why === 'cpu' ? 'limCpu' : 'limNet' : m && m.limit === 'cpu' ? 'limCpu' : m && m.limit === 'bandwidth' ? 'limNet' : '';
+      note.textContent = s ? t('capNow') + ' ' + s.width + '×' + s.height + '.' : !m ? t('capOff')
+        : t('capNow') + ' ' + m.captured.split(' · ')[0] + ', ' + t('sendNow') + ' ' + m.size + '. ' + (down ? t(session.sharing ? 'shareFirst' : down + '2') : m.captured.split(' · ')[0] !== m.size ? t('seenSmall') : '');
+    } finally { drawingCamera = false; }
+  }
   setInterval(async () => {
-    if (session.state === 'connected') { session.watchNetwork(); drawClock(); drawSignal(); }
+    if (session.state === 'connected') { session.watchNetwork(); drawClock(); drawSignal(); if (turn++ % 2) await session.keepBalance(); }
+    drawCamera();
     if (!$('diag').open || !$('diag').offsetParent) return;
     try { permission = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) { permission = null; }
     const track = setup.micTrack || session.micTrack;
@@ -305,10 +405,20 @@
     if (sent) rows.push(['f.send', [['sRtt', sent.rtt, ' ms'], ['sLost', sent.lost, '%'], ['', sent.jitter, ' ms jitter'], ['', sent.kbps, ' kbps']].filter(x => x[1] != null).map(x => (x[0] ? t(x[0]) + ' ' : '') + x[1] + x[2]).join(' · ') || t('f.unknown')]);
     for (const [key, source] of [['f.cam', 'camera'], ['f.screen', 'screen_share']]) {
       const cam = await session.measureVideo(source);
-      if (cam) rows.push([key, [cam.size, cam.fps + ' fps', cam.kbps != null && cam.kbps + ' kbps', cam.limit === 'bandwidth' && t('limNet'), cam.limit === 'cpu' && t('limCpu')].filter(Boolean).join(' · ')]);
+      if (!cam) continue;
+      rows.push([key, [t('captured') + ' ' + cam.captured, cam.kbps != null && cam.kbps + ' kbps', cam.limit === 'bandwidth' && t('limNet'), cam.limit === 'cpu' && t('limCpu')].filter(Boolean).join(' · ')]);
+      cam.layers.forEach(l => rows.push(['f.layer', l.on ? [l.size, l.fps + ' fps', l.kbps != null && l.kbps + ' kbps', l.encoded + ' ' + t('frames'), l.ms != null && l.ms + ' ms/' + t('frame')].filter(Boolean).join(' · ') : t('layerOff')]));
     }
     const seen = await session.measureScreen();
     if (seen) rows.push(['f.seen', [seen.size, seen.fps + ' fps', seen.rtt != null && t('sRtt') + ' ' + seen.rtt + ' ms', seen.buffer != null && t('sBuffer') + ' ' + seen.buffer + ' ms', t('freezes') + ' ' + seen.freezes].filter(Boolean).join(' · ')]);
+    const cameras = await session.measureCameras();
+    cameras.forEach(c => rows.push(['f.camIn', c.name + ': ' + [c.size, c.fps + ' fps', c.kbps != null && c.kbps + ' kbps', c.dropped + ' ' + t('dropped'), t('freezes') + ' ' + c.freezes].filter(Boolean).join(' · ')]));
+    if (session.room) {
+      const b = session.balance;
+      rows.push(['f.sys', [cameras.length + (seen ? 1 : 0) + ' ' + t('videosIn'), pressure && t('cpuWord') + ' ' + t('p.' + pressure), t(b.cam || b.screen ? 'balDown' : 'balFull'), b.cam ? 'camera −' + b.cam : '', b.screen ? '720p' : ''].filter(Boolean).join(' · ')]);
+      const played = [...session.room.remoteParticipants.values()].flatMap(p => [...p.audioTrackPublications.values()]).filter(x => x.audioTrack);
+      rows.push(['f.play', played.length + ' ' + t('voices') + ' · ' + played.reduce((n, x) => n + x.audioTrack.attachedElements.length, 0) + ' ' + t('players') + ' · ' + t(session.room.canPlaybackAudio ? 'playOk' : 'playBlocked')]);
+    }
     const names = new Map(session.room ? [...session.room.remoteParticipants.values()].map(p => [p.identity, p.name || p.identity]) : []);
     const heard = [...await session.measure()].map(([id, m]) => {
       const verdict = m.lost > 3 || m.patched > 5 ? 'vNet' : m.rtt > 250 || m.buffer > 300 ? 'vSlow' : 'vOk';
@@ -343,10 +453,10 @@
     const low = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     box.replaceChildren(...messages.map((m, i) => {
       const li = document.createElement('li');
-      const same = i && messages[i - 1].id === m.id;
-      li.className = (m.mine ? 'mine' : '') + (same ? ' same' : '');
+      const same = i && messages[i - 1].id === m.id && !m.announce && !messages[i - 1].announce;
+      li.className = (m.mine ? 'mine' : '') + (same ? ' same' : '') + (m.announce ? ' notice' : m.toMe ? ' to-me' : '');
       const head = document.createElement('small');
-      head.textContent = (m.mine ? t('you') : m.name) + ' · ' + m.at.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      head.textContent = (m.announce ? t('noticeWord') + ' · ' : '') + (m.mine ? t('you') : m.name) + ' · ' + m.at.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       const p = document.createElement('p');
       p.textContent = m.text;
       li.append(...(same ? [p] : [head, p]));
@@ -418,7 +528,7 @@
     b.setAttribute('aria-busy', String(busy));
     b.disabled = busy || session.state !== 'connected';
   }
-  const TITLES = { people: 'peopleTitle', chat: 'chatBtn', settings: 'settings' };
+  const TITLES = { people: 'peopleTitle', chat: 'chatBtn', settings: 'settings', alerts: 'alerts' };
   let drawnState = '', drawing = false, born = false;
 
   function render() {
@@ -429,12 +539,13 @@
   function draw() {
     const inRoom = session.state === 'connected' || session.state === 'reconnecting';
     const p = me();
+    if (inRoom && !p) return; // đang rời phòng: vài phần nghìn giây nữa trạng thái đổi và vẽ lại
     stage.mark();
     if (inRoom && setup.shown) { setup.hide(); preparing = false; } // nhả mic, camera thử TRƯỚC khi phòng mở thiết bị của nó
     if (drawnState !== session.state) {
       drawnState = session.state;
-      if (session.state === 'connected' && !board.room && current) { board.start(current); quiz.start(current); }
-      if (session.state === 'idle') { board.stop(); quiz.stop(); hands.clear(); gone(); panel = null; if (errorCode && !setup.shown) preparing = false; }
+      if (session.state === 'connected' && !board.room && current) { board.start(current); quiz.start(current); beginNotices(); }
+      if (session.state === 'idle') { board.stop(); quiz.stop(); hands.clear(); announcing = false; endNotices(); gone(); panel = null; if (errorCode && !setup.shown) preparing = false; }
       setup.render(); keepAwake();
     }
     const view = inRoom ? 'call' : preparing ? 'prejoin' : 'home';
@@ -444,7 +555,7 @@
     ['home', 'prejoin', 'call'].forEach(id => { $(id).hidden = id !== view; });
 
     document.documentElement.lang = window.HeliLiveText.lang;
-    document.title = (knock && document.hidden ? '● ' : '') + (inRoom && current ? current.title + ' · ' : '') + 'Heliora Live';
+    document.title = (document.hidden && inRoom && unread ? '(' + unread + ') ' : knock && document.hidden ? '● ' : '') + (inRoom && current ? current.title + ' · ' : '') + 'Heliora Live';
     document.querySelectorAll('[data-t]').forEach(el => { const text = t(el.dataset.t); if (el.textContent !== text) el.textContent = text; });
     document.querySelectorAll('[data-l]').forEach(el => el.setAttribute('aria-label', t(el.dataset.l)));
     $('lang').textContent = t('lang');
@@ -483,6 +594,7 @@
       toolButton('cam', 'cam', Boolean(p.isCameraEnabled), pending.has('cam'));
       toolButton('screen', 'screen', Boolean(p.isScreenShareEnabled), pending.has('screen'));
       $('screen').hidden = !session.canShareScreen;
+      if (sharingNow !== Boolean(p.isScreenShareEnabled)) { sharingNow = !sharingNow; notices.draw(); } // chế độ Trình bày tự bật theo
       toolButton('board', 'board', board.shown, false);
       toolButton('hand', 'hand', hands.has(p.identity), pending.has('hand'));
       hands.forEach((at, id) => { if (id !== p.identity && !session.room.remoteParticipants.has(id)) hands.delete(id); });
@@ -496,7 +608,7 @@
       $('flip').disabled = pending.has('cam') || session.state !== 'connected';
       $('flip').hidden = !p.isCameraEnabled || !matchMedia('(pointer: coarse)').matches;
       $('audio').hidden = !session.needsAudioClick;
-      for (const [id, key] of [['flip', 'flip'], ['people', 'peopleBtn'], ['chat', 'chatBtn'], ['settings', 'settings'], ['leave', 'leave']]) label($(id), key);
+      for (const [id, key] of [['flip', 'flip'], ['people', 'peopleBtn'], ['chat', 'chatBtn'], ['settings', 'settings'], ['bell', 'alerts'], ['leave', 'leave']]) label($(id), key);
       const mine = current && lobby.rooms.find(r => r.id === current.id);
       const waiting = mine && mine.room_role === 'host' ? mine.waiting : 0;
       drawKnock(mine, waiting);
@@ -505,15 +617,22 @@
       $('waiting').title = waiting ? waiting + ' ' + t('waitingN') : '';
       $('unread').hidden = !unread;
       $('unread').textContent = unread > 9 ? '9+' : unread || '';
-      $('chatText').placeholder = t('chatHint');
-      $('chatText').setAttribute('aria-label', t('chatHint'));
+      const teaches = amHost() && current && current.kind === 'class';
+      announcing = announcing && teaches;
+      $('announce').hidden = !teaches;
+      $('announce').setAttribute('aria-pressed', String(announcing));
+      $('announce').title = t('announceBtn'); $('announce').setAttribute('aria-label', t('announceBtn'));
+      $('chatForm').classList.toggle('announcing', announcing);
+      $('chatText').maxLength = announcing ? Notify.TEXT_MAX : 500;
+      $('chatText').placeholder = t(announcing ? 'announceHint' : 'chatHint');
+      $('chatText').setAttribute('aria-label', t(announcing ? 'announceHint' : 'chatHint'));
       $('closeSide').setAttribute('aria-label', t('close'));
       Object.entries(openers).forEach(([key, b]) => b.setAttribute('aria-expanded', String(panel === key)));
       M.show($('side'), Boolean(panel), { transform: innerWidth <= 620 ? 'translateY(48px)' : 'translateX(36px)' });
       $('call').classList.toggle('with-side', Boolean(panel));
       if (panel) $('sideTitle').textContent = t(TITLES[panel]);
       if (panel) document.querySelectorAll('.pane').forEach(el => { el.hidden = el.dataset.pane !== panel; });
-      M.follow($('mark'), panel && panel !== 'settings' ? openers[panel] : null);
+      M.follow($('mark'), panel && panel !== 'settings' && panel !== 'alerts' ? openers[panel] : null);
     } else if ($('side').hidden === false) M.hideNow($('side'));
 
     const total = stage.render(inRoom ? session.room : null, { mirror: session.facing === 'user', audioOnly: session.mode === 'audio', board: inRoom && board.shown ? board.node : null, hands });
@@ -525,7 +644,7 @@
     if (entered === 'home' || !born) M.play($('home'), 1500, [['#sky .far, #sky .near', 'draw', 0, 0.75], ['#sky .sun', 'fade', 0, 0.4], ['#sky .room-dot', 'fade', 0.5, 0.9]]);
     born = true;
     if (inRoom) {
-      session.setCrowd(stage.visible);
+      session.setCrowd(stage.visible, stage.main);
       if (panel === 'people') drawRoster([session.room.localParticipant, ...session.room.remoteParticipants.values()]);
     }
     $('log').replaceChildren(...log.map(n => {
@@ -539,6 +658,7 @@
   ready = true;
   setup.render();
   render();
+  notices.draw();
   readSession().catch(() => null).then(s => { signedIn(s); checked = true; lobby.setSignedIn(Boolean(account)); render(); });
   if (client) client.auth.onAuthStateChange((event, s) => {
     signedIn(s);

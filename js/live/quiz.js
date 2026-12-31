@@ -18,8 +18,8 @@
   }
 
   class HeliLiveQuiz {
-    constructor({ session, root, maker, isHost, onChange, onNote, onError }) {
-      Object.assign(this, { session, root, maker, isHost, onChange, onNote, onError });
+    constructor({ session, root, maker, isHost, onChange, onAsk, onError }) {
+      Object.assign(this, { session, root, maker, isHost, onChange, onAsk, onError });
       this.room = null;
       this.now = null; // { id, by, name, q, n, mine, picks, ended, right, tally, small }
       this.drawn = '';
@@ -107,7 +107,7 @@
         const name = p.name || p.identity;
         this.now = { id: m.id.slice(0, 40), by: p.identity, name, q: String(m.q || '').slice(0, MAX), n: m.n === 2 ? 2 : 4, mine: null, picks: new Map(), ended: false, right: null, tally: null, small: false };
         if (this.maker.open) this.maker.close();
-        this.onNote(name + ' ' + t('n.quiz'));
+        this.onAsk(name, p.identity, this.now.id);
       } else if (!quiz || quiz.id !== m.id) return;
       else if (m.k === 'pick') {
         if (!this.asker || quiz.ended || !option(m.v, quiz.n)) return;
