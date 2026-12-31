@@ -1,47 +1,66 @@
 /**
- * HeliLiveSetup : hộp thử thiết bị trước khi vào phòng, và cũng là phần cài đặt trong lúc gọi.
- * Không tự mở mic hay camera: chỉ mở khi người dùng bấm Thử, và tắt hẳn khi đóng hộp.
+ * HeliLiveSetup : màn hình chuẩn bị trước khi vào phòng, và bộ chỉnh thiết bị dùng chung với phần Cài đặt lúc gọi.
+ * Không tự mở mic hay camera. Bật ở đây nghĩa là: thử ngay, và vào phòng với thiết bị đó đang bật.
  */
 (function () {
   'use strict';
   const { t } = window.HeliLiveText;
+  const Audio = window.HeliLiveAudio;
   const KEY = 'heli_live_devices';
   const KINDS = ['audioinput', 'videoinput', 'audiooutput'];
+  const $ = id => document.getElementById(id);
 
   function load() {
     try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
   }
 
   class HeliLiveSetup {
-    constructor({ dialog, session, onJoin }) {
-      Object.assign(this, { dialog, session, onJoin });
-      this.q = sel => dialog.querySelector(sel);
+    constructor({ session, onJoin, onClose, name }) {
+      Object.assign(this, { session, onJoin, onClose, name });
+      this.want = { audio: false, video: false };
       this.stream = { audio: null, video: null };
+      this.opening = { audio: false, video: false };
       this.room = null;
+      this.shown = false;
+      this.joining = false;
       this.devices = [];
       this.error = null;
-      this.busy = false;
-      this.saved = load();
-      KINDS.forEach(kind => { if (typeof this.saved[kind] === 'string') session.devices[kind] = this.saved[kind]; });
-      session.headphones = this.saved.headphones === true;
-      session.setVolume(this.saved.volume == null ? 1.5 : this.saved.volume);
-      session.setMode(this.saved.mode);
+      this.meter = new Audio.MicMeter();
+      this.test = new Audio.MicTest(() => this.render());
+      this.work = Promise.resolve();
 
-      KINDS.forEach(kind => { this.q('#' + kind).onchange = e => this.choose(kind, e.target.value); });
-      this.q('#tryMic').onclick = () => this.test('audio');
-      this.q('#tryCam').onclick = () => this.test('video');
-      this.q('#trySpeaker').onclick = () => this.beep();
-      this.q('#headphones').onchange = e => this.guard(async () => {
-        this.save('headphones', e.target.checked);
-        await session.setHeadphones(e.target.checked);
-        if (this.stream.audio) await this.open('audio');
-      });
-      this.q('#volume').oninput = e => { session.setVolume(e.target.value); this.save('volume', session.volume); this.render(); };
-      this.q('#mode').onchange = e => { session.setMode(e.target.value); this.save('mode', session.mode); this.render(); };
-      this.q('#enter').onclick = () => { const room = this.room; dialog.close(); onJoin(room); };
-      this.q('#closeSetup').onclick = () => dialog.close();
-      dialog.addEventListener('close', () => { this.stop('audio'); this.stop('video'); this.error = null; });
+      const saved = this.saved = load();
+      KINDS.forEach(kind => { if (typeof saved[kind] === 'string') session.devices[kind] = saved[kind]; });
+      session.headphones = saved.headphones === true;
+      if (Audio.PROFILES.includes(saved.voice)) session.profile = saved.voice;
+      session.setVolume(saved.volume == null ? 1.5 : saved.volume);
+      session.setMode(saved.mode);
+
+      $('preMic').onclick = () => this.toggle('audio');
+      $('preCam').onclick = () => this.toggle('video');
+      $('enter').onclick = () => this.enter();
+      $('closeSetup').onclick = () => { this.hide(); this.onClose(); };
+      KINDS.forEach(kind => { $(kind).onchange = e => this.change(kind, e.target.value, () => session.selectDevice(kind, e.target.value)); });
+      $('headphones').onchange = e => this.change('headphones', e.target.checked, () => session.setHeadphones(e.target.checked));
+      document.querySelectorAll('[name=voice]').forEach(r => { r.onchange = () => this.change('voice', r.value, () => session.setProfile(r.value)); });
+      $('volume').oninput = e => { session.setVolume(e.target.value); this.save('volume', session.volume); this.render(); };
+      $('mode').onchange = e => { session.setMode(e.target.value); this.save('mode', session.mode); this.render(); };
+      $('trySpeaker').onclick = () => this.guard(() => this.beep());
+      $('testRun').onclick = () => {
+        if (this.test.state === 'recording') return this.test.stop();
+        const track = this.micTrack;
+        if (track) this.test.start(track);
+      };
+      $('testPlay').onclick = () => (this.test.state === 'playing' ? this.test.pause() : this.guard(() => this.test.play(session.devices.audiooutput)));
+      $('testClear').onclick = () => this.test.clear();
       if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => this.list());
+    }
+
+    /** Mic đang thu thật: ở màn hình chuẩn bị là luồng thử, trong phòng là chính luồng đang gửi. */
+    get micTrack() {
+      if (this.stream.audio) return this.stream.audio.getAudioTracks()[0];
+      const p = this.session.room && this.session.room.localParticipant;
+      return p && p.isMicrophoneEnabled ? this.session.micTrack : null;
     }
 
     save(key, value) {
@@ -49,12 +68,32 @@
       try { localStorage.setItem(KEY, JSON.stringify(this.saved)); } catch (e) { /* bỏ qua */ }
     }
 
-    async show(room) {
+    /** Người dùng đã bật mic, camera chưa, kể cả khi thiết bị còn đang mở. Vào phòng theo ý này, không theo thiết bị. */
+    show(room) {
+      this.want = { audio: false, video: false };
       this.room = room || null;
       this.error = null;
-      if (!this.dialog.open) this.dialog.showModal();
+      this.shown = true;
       this.render();
-      await this.list();
+      return this.list();
+    }
+    hide() {
+      this.shown = false;
+      this.test.clear();
+      this.stop('audio'); this.stop('video');
+      this.meter.release();
+    }
+
+    async enter() {
+      if (this.joining || !this.room) return;
+      const start = { mic: this.want.audio, cam: this.want.video };
+      this.joining = true; this.error = null;
+      this.test.clear();
+      this.render();
+      try { await this.onJoin(this.room, start); }
+      catch (err) { if (err.code !== 'cancelled') { this.error = err.code || 'other'; this.detail = err.detail || ''; } }
+      this.joining = false;
+      this.render();
     }
 
     async list() {
@@ -63,108 +102,138 @@
     }
 
     async guard(action) {
-      if (this.busy) return;
-      this.busy = true; this.error = null; this.render();
+      this.error = null;
       try { await action(); } catch (err) { this.error = err.code || window.HeliLiveSession.mediaCode(err); }
-      this.busy = false; this.render();
+      this.render();
     }
 
-    choose(kind, id) {
-      return this.guard(async () => {
-        this.save(kind, id);
-        await this.session.selectDevice(kind, id);
-        if (kind === 'audioinput' && this.stream.audio) await this.open('audio');
-        if (kind === 'videoinput' && this.stream.video) await this.open('video');
-      });
+    /** Đổi thiết bị hay chế độ: xếp hàng để không bao giờ có hai mic cùng mở. */
+    change(key, value, apply) {
+      this.save(key, value);
+      this.test.clear();
+      this.work = this.work.then(() => this.guard(async () => {
+        await apply();
+        if (key === 'videoinput') { if (this.shown && this.want.video) await this.open('video'); }
+        else if (key !== 'audiooutput' && this.shown && this.want.audio) await this.open('audio');
+      }));
+      return this.work;
     }
 
-    test(what) { return this.guard(async () => { if (this.stream[what]) this.stop(what); else await this.open(what); }); }
+    toggle(what) {
+      if (this.opening[what]) return;
+      if (this.stream[what]) { if (what === 'audio') this.test.clear(); this.want[what] = false; this.stop(what); this.render(); return; }
+      if (this.want[what]) return; // đang chờ mở
+      this.want[what] = true;
+      this.work = this.work.then(() => this.guard(() => this.open(what)));
+    }
 
     async open(what) {
       this.stop(what);
       if (!navigator.mediaDevices) throw Object.assign(new Error(), { code: 'device_error' });
-      const stream = await navigator.mediaDevices.getUserMedia(what === 'audio' ? { audio: this.session.micOptions() } : { video: this.session.cameraOptions() });
-      if (!this.dialog.open) { stream.getTracks().forEach(track => track.stop()); return; } // đóng hộp lúc còn đang hỏi quyền
-      this.stream[what] = stream;
-      if (what === 'video') this.q('#preview').srcObject = stream;
-      else this.meter(stream);
+      this.opening[what] = true; this.render();
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia(what === 'audio' ? { audio: this.session.micOptions() } : { video: this.session.cameraOptions() });
+        if (!this.shown) { stream.getTracks().forEach(track => track.stop()); return; } // rời đi lúc còn đang hỏi quyền
+        this.stream[what] = stream;
+        stream.getTracks()[0].addEventListener('ended', () => { if (this.stream[what] === stream) { this.want[what] = false; this.stop(what); this.error = 'device_not_found'; this.render(); } });
+        if (what === 'video') $('preview').srcObject = stream;
+      } catch (err) { this.want[what] = false; throw err; }
+      finally { this.opening[what] = false; }
       await this.list(); // có quyền rồi trình duyệt mới cho biết tên thiết bị
     }
 
     stop(what) {
       const stream = this.stream[what];
-      if (stream) stream.getTracks().forEach(track => track.stop());
       this.stream[what] = null;
-      if (what === 'video') this.q('#preview').srcObject = null;
-      if (what === 'audio' && this.audio) { this.audio.close().catch(() => {}); this.audio = null; this.q('#level').value = 0; }
-    }
-
-    meter(stream) {
-      const audio = this.audio = new AudioContext();
-      const analyser = audio.createAnalyser();
-      analyser.fftSize = 1024;
-      audio.createMediaStreamSource(stream).connect(analyser);
-      const data = new Float32Array(analyser.fftSize);
-      const draw = () => {
-        if (this.audio !== audio) return;
-        analyser.getFloatTimeDomainData(data);
-        const rms = Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length);
-        this.q('#level').value = Math.min(1, rms * 6);
-        setTimeout(draw, 80);
-      };
-      draw();
+      if (stream) stream.getTracks().forEach(track => track.stop());
+      if (what === 'video') $('preview').srcObject = null;
     }
 
     /** Hai nốt ngắn phát ra đúng loa đang chọn. */
-    beep() {
-      return this.guard(async () => {
-        const audio = new AudioContext();
-        const out = audio.createMediaStreamDestination();
-        const gain = audio.createGain();
-        gain.gain.value = 0.2;
-        gain.connect(out);
-        [[523, 0], [659, 0.25]].forEach(([hz, at]) => {
-          const note = audio.createOscillator();
-          note.frequency.value = hz;
-          note.connect(gain); note.start(audio.currentTime + at); note.stop(audio.currentTime + at + 0.22);
-        });
-        const player = new Audio();
-        player.srcObject = out.stream;
-        const id = this.session.devices.audiooutput;
-        if (id && player.setSinkId) await player.setSinkId(id).catch(() => {}); // loa đã rút: phát ở loa mặc định
-        await player.play();
-        setTimeout(() => { player.srcObject = null; audio.close().catch(() => {}); }, 900);
+    async beep() {
+      const audio = new AudioContext();
+      const out = audio.createMediaStreamDestination();
+      const gain = audio.createGain();
+      gain.gain.value = 0.2;
+      gain.connect(out);
+      [[523, 0], [659, 0.25]].forEach(([hz, at]) => {
+        const note = audio.createOscillator();
+        note.frequency.value = hz;
+        note.connect(gain); note.start(audio.currentTime + at); note.stop(audio.currentTime + at + 0.22);
       });
+      const player = new window.Audio();
+      player.srcObject = out.stream;
+      const id = this.session.devices.audiooutput;
+      if (id && player.setSinkId) await player.setSinkId(id).catch(() => {}); // loa đã rút: phát ở loa mặc định
+      await player.play();
+      $('trySpeaker').classList.add('ringing');
+      setTimeout(() => { $('trySpeaker').classList.remove('ringing'); player.srcObject = null; audio.close().catch(() => {}); }, 900);
+    }
+
+    /** Gọi theo khung hình khi màn hình chuẩn bị đang mở. */
+    drawMeter() {
+      const track = this.stream.audio && this.stream.audio.getAudioTracks()[0];
+      this.meter.follow(track);
+      const level = this.meter.read();
+      $('level').style.setProperty('--lv', level.toFixed(3));
+      const step = Math.round(level * 10) * 10;
+      if (this.step !== step) { this.step = step; $('level').setAttribute('aria-valuenow', step); }
+      const hint = track ? 'w.' + (this.meter.warning() || 'ok') : 'w.off';
+      const text = t(this.opening.audio ? 'opening' : hint);
+      if ($('micHint').textContent !== text) { $('micHint').textContent = text; $('micHint').className = /clipped|dead|quiet/.test(hint) ? 'warn' : ''; }
     }
 
     render() {
-      const inCall = this.session.state !== 'idle';
-      this.q('#setupTitle').textContent = this.room ? this.room.title : t('settings');
-      this.q('#tests').hidden = inCall;
-      this.q('#micTest').hidden = inCall;
-      this.q('#setupNote').hidden = !this.room;
-      this.q('#enter').hidden = !this.room || inCall;
-      this.q('#preview').hidden = !this.stream.video;
-      this.q('#tryCam').textContent = t(this.stream.video ? 'stopCam' : 'tryCam');
-      this.q('#tryMic').textContent = t(this.stream.audio ? 'stopMic' : 'tryMic');
-      this.q('#setupError').hidden = !this.error;
-      this.q('#setupError').textContent = this.error ? t('e.' + this.error) : '';
-      ['#tryCam', '#tryMic', '#trySpeaker', '#headphones', ...KINDS.map(k => '#' + k)].forEach(id => { this.q(id).disabled = this.busy; });
-      this.q('#speakerRow').hidden = !('setSinkId' in HTMLMediaElement.prototype);
+      const s = this.session;
+      const inCall = s.state === 'connected' || s.state === 'reconnecting';
+      $(inCall ? 'settingsSlot' : 'deviceSlot').contains($('devices')) || $(inCall ? 'settingsSlot' : 'deviceSlot').append($('devices'));
+      $('setupTitle').textContent = this.room ? this.room.title : t('check');
+      $('setupMeta').textContent = [this.room && this.room.topic, this.name()].filter(Boolean).join(' · ');
+      $('enter').hidden = !this.room;
+      $('enter').firstElementChild.textContent = t(this.joining ? 'connecting' : 'enter');
+      $('enter').disabled = this.joining;
+      $('prejoin').classList.toggle('joining', this.joining);
+      for (const [id, what, key] of [['preMic', 'audio', 'preMic'], ['preCam', 'video', 'preCam']]) {
+        const on = Boolean(this.stream[what]);
+        $(id).setAttribute('aria-pressed', String(on));
+        $(id).setAttribute('aria-busy', String(this.opening[what]));
+        $(id).querySelector('.lb').textContent = t(this.opening[what] ? 'opening' : key + (on ? 'On' : 'Off'));
+      }
+      $('preview').hidden = !this.stream.video;
+      $('lensOff').hidden = Boolean(this.stream.video);
+      $('lensNote').textContent = t('lensOff');
+      $('myFace').textContent = (this.name() || 'H').trim().split(/\s+/).pop().charAt(0).toUpperCase();
+
+      $('speakerRow').hidden = !s.canPickSpeaker;
       KINDS.forEach(kind => {
-        const select = this.q('#' + kind);
+        const select = $(kind);
         const list = this.devices.filter(d => d.kind === kind && d.deviceId);
         const options = [['', t('auto')], ...list.filter(d => d.deviceId !== 'default').map((d, i) => [d.deviceId, d.label || t(kind) + ' ' + (i + 1)])];
         const key = JSON.stringify(options);
         if (select.dataset.key !== key) { select.dataset.key = key; select.replaceChildren(...options.map(([value, text]) => new Option(text, value))); }
-        const id = this.session.devices[kind] || '';
+        const id = s.devices[kind] || '';
         select.value = options.some(o => o[0] === id) ? id : '';
       });
-      this.q('#headphones').checked = this.session.headphones;
-      this.q('#volume').value = this.session.volume;
-      this.q('#volumeText').textContent = Math.round(this.session.volume * 100) + '%';
-      this.q('#mode').value = this.session.mode;
-      [...this.q('#mode').options].forEach(o => { o.textContent = t('mode.' + o.value); });
+      document.querySelectorAll('[name=voice]').forEach(r => { r.checked = r.value === s.profile; });
+      const track = this.micTrack;
+      const refused = track ? Audio.inspect(track, s.micOptions()).refused : [];
+      $('refused').hidden = !refused.length;
+      $('refused').textContent = refused.length ? t('refused') + ' ' + refused.map(k => t(k)).join(', ') + '.' : '';
+      $('headphones').checked = s.headphones;
+      $('volume').value = s.volume;
+      $('volumeText').textContent = Math.round(s.volume * 100) + '%';
+      $('mode').value = s.mode;
+      [...$('mode').options].forEach(o => { o.textContent = t('mode.' + o.value); });
+
+      const state = this.test.state;
+      $('micTest').hidden = !this.test.supported;
+      $('testNote').textContent = t(state === 'recording' ? 'testRec' : state === 'ready' ? 'testReady' : state === 'playing' ? 'testPlaying' : track ? 'testIdle' : 'testNoMic');
+      $('testRun').textContent = t(state === 'recording' ? 'testStop' : state === 'idle' ? 'testStart' : 'testAgain');
+      $('testRun').disabled = !track && state !== 'recording';
+      $('testRun').classList.toggle('rec', state === 'recording');
+      $('testPlay').hidden = $('testClear').hidden = !(state === 'ready' || state === 'playing');
+      $('testPlay').textContent = t(state === 'playing' ? 'testPause' : 'testPlay');
+      if (this.onRender) this.onRender();
     }
   }
 

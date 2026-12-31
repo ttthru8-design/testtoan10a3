@@ -1,5 +1,7 @@
 /**
- * HeliLiveStage : vẽ người trong phòng. Lưới theo trang, khung lớn cho màn hình chia sẻ hoặc người được ghim.
+ * HeliLiveStage : xếp người trong phòng.
+ *   Lưới: ô to nhất có thể theo số người và khung còn lại, không cố định hai cột.
+ *   Tâm điểm: màn hình chia sẻ, người được ghim, hoặc (điện thoại, từ 3 người) người đang nói; số còn lại thu vào dải nhỏ.
  * Camera không nằm trên trang đang xem thì không gắn vào trang, nên LiveKit ngừng tải hình đó.
  */
 (function () {
@@ -7,6 +9,8 @@
   const LK = window.LivekitClient;
   const Source = LK.Track.Source;
   const { t } = window.HeliLiveText;
+  const GAP = 10, WIDE = 16 / 9;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   function el(tag, className, ...children) {
     const node = document.createElement(tag);
@@ -14,19 +18,43 @@
     node.append(...children);
     return node;
   }
+  function icon(name) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    const use = document.createElementNS(NS, 'use');
+    svg.setAttribute('class', 'i'); svg.setAttribute('aria-hidden', 'true');
+    use.setAttribute('href', '#i-' + name);
+    svg.append(use);
+    return svg;
+  }
+  const initial = name => name.trim().split(/\s+/).pop().charAt(0).toUpperCase();
+
+  /** Chọn số cột cho ô to nhất. */
+  function bestGrid(n, width, height) {
+    const tall = width > height ? 4 / 3 : 0.8; // máy tính: không cắt mất đầu người; điện thoại đứng: cho phép ô cao
+    let best = { w: 0, h: 0, area: -1 };
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      let w = (width - GAP * (cols - 1)) / cols, h = (height - GAP * (rows - 1)) / rows;
+      if (w / h > WIDE) w = h * WIDE;
+      if (w / h < tall) h = w / tall;
+      if (w * h > best.area + 1) best = { w: Math.floor(w), h: Math.floor(h), area: w * h };
+    }
+    return best;
+  }
 
   class HeliLiveStage {
-    constructor({ stage, tiles, speakers, pager, onChange }) {
-      Object.assign(this, { stage, tiles, speakers, pager, onChange });
+    constructor({ room, stage, tiles, speakers, pager, onChange }) {
+      Object.assign(this, { room, stage, tiles, speakers, pager, onChange });
       this.elements = new Map(); // track → phần tử, mỗi track đúng một
-      this.boxes = new Map();    // identity → ô trong lưới
-      this.shared = new Map();   // khóa → khung lớn
+      this.boxes = new Map();    // identity → ô
+      this.shared = new Map();   // identity → khung màn hình chia sẻ
       this.order = [];           // thứ tự ổn định của người khác
       this.spoke = new Map();    // identity → lần nói gần nhất
       this.page = 0;
       this.pinned = null;
       this.visible = 0;
-      this.prev = el('button'); this.next = el('button'); this.where = el('span');
+      this.prev = el('button', 'ghost'); this.next = el('button', 'ghost'); this.where = el('span');
       this.prev.type = this.next.type = 'button';
       this.prev.textContent = '‹'; this.next.textContent = '›';
       this.prev.onclick = () => { this.page -= 1; onChange(); };
@@ -35,18 +63,13 @@
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') this.shared.forEach(box => { if (box.node.classList.contains('fill')) this.fullscreen(box.node); });
       });
-      window.addEventListener('resize', onChange);
+      new ResizeObserver(() => { if (room.offsetParent) onChange(); }).observe(room);
     }
 
-    /** Số ô mỗi trang theo cỡ màn hình; có khung lớn thì lưới thu thành một hàng. */
-    pageSize(big) {
-      const phone = Math.min(innerWidth, innerHeight) < 600;
-      if (big) return phone ? 3 : 5;
-      return phone ? 4 : 9;
-    }
+    get phone() { return Math.min(innerWidth, innerHeight) < 600; }
 
     /** Ai đang nói mà nằm ở trang sau thì đổi chỗ với người im lặng lâu nhất ở trang đầu. */
-    arrange(others, size) {
+    arrange(others, seats) {
       const ids = new Set(others.map(p => p.identity));
       this.order = this.order.filter(id => ids.has(id));
       others.forEach(p => {
@@ -54,7 +77,6 @@
         if (p.isSpeaking) this.spoke.set(p.identity, Date.now());
       });
       this.spoke.forEach((at, id) => { if (!ids.has(id)) this.spoke.delete(id); });
-      const seats = Math.max(1, size - 1); // một ô dành cho chính mình
       others.filter(p => p.isSpeaking).forEach(p => {
         const from = this.order.indexOf(p.identity);
         if (from < seats) return;
@@ -71,18 +93,18 @@
       return node.requestFullscreen().catch(fill);
     }
 
-    bigBox(key, label) {
-      let box = this.shared.get(key);
+    screenBox(p) {
+      let box = this.shared.get(p.identity);
       if (!box) {
-        box = { node: el('figure', 'shared'), title: el('span'), full: el('button') };
+        box = { node: el('figure', 'shared'), title: el('span'), full: el('button', 'pill small') };
         box.full.type = 'button';
         box.full.onclick = () => this.fullscreen(box.node);
         box.node.ondblclick = () => this.fullscreen(box.node);
         box.node.append(el('figcaption', '', box.title, box.full));
         this.stage.append(box.node);
-        this.shared.set(key, box);
+        this.shared.set(p.identity, box);
       }
-      box.title.textContent = label;
+      box.title.textContent = t('sharedBy') + ' ' + (p.name || p.identity);
       box.full.textContent = t(box.node.classList.contains('fill') ? 'small' : 'full');
       return box.node;
     }
@@ -92,16 +114,18 @@
       if (!box) {
         box = { node: el('button', 'tile'), face: el('span', 'face'), name: el('span', 'name'), net: el('span', 'net') };
         box.node.type = 'button';
-        box.node.append(box.face, el('span', 'cap', box.name, box.net));
+        box.node.append(box.face, el('span', 'cap', icon('mic'), box.name, box.net));
+        box.node.querySelector('.i').append(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'use')));
+        box.node.querySelector('.i').lastChild.setAttribute('href', '#i-slash');
         box.node.onclick = () => { this.pinned = this.pinned === p.identity ? null : p.identity; this.onChange(); };
         this.boxes.set(p.identity, box);
       }
       const name = p.name || p.identity;
       const weak = p.connectionQuality === 'poor' || p.connectionQuality === 'lost';
-      box.face.textContent = name.trim().split(/\s+/).pop().charAt(0).toUpperCase();
+      box.face.textContent = initial(name);
       box.name.textContent = name + (p.isLocal ? ' (' + t('you') + ')' : '');
       box.net.textContent = weak ? t('weak') : '';
-      box.node.classList.toggle('speaking', p.isSpeaking);
+      box.node.classList.toggle('speaking', p.isSpeaking && p.isMicrophoneEnabled);
       box.node.classList.toggle('muted', !p.isMicrophoneEnabled);
       box.node.setAttribute('aria-pressed', String(this.pinned === p.identity));
       box.node.setAttribute('aria-label', [box.name.textContent, t(p.isMicrophoneEnabled ? 'tMicOn' : 'tMicOff'), t(p.isCameraEnabled ? 'tCamOn' : 'tCamOff'), weak ? t('weak') : '', t('pin')].filter(Boolean).join(', '));
@@ -117,64 +141,93 @@
         const pub = p.getTrackPublication(source);
         return pub && pub.track && !pub.isMuted ? pub.track : null;
       };
+      const before = this.positions();
       const wanted = new Map();
-      const big = new Set();
 
-      // Khung lớn: màn hình được chia sẻ trước, không có thì tới người được ghim
-      others.forEach(p => {
-        const track = video(p, Source.ScreenShare);
-        if (!track) return;
-        big.add('screen:' + p.identity);
-        wanted.set(track, { node: this.bigBox('screen:' + p.identity, t('sharedBy') + ' ' + (p.name || p.identity)), mirror: false });
-      });
-      const pinned = byId.get(this.pinned);
-      const pinnedCam = !big.size && pinned && (pinned.isLocal || !audioOnly) && video(pinned, Source.Camera);
-      if (pinnedCam) {
-        big.add('cam:' + this.pinned);
-        wanted.set(pinnedCam, { node: this.bigBox('cam:' + this.pinned, pinned.name || pinned.identity), mirror: pinned.isLocal && mirror });
+      const sharing = others.filter(p => video(p, Source.ScreenShare));
+      sharing.forEach(p => wanted.set(video(p, Source.ScreenShare), { node: this.screenBox(p), mirror: false }));
+
+      // Tâm điểm khi không có màn hình chia sẻ
+      others.forEach(p => { if (p.isSpeaking) this.spoke.set(p.identity, Date.now()); });
+      let focus = null;
+      if (!sharing.length && everyone.length > 1) {
+        const latest = [...this.spoke].filter(([id]) => byId.has(id)).sort((a, b) => b[1] - a[1])[0];
+        focus = byId.get(this.pinned) || (this.phone && everyone.length > 2 ? byId.get(latest ? latest[0] : others[0].identity) : null);
       }
+      const big = sharing.length > 0 || Boolean(focus);
+      const side = big && this.room.clientWidth / Math.max(1, this.room.clientHeight) > 1.5; // khung rộng: dải nhỏ đứng bên phải
+      const size = big ? (this.phone ? 3 : side ? 4 : 5) : this.phone ? 4 : 9;
+      this.arrange(others, Math.max(1, size - 1));
 
-      const size = this.pageSize(big.size > 0);
-      this.arrange(others, size);
-      const line = room ? [room.localParticipant, ...this.order.map(id => byId.get(id))] : [];
+      const line = room ? [room.localParticipant, ...this.order.map(id => byId.get(id))].filter(p => p !== focus) : [];
       const pages = Math.max(1, Math.ceil(line.length / size));
       this.page = Math.min(Math.max(0, this.page), pages - 1);
       const shown = line.slice(this.page * size, (this.page + 1) * size);
-      this.visible = shown.length;
+      this.visible = shown.length + (focus ? 1 : 0);
 
-      const nodes = shown.map(p => {
+      const place = p => {
         const node = this.tile(p);
         const cam = (p.isLocal || !audioOnly) && video(p, Source.Camera);
-        if (cam && !wanted.has(cam)) wanted.set(cam, { node, mirror: p.isLocal && mirror });
+        if (cam) wanted.set(cam, { node, mirror: p.isLocal && mirror });
         return node;
+      };
+      const nodes = shown.map(place);
+      const main = focus ? place(focus) : null;
+      this.boxes.forEach((box, id) => { if (!byId.has(id)) { box.node.remove(); this.boxes.delete(id); } });
+      this.shared.forEach((box, id) => {
+        if (sharing.some(p => p.identity === id)) return;
+        if (document.fullscreenElement === box.node) document.exitFullscreen().catch(() => {});
+        box.node.remove(); this.shared.delete(id);
       });
-      this.boxes.forEach((box, id) => { if (!byId.has(id)) this.boxes.delete(id); });
       // Chỉ đụng DOM khi thứ tự thật sự đổi, để hình không chớp và không mất tiêu điểm bàn phím
+      const oldMain = this.stage.querySelector(':scope > .tile');
+      const focused = document.activeElement;
+      if (oldMain !== main) { if (oldMain) oldMain.remove(); if (main) this.stage.prepend(main); }
       if (nodes.length !== this.tiles.children.length || nodes.some((n, i) => this.tiles.children[i] !== n)) this.tiles.replaceChildren(...nodes);
+      if (focused !== document.activeElement && focused.isConnected && focused.classList.contains('tile')) focused.focus();
 
       others.forEach(p => p.trackPublications.forEach(pub => {
         if (pub.track && pub.track.kind === 'audio') wanted.set(pub.track, { node: this.speakers, mirror: false });
       }));
       this.attach(wanted);
 
-      this.shared.forEach((box, key) => {
-        if (big.has(key)) return;
-        if (document.fullscreenElement === box.node) document.exitFullscreen().catch(() => {});
-        box.node.remove(); this.shared.delete(key);
-      });
-
-      const portrait = innerHeight > innerWidth;
-      const n = shown.length;
-      const cols = big.size ? size : n === 1 ? 1 : portrait && innerWidth < 600 ? (n < 3 ? 1 : 2) : n < 5 ? 2 : 3;
-      this.tiles.style.setProperty('--cols', cols);
-      this.tiles.parentNode.classList.toggle('has-stage', big.size > 0);
+      this.room.className = big ? (side ? 'big side' : 'big') : '';
       this.pager.hidden = pages < 2;
       this.prev.disabled = this.page === 0;
       this.next.disabled = this.page === pages - 1;
       this.prev.setAttribute('aria-label', t('prevPage'));
       this.next.setAttribute('aria-label', t('nextPage'));
       this.where.textContent = (this.page + 1) + ' / ' + pages;
-      return line.length;
+      if (!big && nodes.length) {
+        const g = bestGrid(nodes.length, this.tiles.clientWidth, this.tiles.clientHeight);
+        this.tiles.style.setProperty('--w', g.w + 'px');
+        this.tiles.style.setProperty('--h', g.h + 'px');
+      }
+      this.glide(before, nodes.concat(main || []));
+      return everyone.length;
+    }
+
+    /* ---------- Chuyển chỗ mượt: ghi vị trí cũ rồi trượt tới vị trí mới ---------- */
+    positions() {
+      const map = new Map();
+      if (calm.matches || !this.room.offsetParent) return map;
+      this.boxes.forEach(({ node }) => { if (node.isConnected) map.set(node, node.getBoundingClientRect()); });
+      return map;
+    }
+    glide(before, nodes) {
+      if (calm.matches || !this.room.offsetParent) return;
+      const signature = nodes.map(n => n.offsetLeft + ',' + n.offsetTop + ',' + n.offsetWidth).join('|') + this.room.clientWidth + 'x' + this.room.clientHeight;
+      if (signature === this.signature) return;
+      const resized = this.box && this.box !== this.room.clientWidth + 'x' + this.room.clientHeight;
+      this.box = this.room.clientWidth + 'x' + this.room.clientHeight;
+      this.signature = signature;
+      const ease = { duration: 260, easing: 'cubic-bezier(.2,.7,.1,1)' };
+      nodes.forEach(node => {
+        const a = before.get(node), b = node.getBoundingClientRect();
+        if (!a) { node.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], ease); return; }
+        if (resized || !b.width || (Math.abs(a.left - b.left) < 2 && Math.abs(a.top - b.top) < 2 && Math.abs(a.width - b.width) < 2)) return;
+        node.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], ease);
+      });
     }
 
     attach(wanted) {
@@ -190,13 +243,12 @@
           this.elements.set(track, node);
         }
         node.classList.toggle('mirror', host.mirror);
-        if (node.parentNode !== host.node) {
-          host.node.prepend(node);
-          if (track.kind === 'video') node.play().catch(() => {}); // chuyển chỗ trong trang làm video dừng
-        }
+        if (node.parentNode !== host.node) host.node.prepend(node);
+        if (track.kind === 'video' && node.paused) node.play().catch(() => {}); // chuyển chỗ trong trang làm video dừng
       });
     }
   }
 
+  Object.assign(HeliLiveStage, { icon, initial, bestGrid });
   window.HeliLiveStage = HeliLiveStage;
 })();

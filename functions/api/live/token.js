@@ -25,7 +25,7 @@ export const onRequest = endpoint(['room'], async ctx => {
       canSubscribe: true,
       canPublish: true,
       canPublishSources: ['camera', 'microphone', 'screen_share'],
-      canPublishData: false,
+      canPublishData: true, // tin nhắn trong phòng; người gửi do LiveKit xác nhận, không lưu lại
       canUpdateOwnMetadata: false
     },
     roomConfig: { maxParticipants: Number(seat.max_participants) || 40, emptyTimeout: 60, departureTimeout: 30 }

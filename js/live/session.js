@@ -5,12 +5,15 @@
  *   await s.join('<uuid phòng>');  await s.setMic(true);  await s.leave();
  *
  * Trạng thái: idle → connecting → connected ⇄ reconnecting → idle
- * Mic và camera luôn tắt khi vào phòng, chỉ bật khi người dùng bấm.
+ * Mic và camera tắt khi vào phòng, trừ khi người dùng đã tự bật ở màn hình chuẩn bị.
  */
 (function () {
   'use strict';
   const LK = window.LivekitClient;
+  const Audio = window.HeliLiveAudio;
   const TOKEN_URL = '/api/live/token';
+  const CHAT_TOPIC = 'heli-chat';
+  const CHAT_MAX = 500;
 
   class LiveError extends Error {
     constructor(code, detail) { super(code); this.code = code; this.detail = detail || ''; }
@@ -28,16 +31,19 @@
   const RECOVER_AFTER_MS = 20000; // mạng khá lại bấy lâu mới nâng, tránh nhảy qua nhảy lại
 
   class HeliLiveSession {
-    constructor({ getAccessToken, onChange, onNote }) {
+    constructor({ getAccessToken, onChange, onNote, onChat }) {
       this.getAccessToken = getAccessToken;
       this.onChange = onChange || (() => {});
       this.onNote = onNote || (() => {});
+      this.onChat = onChat || (() => {});
       this.state = 'idle';
       this.room = null;
       this.abort = null;
       this.endReason = null;
       this.volume = 1.5;
       this.headphones = false;
+      this.profile = 'balanced';
+      this.micWork = Promise.resolve(); // các lần đổi mic xếp hàng, không bao giờ mở hai mic
       this.devices = { audioinput: '', videoinput: '', audiooutput: '' }; // rỗng = trình duyệt tự chọn
       this.facing = 'user';
       this.mode = 'auto'; // auto | save (hình nhỏ) | audio (chỉ nghe, vẫn thấy màn hình chia sẻ)
@@ -67,7 +73,8 @@
       return body;
     }
 
-    async join(roomName) {
+    /** start: { mic, cam } người dùng đã tự bật trước khi vào. */
+    async join(roomName, start = {}) {
       if (this.state !== 'idle') return; // chặn bấm đúp và kết nối trùng
       const abort = this.abort = new AbortController();
       this.endReason = null;
@@ -82,7 +89,8 @@
           disconnectOnPageLeave: true,
           stopLocalTrackOnUnpublish: true,
           publishDefaults: {
-            stopMicTrackOnMute: true, // tắt mic là nhả hẳn thiết bị
+            // Tắt tiếng thì ngừng gửi nhưng giữ thiết bị. Nhả ra rồi mở lại làm mất 0,4-1,1 giây đầu câu.
+            stopMicTrackOnMute: false,
             audioPreset: { maxBitrate: 64000 },
             dtx: false, // gửi tiếng liên tục, không nuốt chữ đầu câu sau khoảng lặng
             // Giữ hình ở mức vừa phải để mạng nhà không nghẽn làm tiếng bị trễ và đứt
@@ -100,6 +108,7 @@
         await room.connect(ticket.serverUrl, ticket.token);
         if (abort.signal.aborted) throw new LiveError('cancelled');
         this.applyReceive();
+        this.joinedAt = Date.now();
         this.set('connected');
       } catch (err) {
         await this.dispose(room);
@@ -107,6 +116,10 @@
         if (err instanceof LiveError) throw err;
         throw new LiveError(abort.signal.aborted ? 'cancelled' : 'connect_failed');
       }
+      // Thiết bị lỗi thì vẫn ở trong phòng; báo lỗi đầu tiên cho giao diện
+      const opened = await Promise.allSettled([start.mic && this.setMic(true), start.cam && this.setCamera(true)]);
+      const failed = opened.find(o => o.status === 'rejected');
+      if (failed) throw failed.reason;
     }
 
     listen(room) {
@@ -120,6 +133,13 @@
       [E.TrackPublished, E.TrackSubscribed].forEach(ev => room.on(ev, mine(() => this.applyReceive())));
       room.on(E.ParticipantConnected, mine(p => this.onNote('joined', p.name || p.identity)));
       room.on(E.ParticipantDisconnected, mine(p => this.onNote('left', p.name || p.identity)));
+      room.on(E.DataReceived, mine((bytes, p, kind, topic) => {
+        if (topic !== CHAT_TOPIC || !p) return; // tên người gửi lấy từ LiveKit, không tin nội dung gói
+        let text = '';
+        try { text = new TextDecoder().decode(bytes); } catch (e) { return; }
+        text = text.trim().slice(0, CHAT_MAX);
+        if (text) this.onChat({ id: p.identity, name: p.name || p.identity, text, at: new Date(), mine: false });
+      }));
       room.on(E.TrackSubscriptionFailed, mine(() => this.onNote('subscribe_failed')));
       const lost = mine(() => { if (this.state === 'connected') { this.set('reconnecting'); this.onNote('reconnecting'); } });
       room.on(E.SignalReconnecting, lost);
@@ -142,10 +162,7 @@
       catch (err) { throw new LiveError(mediaCode(err)); }
       finally { if (this.room === room) this.onChange(); else this.stopLocal(room); } // rời phòng lúc hộp thoại quyền còn mở
     }
-    /** Đeo tai nghe thì không có tiếng vọng, nên tắt khử vọng và khử ồn: hai bộ này hay cắt mất chữ. */
-    micOptions() {
-      return { echoCancellation: !this.headphones, noiseSuppression: !this.headphones, autoGainControl: true, voiceIsolation: false, ...this.pick('audioinput') };
-    }
+    micOptions() { return Audio.micOptions({ profile: this.profile, headphones: this.headphones, deviceId: this.devices.audioinput }); }
     /** Dạng của LiveKit có `resolution`; dạng của trình duyệt có width/height. */
     cameraOptions(forLiveKit) {
       const size = LK.VideoPresets.h540.resolution;
@@ -153,19 +170,30 @@
       return { ...base, ...(this.devices.videoinput ? this.pick('videoinput') : { facingMode: this.facing }) };
     }
     pick(kind) { return this.devices[kind] ? { deviceId: { ideal: this.devices[kind] } } : {}; } // ideal: thiết bị đã rút thì tự dùng cái khác
-    async setMic(on) {
-      await this.setDevice('setMicrophoneEnabled', on, this.micOptions());
+    setMic(on) { return this.queueMic(() => this.setDevice('setMicrophoneEnabled', on, this.micOptions())); }
+    queueMic(work) {
+      const next = this.micWork.then(work);
+      this.micWork = next.catch(() => {});
+      return next;
     }
-    /** Đổi chế độ: thiết lập micro chỉ có tác dụng khi mở lại, nên gỡ track cũ rồi bật lại nếu đang nói. */
-    async setHeadphones(on) {
-      this.headphones = Boolean(on);
-      if (this.state !== 'connected') return;
-      const me = this.room.localParticipant;
-      const pub = me.getTrackPublication(LK.Track.Source.Microphone);
-      if (!pub || !pub.track) return;
-      const talking = me.isMicrophoneEnabled;
-      await me.unpublishTrack(pub.track, true);
-      if (talking && this.state === 'connected') await this.setMic(true);
+    get micPublication() { return this.room ? this.room.localParticipant.getTrackPublication(LK.Track.Source.Microphone) : undefined; }
+    get micTrack() { const pub = this.micPublication; return pub && pub.track ? pub.track.mediaStreamTrack : null; }
+
+    setProfile(profile) { this.profile = Audio.PROFILES.includes(profile) ? profile : 'balanced'; return this.reopenMic(); }
+    setHeadphones(on) { this.headphones = Boolean(on); return this.reopenMic(); }
+    /** Thiết lập mic chỉ có tác dụng khi mở lại. Thay track ngay trong luồng đang gửi nên không sinh ra mic thứ hai. */
+    reopenMic() {
+      return this.queueMic(async () => {
+        if (!this.room) return;
+        const options = this.micOptions();
+        Object.assign(this.room.options.audioCaptureDefaults, options);
+        const pub = this.micPublication;
+        if (!pub || !pub.track) return;
+        const room = this.room;
+        try { await pub.track.restartTrack(options); }
+        catch (err) { throw new LiveError(mediaCode(err)); }
+        finally { if (this.room === room) this.onChange(); else this.stopLocal(room); }
+      });
     }
     setCamera(on) { return this.setDevice('setCameraEnabled', on, this.cameraOptions(true)); }
 
@@ -173,6 +201,7 @@
     async selectDevice(kind, id) {
       this.devices[kind] = id;
       if (kind === 'videoinput') this.facing = 'user';
+      if (kind === 'audioinput') return this.reopenMic();
       if (this.state !== 'connected') return;
       const fallback = kind === 'videoinput' ? await this.firstCamera() : 'default';
       try { if (id || fallback) await this.room.switchActiveDevice(kind, id || fallback, false); }
@@ -239,7 +268,7 @@
       if (this.room) this.room.remoteParticipants.forEach(p => this.applyVolume(p));
     }
     applyVolume(p) {
-      p.audioTrackPublications.forEach(pub => { if (pub.audioTrack) pub.audioTrack.setVolume(this.volume); });
+      p.audioTrackPublications.forEach(pub => { if (pub.audioTrack) Audio.setLoudness(pub.audioTrack, this.volume); });
     }
 
     /** Đo tiếng đang NHẬN: { identity → { rtt, buffer, lost, patched, level, route } } (ms, %, 0..1). */
@@ -279,6 +308,42 @@
       return out;
     }
 
+    /** Đo tiếng đang GỬI đi: { rtt, lost, jitter, kbps } hoặc null khi chưa gửi. */
+    async measureSending() {
+      const pub = this.micPublication;
+      if (!pub || !pub.track) return null;
+      let report;
+      try { report = await pub.track.getRTCStatsReport(); } catch (e) { return null; }
+      if (!report) return null;
+      const out = {};
+      report.forEach(r => {
+        if (r.type === 'remote-inbound-rtp' && r.kind === 'audio') {
+          if (r.roundTripTime != null) out.rtt = Math.round(r.roundTripTime * 1000);
+          if (r.fractionLost != null) out.lost = Math.round(r.fractionLost * 1000) / 10;
+          if (r.jitter != null) out.jitter = Math.round(r.jitter * 1000);
+        }
+        if (r.type === 'outbound-rtp' && r.kind === 'audio') {
+          const old = this.sent;
+          if (old && r.timestamp > old.at && r.bytesSent >= old.bytes) out.kbps = Math.round((r.bytesSent - old.bytes) * 8 / (r.timestamp - old.at));
+          this.sent = { at: r.timestamp, bytes: r.bytesSent };
+        }
+      });
+      return out;
+    }
+
+    /** Tin nhắn chỉ đi qua phòng gọi, không lưu ở đâu cả. */
+    async sendChat(text) {
+      const clean = String(text || '').trim().slice(0, CHAT_MAX);
+      if (!clean) return;
+      if (this.state !== 'connected') throw new LiveError('not_connected');
+      const me = this.room.localParticipant;
+      try { await me.publishData(new TextEncoder().encode(clean), { reliable: true, topic: CHAT_TOPIC }); }
+      catch (e) { throw new LiveError('chat_failed'); }
+      this.onChat({ id: me.identity, name: me.name || me.identity, text: clean, at: new Date(), mine: true });
+    }
+
+    /** Chọn loa phải đổi được cả AudioContext, vì tiếng đi qua Web Audio. */
+    get canPickSpeaker() { return 'setSinkId' in AudioContext.prototype; }
     get canShareScreen() { return Boolean(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia); }
     get needsAudioClick() { return Boolean(this.room && !this.room.canPlaybackAudio); }
     startAudio() { return this.room ? this.room.startAudio() : Promise.resolve(); }
@@ -302,6 +367,7 @@
       if (!room) return;
       if (this.room === room) this.room = null;
       this.previous.clear();
+      this.sent = null;
       this.weak = false;
       this.weakSince = this.fineSince = this.crowd = 0;
       this.stopLocal(room);

@@ -4,76 +4,144 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Heliora: Phòng học trực tuyến</title>
-  <link rel="stylesheet" href="css/live.css?v=2">
+  <meta name="theme-color" content="#070b1a">
+  <title>Heliora Live</title>
+  <link rel="icon" href="images/brand/heliora-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/live.css?v=3">
 </head>
-<body>
-  <header>
-    <h1 data-t="title"></h1>
-    <button type="button" id="lang"></button>
-  </header>
-  <main>
-    <div id="intro">
-      <p class="note" data-t="purpose"></p>
+<body data-view="home">
+  <svg hidden aria-hidden="true"><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4.5 6.5h9a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 16V8a1.5 1.5 0 0 1 1.5-1.5ZM15 11l6-3.5v9L15 13"/></symbol><symbol id="i-slash" viewBox="0 0 24 24"><path d="M4 4l16 16"/></symbol><symbol id="i-screen" viewBox="0 0 24 24"><path d="M4.500 5h15A1.500 1.500 0 0 1 21 6.500v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 15.500v-9A1.500 1.500 0 0 1 4.500 5ZM9 21h6M12 14V8.500M9.500 11 12 8.500 14.500 11"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><path d="M9 11.500a3.250 3.250 0 1 0 0-6.500 3.250 3.250 0 0 0 0 6.500ZM3 19.500a6 6 0 0 1 12 0M16 5.300a3.250 3.250 0 0 1 0 6M17.500 14.300a6 6 0 0 1 3.500 5.200"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.500a7.500 7.500 0 0 1-10.900 6.700L4 19.500l1.400-4.600A7.500 7.500 0 1 1 20 11.500ZM9 10h6M9 13h4"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5"/></symbol><symbol id="i-leave" viewBox="0 0 24 24"><path d="M10 4H5.500A1.500 1.500 0 0 0 4 5.500v13A1.500 1.500 0 0 0 5.500 20H10M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 9.500a8 8 0 0 1 14-2.800L20 9M20 4v5h-5M20 14.500a8 8 0 0 1-14 2.800L4 15M4 20v-5h5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M11 6l-6 6 6 6M5 12h14"/></symbol><symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4ZM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-board" viewBox="0 0 24 24"><path d="M4 5h16v10H4ZM12 15v5M8 20h8M8 9h5"/></symbol><symbol id="i-group" viewBox="0 0 24 24"><path d="M12 10a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM5.500 19a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM18.500 19a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM10.500 9.500 7 14M13.500 9.500 17 14M8 16.500h8"/></symbol></svg>
+  <p id="error" role="alert" hidden></p>
+  <div id="toasts" role="status"></div>
+
+  <!-- Sảnh -->
+  <div id="home">
+    <header class="top">
+      <a class="brand" href="index.html"><img src="images/brand/heliora-mark.svg" alt="" width="34" height="34"><b>Heliora</b><span>Live</span></a>
+      <nav id="nav"><a href="hoc-tap.html" data-t="navLearn"></a><a href="luyen-tap.html" data-t="navPractice"></a></nav>
+      <button type="button" class="ghost" id="lang"></button>
       <p id="account"></p>
-      <p id="signin" hidden><a href="hoc-tap.html" data-t="signin"></a></p>
-      <button type="button" id="check" data-t="check" hidden></button>
-    </div>
-    <p id="error" role="alert" hidden></p>
-    <div id="callHead"><h2 id="roomName"></h2><p id="state" role="status"></p><p id="modeNote" role="status"></p></div>
-    <section id="room" hidden>
-      <div id="stage"></div>
-      <div id="tiles"></div>
-      <div id="pager" hidden></div>
-    </section>
-    <div class="bar" id="controls">
-      <button type="button" id="mic" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span></span></button>
-      <button type="button" id="cam" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v10H4zM15 11l5-3v8l-5-3"/></svg><span></span></button>
-      <button type="button" id="flip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-2l2 2M20 4v5h-5M20 15a8 8 0 0 1-14 2l-2-2M4 20v-5h5"/></svg><span data-t="flip"></span></button>
-      <button type="button" id="screen" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3zM9 21h6M12 14V8M9 11l3-3 3 3"/></svg><span></span></button>
-      <button type="button" id="people" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 19a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 3 5"/></svg><span><span data-t="peopleBtn"></span> <span id="count">0</span></span><b id="waiting"></b></button>
-      <button type="button" id="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4"/></svg><span data-t="settings"></span></button>
-      <button type="button" id="audio" data-t="audio" hidden></button>
-      <button type="button" id="leave" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg><span data-t="leave"></span></button>
-    </div>
-    <aside id="side">
-      <button type="button" id="closeSide" data-t="closeSide" hidden></button>
-      <div id="lobby" hidden></div>
-      <section>
-        <h2 data-t="log"></h2>
-        <ol id="log"></ol>
+    </header>
+    <main class="wrap">
+      <section class="lead">
+        <div class="lead-t">
+          <h1 data-t="lead"></h1>
+          <p data-t="purpose"></p>
+          <p id="signin" hidden><a class="pill main" href="hoc-tap.html" data-t="signin"></a></p>
+          <div class="acts" id="homeActs" hidden>
+            <button type="button" class="pill main" id="create"><svg class="i " aria-hidden="true"><use href="#i-plus"/></svg><span data-t="newRoom"></span></button>
+            <button type="button" class="pill" id="check" data-t="check"></button>
+          </div>
+        </div>
+        <div id="joinSlot"></div>
       </section>
+      <div id="lobby" hidden></div>
+    </main>
+  </div>
+
+  <!-- Chuẩn bị -->
+  <main id="prejoin" hidden>
+    <header class="pre-top">
+      <button type="button" class="ghost" id="closeSetup"><svg class="i " aria-hidden="true"><use href="#i-back"/></svg><span data-t="back"></span></button>
+    </header>
+    <section class="pre-stage">
+      <div id="lens">
+        <video id="preview" autoplay muted playsinline hidden></video>
+        <div id="lensOff"><span class="face" id="myFace"></span><p id="lensNote"></p></div>
+        <div class="lens-bar">
+          <button type="button" class="tb" id="preMic" aria-pressed="false"><svg class="i " aria-hidden="true"><use href="#i-mic"/></svg><svg class="i sl" aria-hidden="true"><use href="#i-slash"/></svg><span class="lb"></span></button>
+          <button type="button" class="tb" id="preCam" aria-pressed="false"><svg class="i " aria-hidden="true"><use href="#i-cam"/></svg><svg class="i sl" aria-hidden="true"><use href="#i-slash"/></svg><span class="lb"></span></button>
+        </div>
+      </div>
+      <div class="meterline"><span data-t="level"></span><div id="level" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><p id="micHint" role="status"></p></div>
+    </section>
+    <section class="pre-side">
+      <h1 id="setupTitle"></h1>
+      <p id="setupMeta"></p>
+      <p id="setupNote" data-t="setupNote"></p>
+      <button type="button" class="pill main big" id="enter"><span></span></button>
+      <div id="deviceSlot"></div>
+    </section>
+  </main>
+
+  <!-- Trong phòng -->
+  <main id="call" hidden>
+    <header id="callHead"><h1 id="roomName"></h1><span id="clock"></span><p id="state" role="status"></p><p id="modeNote" role="status"></p></header>
+    <section id="room"><div id="stage"></div><div id="tiles"></div></section>
+    <div id="pager" hidden></div>
+    <footer id="controls">
+      <button type="button" class="pill main" id="audio" hidden><svg class="i " aria-hidden="true"><use href="#i-speaker"/></svg><span data-t="audio"></span></button>
+      <button type="button" class="tb" id="mic" aria-pressed="false"><svg class="i " aria-hidden="true"><use href="#i-mic"/></svg><svg class="i sl" aria-hidden="true"><use href="#i-slash"/></svg><span class="lb"></span></button>
+      <button type="button" class="tb" id="cam" aria-pressed="false"><svg class="i " aria-hidden="true"><use href="#i-cam"/></svg><svg class="i sl" aria-hidden="true"><use href="#i-slash"/></svg><span class="lb"></span></button>
+      <button type="button" class="tb" id="flip" hidden><svg class="i " aria-hidden="true"><use href="#i-flip"/></svg><span class="lb"></span></button>
+      <button type="button" class="tb" id="screen" aria-pressed="false"><svg class="i " aria-hidden="true"><use href="#i-screen"/></svg><span class="lb"></span></button>
+      <hr>
+      <button type="button" class="tb" id="people" aria-expanded="false" aria-controls="side"><svg class="i " aria-hidden="true"><use href="#i-people"/></svg><b class="badge" id="waiting" hidden></b><i class="num" id="count"></i><span class="lb"></span></button>
+      <button type="button" class="tb" id="chat" aria-expanded="false" aria-controls="side"><svg class="i " aria-hidden="true"><use href="#i-chat"/></svg><b class="badge" id="unread" hidden></b><span class="lb"></span></button>
+      <button type="button" class="tb" id="settings" aria-expanded="false" aria-controls="side"><svg class="i " aria-hidden="true"><use href="#i-settings"/></svg><span class="lb"></span></button>
+      <hr>
+      <button type="button" class="tb" id="leave" ><svg class="i " aria-hidden="true"><use href="#i-leave"/></svg><span class="lb"></span></button>
+    </footer>
+    <aside id="side" hidden aria-labelledby="sideTitle">
+      <header><h2 id="sideTitle"></h2><button type="button" class="ghost" id="closeSide"><svg class="i " aria-hidden="true"><use href="#i-close"/></svg></button></header>
+      <div class="pane" data-pane="people"><div id="manage"></div><h3 data-t="inRoom"></h3><ul id="roster"></ul></div>
+      <div class="pane" data-pane="chat"><p class="hint" data-t="chatNote"></p><ol id="messages" aria-live="polite"></ol>
+        <form id="chatForm"><input id="chatText" maxlength="500" autocomplete="off"><button class="pill main" data-t="send"></button></form></div>
+      <div class="pane" data-pane="settings"><div id="settingsSlot"></div></div>
     </aside>
   </main>
-  <dialog id="setup" aria-labelledby="setupTitle">
-    <h2 id="setupTitle"></h2>
-    <p id="setupNote" data-t="setupNote" hidden></p>
-    <p id="setupError" role="alert" hidden></p>
-    <div id="tests">
-      <video id="preview" autoplay muted playsinline hidden></video>
-      <button type="button" id="tryCam"></button>
+
+  <!-- Bộ chỉnh thiết bị: một bản duy nhất, nằm ở màn hình chuẩn bị hoặc trong cài đặt -->
+  <div id="devices">
+    <label class="field"><span data-t="videoinput"></span><select id="videoinput"></select></label>
+    <label class="field"><span data-t="audioinput"></span><select id="audioinput"></select></label>
+    <label class="field" id="speakerRow"><span data-t="audiooutput"></span><select id="audiooutput"></select></label>
+    <button type="button" class="pill small" id="trySpeaker"><svg class="i " aria-hidden="true"><use href="#i-speaker"/></svg><span data-t="trySpeaker"></span></button>
+    <fieldset id="voice"><legend data-t="voice"></legend>
+      <label><input type="radio" name="voice" value="balanced"><span><b data-t="v.balanced"></b><small data-t="v.balanced.d"></small></span></label>
+      <label><input type="radio" name="voice" value="natural"><span><b data-t="v.natural"></b><small data-t="v.natural.d"></small></span></label>
+      <label><input type="radio" name="voice" value="noise"><span><b data-t="v.noise"></b><small data-t="v.noise.d"></small></span></label>
+      <p id="refused" class="hint" hidden></p>
+    </fieldset>
+    <label class="switch"><input type="checkbox" id="headphones"><span><b data-t="headphones"></b><small data-t="headphones.d"></small></span></label>
+    <div id="micTest"><h3 data-t="testTitle"></h3><p class="hint" id="testNote" role="status"></p>
+      <div class="acts"><button type="button" class="pill small" id="testRun"></button><button type="button" class="pill small" id="testPlay" hidden></button><button type="button" class="pill small" id="testClear" data-t="testClear" hidden></button></div></div>
+    <label class="field"><span><span data-t="volume"></span> <output id="volumeText"></output></span><input type="range" id="volume" min="0" max="3" step="0.25"></label>
+    <label class="field"><span data-t="modeLabel"></span><select id="mode"><option value="auto"></option><option value="save"></option><option value="audio"></option></select></label>
+    <p class="hint" data-t="muteNote"></p>
+    <details id="diag"><summary data-t="details"></summary><dl id="facts"></dl><ol id="log"></ol></details>
+  </div>
+
+  <!-- Tạo phòng -->
+  <dialog id="maker" aria-labelledby="makerTitle"><form method="dialog" id="makerForm">
+    <header><h2 id="makerTitle" data-t="newRoom"></h2><button type="button" class="ghost" id="closeMaker"><svg class="i " aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="kinds" id="kinds" role="radiogroup" aria-labelledby="makerTitle">
+      <label id="kindClass"><input type="radio" name="kind" value="class"><svg class="i " aria-hidden="true"><use href="#i-board"/></svg><b data-t="k.class"></b><small data-t="k.class.d"></small></label>
+      <label id="kindStudy"><input type="radio" name="kind" value="study"><svg class="i " aria-hidden="true"><use href="#i-group"/></svg><b data-t="k.study"></b><small data-t="k.study.d"></small></label>
     </div>
-    <label class="row"><span data-t="videoinput"></span><select id="videoinput"></select></label>
-    <label class="row"><span data-t="audioinput"></span><select id="audioinput"></select></label>
-    <div id="micTest"><button type="button" id="tryMic"></button><label><span data-t="level"></span><meter id="level" min="0" max="1" value="0"></meter></label></div>
-    <div id="speakerRow"><label class="row"><span data-t="audiooutput"></span><select id="audiooutput"></select></label></div>
-    <button type="button" id="trySpeaker" data-t="trySpeaker"></button>
-    <label class="check"><input type="checkbox" id="headphones"> <span data-t="headphones"></span></label>
-    <label class="volume"><span data-t="volume"></span> <output id="volumeText"></output>
-      <input type="range" id="volume" min="0" max="3" step="0.25" value="1.5"></label>
-    <label class="row"><span data-t="modeLabel"></span><select id="mode"><option value="auto"></option><option value="save"></option><option value="audio"></option></select></label>
-    <details><summary data-t="details"></summary><ul id="stats"></ul></details>
-    <div class="bar" id="setupBar"><button type="button" id="enter" class="main" data-t="enter" hidden></button><button type="button" id="closeSetup" data-t="close"></button></div>
-  </dialog>
+    <label class="field"><span data-t="roomTitle"></span><input id="mkTitle" maxlength="80" required autocomplete="off"></label>
+    <div id="mkMore">
+      <label class="field"><span id="mkTopicLabel"></span><input id="mkTopic" maxlength="60" autocomplete="off"></label>
+      <label class="field" id="mkWhenRow"><span data-t="startsAt"></span><input id="mkWhen" type="datetime-local"></label>
+      <label class="switch" id="mkOpenRow"><input type="checkbox" id="mkOpen"><span><b data-t="autoAdmit"></b><small data-t="autoAdmit.d"></small></span></label>
+    </div>
+    <p id="makerError" class="bad" role="alert" hidden></p>
+    <button class="pill main big" id="mkGo"><span></span></button>
+  </form></dialog>
+
   <div id="speakers" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="js/cloud-config.js"></script>
   <script src="js/live/vendor/livekit-client-2.26.3.umd.js"></script>
-  <script src="js/live/text.js?v=2"></script>
-  <script src="js/live/session.js?v=2"></script>
-  <script src="js/live/lobby.js?v=2"></script>
-  <script src="js/live/setup.js?v=2"></script>
-  <script src="js/live/stage.js?v=2"></script>
-  <script src="js/live/page.js?v=2"></script>
+  <script src="js/live/text.js?v=3"></script>
+  <script src="js/live/audio.js?v=3"></script>
+  <script src="js/live/session.js?v=3"></script>
+  <script src="js/live/lobby.js?v=3"></script>
+  <script src="js/live/setup.js?v=3"></script>
+  <script src="js/live/stage.js?v=3"></script>
+  <script src="js/live/page.js?v=3"></script>
 </body>
 </html>
