@@ -2,7 +2,7 @@
  * HeliLiveSession : vòng đời một lần vào phòng LiveKit. Không đụng DOM, không biết giao diện.
  *
  *   const s = new HeliLiveSession({ getAccessToken, onChange, onNote });
- *   await s.join('heliora-poc');  await s.setMic(true);  await s.leave();
+ *   await s.join('<uuid phòng>');  await s.setMic(true);  await s.leave();
  *
  * Trạng thái: idle → connecting → connected ⇄ reconnecting → idle
  * Mic và camera luôn tắt khi vào phòng, chỉ bật khi người dùng bấm.
