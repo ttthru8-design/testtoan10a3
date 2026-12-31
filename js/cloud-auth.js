@@ -412,9 +412,18 @@
     return code === 'PGRST205' || code === '42P01' || msg.includes('could not find the table') || msg.includes('does not exist');
   }
 
-  async function pullAndMergeCloudProfile(user) {
+  // init() và sự kiện đăng nhập của Supabase hay gọi cùng lúc: dùng chung một lượt tải cho cùng tài khoản.
+  function pullAndMergeCloudProfile(user) {
+    if (!internal.client || !user) return Promise.resolve();
+    if (internal.pull && internal.pull.uid === user.id) return internal.pull.done;
+    const pull = { uid: user.id };
+    internal.pull = pull;
+    pull.done = pullProfileOnce(user).finally(() => { if (internal.pull === pull) internal.pull = null; });
+    return pull.done;
+  }
+
+  async function pullProfileOnce(user) {
     const client = internal.client;
-    if (!client || !user) return;
     internal.syncStatus = 'syncing';
     internal.lastSyncError = '';
     renderAuthUi();
@@ -531,6 +540,8 @@
   }
 
   async function handleAuthEvent(event, session) {
+    const wasSignedIn = Boolean(internal.user) || internal.hadSession;
+    internal.hadSession = Boolean(session);
     internal.session = session || null;
     internal.user = session && session.user ? session.user : null;
 
@@ -546,7 +557,8 @@
         internal.activeTab = 'account';
       }
       await pullAndMergeCloudProfile(internal.user);
-      if (event === 'SIGNED_IN') {
+      // Supabase bắn SIGNED_IN cả khi tải lại trang hoặc quay lại tab; chỉ báo khi vừa đăng nhập thật.
+      if (event === 'SIGNED_IN' && !wasSignedIn) {
         setFeedback('success', 'Đăng nhập & đồng bộ dữ liệu thành công!');
       }
     } else if (event === 'SIGNED_OUT') {
@@ -557,7 +569,15 @@
     renderAuthUi();
   }
 
+  function hasStoredSession() {
+    try { return Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch (e) { return false; }
+  }
+
   async function init() {
+    internal.hadSession = hasStoredSession();
+    // Máy đã có phiên: chưa vẽ nút "Đăng nhập" vội, tối đa 3 giây phòng khi mạng chậm.
+    internal.restoring = internal.hadSession;
+    if (internal.restoring) setTimeout(() => { if (internal.restoring) { internal.restoring = false; renderAuthUi(); } }, 3000);
     internal.lastSyncLabel = localStorage.getItem(LS_LAST_SYNC) || '';
     bindLobbyProfileSync();
     renderAuthUi();
@@ -575,6 +595,7 @@
         console.warn('[CloudAuth] init getSession warning:', e);
       }
     }
+    internal.restoring = false;
     renderAuthUi();
   }
 
@@ -1028,6 +1049,8 @@
     internal.gateNotice = '';
     modal.classList.add('hidden');
     modal.classList.remove('flex');
+    const body = document.getElementById('authModalBody');
+    if (body) body.__html = ''; // lần mở sau dựng mới, không giữ mật khẩu đang gõ
     if (internal.lastFocus && internal.lastFocus.focus && internal.lastFocus.isConnected) internal.lastFocus.focus({ preventScroll: true });
     internal.lastFocus = null;
   }
@@ -1135,11 +1158,27 @@
     });
   }
 
+  // Đồng bộ nền gọi vẽ lại liên tục: nội dung y hệt thì không đụng vào trang.
+  function setHtmlIfChanged(el, html) {
+    if (el.__html === html) return;
+    el.innerHTML = html;
+    el.__html = html;
+  }
+
   function switchAuthTab(tab) {
     if (tab === 'setup') return;
     internal.activeTab = tab;
     setFeedback(null, '');
     renderAuthModalBody();
+  }
+
+  // Chỉ để VẼ trong lúc chờ hồ sơ từ máy chủ, tránh nút nhảy từ học sinh sang quản trị. Mọi quyền vẫn xét theo internal.profile.
+  function shownRole() {
+    if (internal.profile) return normalizeRole(internal.profile.role, 'student');
+    try {
+      if (internal.user && localStorage.getItem(LS_UID) === internal.user.id) return normalizeRole(localStorage.getItem('hl_role'), 'student');
+    } catch (e) {}
+    return 'student';
   }
 
   function renderHeaderAuth() {
@@ -1150,25 +1189,27 @@
     if (area) {
       if (internal.user) {
         const name = (ov && ov.forcedName) || (internal.profile && internal.profile.full_name) || (internal.user.user_metadata && internal.user.user_metadata.full_name) || internal.user.email || 'Tài khoản';
-        const rawRole = (internal.profile && internal.profile.role) || 'student';
+        const rawRole = shownRole();
         const isAdminUser = rawRole === 'admin';
         const role = isAdminUser ? 'ADMIN' : (rawRole === 'teacher' ? 'GV' : 'HS');
         const initial = String(name).trim().charAt(0).toUpperCase() || 'U';
         const isTeacherUser = rawRole === 'teacher' || isAdminUser;
-        area.innerHTML = `
+        setHtmlIfChanged(area, `
           ${isAdminUser ? `<button id="headerAdminBtn" type="button" onclick="window.SiteAdmin && window.SiteAdmin.openModal()" title="Mở Bảng điều khiển Quản trị Website (Admin)"><span>Quản trị</span></button>` : ''}
           ${isTeacherUser
             ? `<button id="headerTeacherBtn" type="button" class="opt" onclick="window.TeacherStudio && window.TeacherStudio.openModal()" title="Không gian Giáo viên: tạo lớp, giao bài, sổ điểm"><span>Lớp học</span></button>`
             : `<button id="headerStudentClassBtn" type="button" class="opt" onclick="window.TeacherStudio && window.TeacherStudio.openStudentClassModal()" title="Lớp học của em & Bài tập giáo viên giao"><span>Lớp</span></button>`}
           <button id="headerAccountBtn" type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('account')" title="Tài khoản (${esc(internal.user.email)})">
-            <span class="au-ava">${esc(initial)}<i data-s="${esc(internal.syncStatus || 'idle')}"></i></span>
+            <span class="au-ava">${esc(initial)}<i></i></span>
             <span class="nm">${esc(name)}</span>
             ${(ov && ov.customBadge) ? `<span class="rl">${esc(ov.customBadge)}</span>` : ''}
             <span class="rl">${role}</span>
           </button>
-        `;
-      } else {
-        area.innerHTML = `<button id="openAuthModalBtn" type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('login')"><span>Đăng nhập</span></button>`;
+        `);
+        const dot = area.querySelector && area.querySelector('.au-ava i');
+        if (dot) dot.setAttribute('data-s', internal.syncStatus || 'idle');
+      } else if (!internal.restoring) {
+        setHtmlIfChanged(area, `<button id="openAuthModalBtn" type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('login')"><span>Đăng nhập</span></button>`);
       }
     }
 
@@ -1307,6 +1348,7 @@
     const headHtml = `<h2 id="auTitle">${head[0]}</h2>${head[1] ? `<p class="au-lead">${head[1]}</p>` : ''}`;
 
     let contentHtml = '';
+    let syncText = '';
     if (tab === 'recovery') {
       contentHtml = `
         <form id="authRecoveryForm">
@@ -1318,13 +1360,13 @@
       const p = internal.profile || {};
       const curName = p.full_name || snapshotLocalStudyData().full_name;
       const curClass = p.class_name || snapshotLocalStudyData().class_name;
-      const curRole = normalizeRole(p.role, 'student');
+      const curRole = shownRole();
       const isAdminUser = curRole === 'admin';
       const isTeacherUser = curRole === 'teacher' || isAdminUser;
       const pending = (window.SiteAdmin && typeof window.SiteAdmin.pendingAppsCount === 'function' && window.SiteAdmin.pendingAppsCount()) || 0;
       const roleLabel = isAdminUser ? 'Quản trị viên' : (curRole === 'teacher' ? 'Giáo viên' : 'Học sinh');
-      const syncText = internal.syncStatus === 'syncing' ? 'Đang đồng bộ lên Đám mây...'
-        : (internal.syncStatus === 'error' ? 'Chưa thể đồng bộ máy chủ (đang lưu tạm trên máy)' : `Đã đồng bộ${internal.lastSyncLabel ? ' lúc ' + esc(internal.lastSyncLabel) : ''}`);
+      syncText = internal.syncStatus === 'syncing' ? 'Đang đồng bộ lên Đám mây...'
+        : (internal.syncStatus === 'error' ? 'Chưa thể đồng bộ máy chủ (đang lưu tạm trên máy)' : `Đã đồng bộ${internal.lastSyncLabel ? ' lúc ' + internal.lastSyncLabel : ''}`);
       const links = `
         ${isAdminUser ? `
           <button type="button" id="authOpenAdminBtn" onclick="window.CloudAuth && window.CloudAuth.closeModal(); window.SiteAdmin && window.SiteAdmin.openModal();"><b>Bảng điều khiển quản trị</b><small>Giao diện, thông báo, tính năng, thành viên</small></button>
@@ -1343,7 +1385,7 @@
             <div class="au-big" aria-hidden="true">${esc(String(curName || 'U').trim().charAt(0).toUpperCase())}</div>
             <b>${esc(curName)}</b><span class="mail">${esc(internal.user.email)}</span>
             <span class="role" id="authProfRoleView">${roleLabel}</span>
-            <div class="sync" data-s="${esc(internal.syncStatus || 'idle')}"><span>${syncText}</span><button type="button" id="authManualSyncBtn">Đồng bộ ngay</button></div>
+            <div class="sync"><span id="authSyncText"></span><button type="button" id="authManualSyncBtn">Đồng bộ ngay</button></div>
             <div class="au-links">${links}</div>
             ${logoutBlockedHtml}
             <button type="button" id="authLogoutBtn" class="au-out">Đăng xuất tài khoản</button>
@@ -1407,8 +1449,21 @@
 
     const modal = document.getElementById('authModal');
     if (modal && modal.setAttribute) modal.setAttribute('data-tab', tab === 'account' && isLoggedIn ? 'account' : (tab === 'account' ? 'login' : tab));
-    body.innerHTML = `<div class="au-in">${gateBannerHtml}${headHtml}${renderFeedbackBanner()}${contentHtml}</div>`;
+    const html = `${gateBannerHtml}${headHtml}${renderFeedbackBanner()}${contentHtml}`;
+    const paintSync = () => {
+      const el = document.getElementById('authSyncText');
+      if (!el) return;
+      el.parentNode.setAttribute('data-s', internal.syncStatus || 'idle');
+      if (body.__sync !== syncText || !el.textContent) { el.textContent = syncText; body.__sync = syncText; }
+    };
+    // Chỉ dòng đồng bộ đổi: sửa đúng dòng đó. (Có nút đang khóa thì vẽ lại để mở khóa.)
+    if (body.__html === html && !body.querySelector('button:disabled')) { paintSync(); return; }
+    // Hiệu ứng hiện dần chỉ dành cho lúc mở bảng hoặc đổi thẻ, không chạy lại khi cập nhật nội dung.
+    const still = Boolean(body.__html) && body.__tab === tab;
+    body.innerHTML = `<div class="au-in${still ? ' au-still' : ''}">${html}</div>`;
+    body.__html = html;
     body.__tab = tab;
+    paintSync();
     Object.keys(keep).forEach(id => { const el = document.getElementById(id); if (el) el.value = keep[id]; });
     if (focusId) { const el = document.getElementById(focusId); if (el && el.focus) el.focus({ preventScroll: true }); }
     paintAuthSun();

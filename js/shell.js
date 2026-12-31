@@ -115,6 +115,17 @@
     try { localStorage.setItem('hl_last', JSON.stringify({ p: page, h: /^#[\w=&-]{1,80}$/.test(location.hash) && !/token|type=|error/.test(location.hash) ? location.hash : '' })); } catch (e) { }
   });
 
+  // Trên web địa chỉ là /luyen-tap, còn liên kết ghi luyen-tap.html: trình duyệt coi là trang khác và tải lại từ đầu.
+  // Liên kết có # trỏ về chính trang này thì mở tại chỗ. Tài khoản cũng mở tại chỗ ở mọi trang có sẵn bảng tài khoản.
+  var pageOf = function (path) { return path.replace(/\.html$/, '').replace(/\/index$/, '/'); };
+  doc.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target || a.origin !== location.origin || !a.hash) return;
+    if (a.hash === '#go=account' && window.CloudAuth && doc.getElementById('authModal') && !root.classList.contains('hl-off')) { e.preventDefault(); GO.account(); return; }
+    if (a.pathname === location.pathname || pageOf(a.pathname) !== pageOf(location.pathname) || a.search) return;
+    e.preventDefault(); location.hash = a.hash;
+  });
+
   // nạp trước trang khi người dùng sắp bấm
   var fetched = {};
   doc.addEventListener('pointerover', function (e) {

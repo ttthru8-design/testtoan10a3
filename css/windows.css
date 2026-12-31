@@ -9,6 +9,7 @@
 #authModal *, #authModal *::before, #authModal *::after { box-sizing: border-box; }
 html #authModal.au > .au-box { width: 100%; max-width: none !important; height: 100%; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; backdrop-filter: none !important; animation: none !important; }
 #authModal:not(.hidden) .au-in { animation: au-up var(--t3) var(--ease) both; } #authModal:not(.hidden) .au-sky { animation: au-fade var(--t3) linear both; }
+#authModal:not(.hidden) .au-in.au-still { animation: none; }
 @keyframes au-up { from { opacity: 0; transform: translate3d(0, 16px, 0); } } @keyframes au-fade { from { opacity: 0; } }
 /* Bầu trời: mặt trời mọc sau đường chân trời khi các ô được điền đúng */
 .au-sky { --sun: 0; position: relative; overflow: hidden; background: #050816; }
