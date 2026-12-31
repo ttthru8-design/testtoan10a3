@@ -61,7 +61,7 @@
       this.next.onclick = () => { this.page += 1; onChange(); };
       pager.append(this.prev, this.where, this.next);
       document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') this.shared.forEach(box => { if (box.node.classList.contains('fill')) this.fullscreen(box.node); });
+        if (e.key === 'Escape') room.querySelectorAll('.shared.fill').forEach(node => this.fullscreen(node));
       });
       new ResizeObserver(() => { if (room.offsetParent) onChange(); }).observe(room);
     }
@@ -109,14 +109,14 @@
       return box.node;
     }
 
-    tile(p) {
+    tile(p, hand) {
       let box = this.boxes.get(p.identity);
       if (!box) {
-        box = { node: el('button', 'tile'), face: el('span', 'face'), name: el('span', 'name'), net: el('span', 'net') };
+        box = { node: el('button', 'tile'), face: el('span', 'face'), name: el('span', 'name'), net: el('span', 'net'), hand: el('span', 'hand', icon('hand')) };
         box.node.type = 'button';
-        box.node.append(box.face, el('span', 'cap', icon('mic'), box.name, box.net));
-        box.node.querySelector('.i').append(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'use')));
-        box.node.querySelector('.i').lastChild.setAttribute('href', '#i-slash');
+        box.node.append(box.hand, box.face, el('span', 'cap', icon('mic'), box.name, box.net));
+        box.node.querySelector('.cap .i').append(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'use')));
+        box.node.querySelector('.cap .i').lastChild.setAttribute('href', '#i-slash');
         box.node.onclick = () => { this.pinned = this.pinned === p.identity ? null : p.identity; this.onChange(); };
         this.boxes.set(p.identity, box);
       }
@@ -124,15 +124,16 @@
       const weak = p.connectionQuality === 'poor' || p.connectionQuality === 'lost';
       box.face.textContent = initial(name);
       box.name.textContent = name + (p.isLocal ? ' (' + t('you') + ')' : '');
+      box.hand.hidden = !hand;
       box.net.textContent = weak ? t('weak') : '';
       box.node.classList.toggle('speaking', p.isSpeaking && p.isMicrophoneEnabled);
       box.node.classList.toggle('muted', !p.isMicrophoneEnabled);
       box.node.setAttribute('aria-pressed', String(this.pinned === p.identity));
-      box.node.setAttribute('aria-label', [box.name.textContent, t(p.isMicrophoneEnabled ? 'tMicOn' : 'tMicOff'), t(p.isCameraEnabled ? 'tCamOn' : 'tCamOff'), weak ? t('weak') : '', t('pin')].filter(Boolean).join(', '));
+      box.node.setAttribute('aria-label', [box.name.textContent, hand ? t('handUp') : '', t(p.isMicrophoneEnabled ? 'tMicOn' : 'tMicOff'), t(p.isCameraEnabled ? 'tCamOn' : 'tCamOff'), weak ? t('weak') : '', t('pin')].filter(Boolean).join(', '));
       return box.node;
     }
 
-    render(room, { mirror, audioOnly }) {
+    render(room, { mirror, audioOnly, board = null, hands = new Map() }) {
       const others = room ? [...room.remoteParticipants.values()] : [];
       const everyone = room ? [room.localParticipant, ...others] : [];
       const byId = new Map(everyone.map(p => [p.identity, p]));
@@ -144,17 +145,18 @@
       const before = this.positions();
       const wanted = new Map();
 
+      if (this.board !== board) { if (this.board) { if (document.fullscreenElement === this.board) document.exitFullscreen().catch(() => {}); this.board.classList.remove('fill'); this.board.remove(); } if (board) this.stage.prepend(board); this.board = board; }
       const sharing = others.filter(p => video(p, Source.ScreenShare));
       sharing.forEach(p => wanted.set(video(p, Source.ScreenShare), { node: this.screenBox(p), mirror: false }));
 
       // Tâm điểm khi không có màn hình chia sẻ
       others.forEach(p => { if (p.isSpeaking) this.spoke.set(p.identity, Date.now()); });
       let focus = null;
-      if (!sharing.length && everyone.length > 1) {
+      if (!sharing.length && !board && everyone.length > 1) {
         const latest = [...this.spoke].filter(([id]) => byId.has(id)).sort((a, b) => b[1] - a[1])[0];
         focus = byId.get(this.pinned) || (this.phone && everyone.length > 2 ? byId.get(latest ? latest[0] : others[0].identity) : null);
       }
-      const big = sharing.length > 0 || Boolean(focus);
+      const big = sharing.length > 0 || Boolean(focus || board);
       const side = big && this.room.clientWidth / Math.max(1, this.room.clientHeight) > 1.5; // khung rộng: dải nhỏ đứng bên phải
       const size = big ? (this.phone ? 3 : side ? 4 : 5) : this.phone ? 4 : 9;
       this.arrange(others, Math.max(1, size - 1));
@@ -166,7 +168,7 @@
       this.visible = shown.length + (focus ? 1 : 0);
 
       const place = p => {
-        const node = this.tile(p);
+        const node = this.tile(p, hands.has(p.identity));
         const cam = (p.isLocal || !audioOnly) && video(p, Source.Camera);
         if (cam) wanted.set(cam, { node, mirror: p.isLocal && mirror });
         return node;

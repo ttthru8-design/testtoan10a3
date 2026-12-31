@@ -27,9 +27,14 @@
     constructor(code, detail) { super(code); this.code = code; this.detail = detail || ''; }
   }
 
-  function mediaCode(err) {
+  /** what: 'mic' | 'cam' | 'screen', để báo đúng thứ đang bị chặn. */
+  function mediaCode(err, what) {
     const name = err && err.name;
-    if (name === 'NotAllowedError' || name === 'SecurityError') return 'permission_denied';
+    if (name === 'NotAllowedError' || name === 'SecurityError') {
+      const system = /system/i.test(err.message || ''); // trình duyệt được phép nhưng hệ điều hành chặn
+      if (what === 'screen') return system || /policy/i.test(err.message || '') ? 'screen_denied' : 'cancelled'; // tự bấm Hủy thì không phải lỗi
+      return system ? 'system_denied' : what ? what + '_denied' : 'permission_denied';
+    }
     if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'device_not_found';
     if (name === 'NotReadableError' || name === 'AbortError') return 'device_in_use';
     return 'device_error';
@@ -39,11 +44,14 @@
   const RECOVER_AFTER_MS = 20000; // mạng khá lại bấy lâu mới nâng, tránh nhảy qua nhảy lại
 
   class HeliLiveSession {
-    constructor({ getAccessToken, onChange, onNote, onChat }) {
+    constructor({ getAccessToken, onChange, onNote, onChat, onData, onPeer }) {
       this.getAccessToken = getAccessToken;
       this.onChange = onChange || (() => {});
       this.onNote = onNote || (() => {});
       this.onChat = onChat || (() => {});
+      this.onData = onData || (() => {}); // (topic, text, người gửi)
+      this.onPeer = onPeer || (() => {});
+      this.boardOn = false;
       this.state = 'idle';
       this.room = null;
       this.abort = null;
@@ -143,12 +151,13 @@
         .forEach(ev => room.on(ev, mine(() => this.applyReceive())));
       // Màn hình không cần khớp môi nên phát ngay khi tới, không giữ lại trong bộ đệm
       room.on(E.TrackSubscribed, mine((track, pub) => { if (pub.source === LK.Track.Source.ScreenShare && track.setPlayoutDelay) track.setPlayoutDelay(0); }));
-      room.on(E.ParticipantConnected, mine(p => this.onNote('joined', p.name || p.identity)));
+      room.on(E.ParticipantConnected, mine(p => { this.onNote('joined', p.name || p.identity); this.onPeer(p); }));
       room.on(E.ParticipantDisconnected, mine(p => this.onNote('left', p.name || p.identity)));
       room.on(E.DataReceived, mine((bytes, p, kind, topic) => {
-        if (topic !== CHAT_TOPIC || !p) return; // tên người gửi lấy từ LiveKit, không tin nội dung gói
+        if (!p) return; // tên người gửi lấy từ LiveKit, không tin nội dung gói
         let text = '';
         try { text = new TextDecoder().decode(bytes); } catch (e) { return; }
+        if (topic !== CHAT_TOPIC) return this.onData(topic, text, p);
         text = text.trim().slice(0, CHAT_MAX);
         if (text) this.onChat({ id: p.identity, name: p.name || p.identity, text, at: new Date(), mine: false });
       }));
@@ -171,7 +180,7 @@
       if (this.state !== 'connected') throw new LiveError('not_connected');
       const room = this.room;
       try { await room.localParticipant[method](on, options); }
-      catch (err) { throw new LiveError(mediaCode(err)); }
+      catch (err) { throw new LiveError(mediaCode(err, { setMicrophoneEnabled: 'mic', setCameraEnabled: 'cam', setScreenShareEnabled: 'screen' }[method])); }
       finally { if (this.room === room) this.onChange(); else this.stopLocal(room); } // rời phòng lúc hộp thoại quyền còn mở
     }
     micOptions() { return Audio.micOptions({ profile: this.profile, headphones: this.headphones, deviceId: this.devices.audioinput }); }
@@ -202,7 +211,7 @@
         if (!pub || !pub.track) return;
         const room = this.room;
         try { await pub.track.restartTrack(options); }
-        catch (err) { throw new LiveError(mediaCode(err)); }
+        catch (err) { throw new LiveError(mediaCode(err, 'mic')); }
         finally { if (this.room === room) this.onChange(); else this.stopLocal(room); }
       });
     }
@@ -229,7 +238,7 @@
       if (!pub || !pub.track) return;
       const next = this.facing === 'user' ? 'environment' : 'user';
       try { await pub.track.restartTrack({ facingMode: next, resolution: CAMERA }); }
-      catch (err) { throw new LiveError(mediaCode(err)); }
+      catch (err) { throw new LiveError(mediaCode(err, 'cam')); }
       this.facing = next;
       this.devices.videoinput = '';
       this.onChange();
@@ -254,7 +263,7 @@
     applyReceive() {
       if (!this.room) return;
       const Q = LK.VideoQuality;
-      const quality = this.mode === 'save' || this.weak || this.sharing ? Q.LOW : this.crowd > 4 ? Q.MEDIUM : Q.HIGH;
+      const quality = this.mode === 'save' || this.weak || this.sharing || this.boardOn ? Q.LOW : this.crowd > 4 ? Q.MEDIUM : Q.HIGH;
       this.room.remoteParticipants.forEach(p => p.trackPublications.forEach(pub => {
         if (pub.source !== LK.Track.Source.Camera) return;
         const want = this.mode !== 'audio';
@@ -389,6 +398,13 @@
       });
       return out;
     }
+
+    /** Bảng viết, giơ tay. to: chỉ gửi cho một người; lossy: rơi mất cũng không sao (con trỏ). */
+    async sendData(topic, text, { to, lossy } = {}) {
+      if (this.state !== 'connected') throw new LiveError('not_connected');
+      await this.room.localParticipant.publishData(new TextEncoder().encode(text), { reliable: !lossy, topic, ...(to ? { destinationIdentities: [to] } : {}) });
+    }
+    setBoard(on) { if (on !== this.boardOn) { this.boardOn = on; this.applyReceive(); } }
 
     /** Tin nhắn chỉ đi qua phòng gọi, không lưu ở đâu cả. */
     async sendChat(text) {

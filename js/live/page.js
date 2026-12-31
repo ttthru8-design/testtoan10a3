@@ -35,6 +35,8 @@
   /* ---------- Phiên phòng ---------- */
   let errorCode = null, errorDetail = '';
   const pending = new Set();
+  const HAND = 'heliora.hand';
+  const hands = new Map(); // identity → lúc giơ tay
   const log = [];
   const messages = [];
   let unread = 0;
@@ -45,13 +47,19 @@
   const session = new window.HeliLiveSession({
     getAccessToken,
     onChange: () => render(),
+    onData(topic, text, p) {
+      if (topic === window.HeliLiveBoard.TOPIC) board.receive(text, p);
+      else if (topic === HAND) hearHand(text, p);
+    },
+    onPeer(p) { if (hands.has(me().identity)) session.sendData(HAND, '1', { to: p.identity }).catch(() => {}); },
     onNote(kind, detail) {
+      if (kind === 'reconnected' && board.room) board.sync(); // nét viết lúc rớt mạng đã lỡ mất
       if (kind === 'ended' && ['DUPLICATE_IDENTITY', 'PARTICIPANT_REMOVED', 'ROOM_DELETED'].includes(detail)) errorCode = detail;
       else if (kind === 'ended') errorCode = 'connect_failed';
       log.unshift({ at: new Date(), kind, detail });
       log.length = Math.min(log.length, 50);
       if (kind !== 'ended' && kind !== 'reconnecting') toast( // đang nối lại đã có dòng trạng thái riêng
-        (kind === 'joined' || kind === 'left' ? detail + ' ' : '') + t('n.' + kind));
+        (detail && kind !== 'ended' ? detail + ' ' : '') + t('n.' + kind));
       render();
     },
     onChat(m) {
@@ -69,7 +77,13 @@
     try { await action(); } catch (err) { fail(err); }
     finally { pending.delete(key); render(); }
   }
-  function fail(err) { if (err.code !== 'cancelled') { errorCode = err.code || 'other'; errorDetail = err.detail || ''; } }
+  let fading = 0;
+  function fail(err) {
+    if (err.code === 'cancelled') return;
+    errorCode = err.code || 'other'; errorDetail = err.detail || '';
+    clearTimeout(fading); // đang gọi thì khung lỗi tự ẩn, không che hình mãi
+    fading = setTimeout(() => { if (session.state === 'connected') { errorCode = null; render(); } }, 12000);
+  }
 
   let lastToast = null;
   function toast(text) {
@@ -124,6 +138,22 @@
     if (id) lobby.presence(id, false).then(() => lobby.refresh()).catch(() => {});
   }
   const stage = new window.HeliLiveStage({ room: $('room'), stage: $('stage'), tiles: $('tiles'), speakers: $('speakers'), pager: $('pager'), onChange: () => render() });
+  const board = new window.HeliLiveBoard({ session, icon, fullscreen: node => stage.fullscreen(node), onChange: () => render(), onNote: (kind, who) => toast((who ? who + ' ' : '') + t('n.' + kind)) });
+
+  /* ---------- Giơ tay: người khác chỉ đổi được tay của chính họ, chủ phòng hạ được tay mọi người ---------- */
+  function hearHand(text, p) {
+    if (text === '1') { if (!hands.has(p.identity)) toast((p.name || p.identity) + ' ' + t('n.hand')); hands.set(p.identity, hands.get(p.identity) || Date.now()); }
+    else if (text === '0') hands.delete(p.identity);
+    else if (text.startsWith('down:') && board.isHost(p)) hands.delete(text.slice(5));
+    render();
+  }
+  async function raise(up) {
+    const id = me().identity;
+    await session.sendData(HAND, up ? '1' : '0');
+    if (up) hands.set(id, Date.now()); else hands.delete(id);
+  }
+  async function lower(id) { await session.sendData(HAND, 'down:' + id); hands.delete(id); }
+
   setup.onRender = () => { if (ready && !drawing) render(); };
 
   /* ---------- Nút ---------- */
@@ -133,7 +163,13 @@
   $('leave').onclick = () => session.leave();
   $('mic').onclick = () => run('mic', () => session.setMic(!me().isMicrophoneEnabled));
   $('cam').onclick = () => run('cam', () => session.setCamera(!me().isCameraEnabled));
-  $('screen').onclick = () => run('screen', () => session.setScreen(!me().isScreenShareEnabled));
+  $('screen').onclick = () => run('screen', async () => {
+    try { await session.setScreen(!me().isScreenShareEnabled); }
+    catch (err) { if (err.code === 'cancelled') toast(t('n.noShare')); throw err; }
+  });
+  $('board').onclick = () => board.toggle();
+  $('hand').onclick = () => run('hand', () => raise(!hands.has(me().identity)));
+  $('error').onclick = () => { errorCode = null; setup.error = null; render(); };
   $('flip').onclick = () => run('cam', () => session.flipCamera());
   $('audio').onclick = () => run('audio', () => session.startAudio());
   const openers = { people: $('people'), chat: $('chat'), settings: $('settings') };
@@ -157,8 +193,17 @@
     run('chat', async () => { await session.sendChat(text); $('chatText').value = ''; });
   };
   $('lang').onclick = () => { window.HeliLiveText.toggle(); lobby.draw(true); setup.render(); drawChat(); render(); };
+  /* Phím tắt trong phòng: M mic, V camera, B bảng, H giơ tay, Ctrl+Z bỏ nét vừa viết */
+  const KEYS = { m: 'mic', v: 'cam', b: 'board', h: 'hand' };
+  document.addEventListener('keydown', e => {
+    if (session.state !== 'connected' || e.repeat || e.altKey || !(e.target instanceof Element) || e.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, select, dialog')) return;
+    const key = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && key === 'z' && board.shown) { e.preventDefault(); board.undo(); }
+    else if (!e.ctrlKey && !e.metaKey && KEYS[key] && !$(KEYS[key]).disabled) { e.preventDefault(); $(KEYS[key]).click(); }
+  });
+  document.addEventListener('fullscreenchange', () => render());
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel && !document.querySelector('.shared.fill') && !document.fullscreenElement) openPanel(null); });
-  window.addEventListener('pagehide', () => { setup.hide(); session.leave(); });
+  window.addEventListener('pagehide', () => { board.stop(); setup.hide(); session.leave(); });
 
   /* ---------- Giữ màn hình điện thoại sáng trong lúc gọi ---------- */
   let wake = null, asking = false;
@@ -256,6 +301,11 @@
   }
 
   function drawRoster(people) {
+    const host = board.isHost(me()) && current && current.kind === 'class';
+    people.sort((a, b) => (hands.get(a.identity) || Infinity) - (hands.get(b.identity) || Infinity) || 0); // giơ tay trước lên trước
+    const act = (key, run) => { const b = Object.assign(document.createElement('button'), { type: 'button', className: 'pill small', textContent: t(key) }); b.dataset.act = key; b.onclick = run; return b; };
+    const held = document.activeElement && document.activeElement.closest('#roster [data-act]');
+    const back = held && [held.closest('li').dataset.id, held.dataset.act];
     $('roster').replaceChildren(...people.map(p => {
       const li = document.createElement('li');
       const face = Object.assign(document.createElement('span'), { className: 'face', textContent: window.HeliLiveStage.initial(p.name || p.identity) });
@@ -270,9 +320,19 @@
         state.append(s);
       }
       li.classList.toggle('speaking', p.isSpeaking && p.isMicrophoneEnabled);
+      li.dataset.id = p.identity;
+      const up = hands.has(p.identity);
+      const under = [board.isHost(p) && t('hostTag'), up && t('handUp')].filter(Boolean).join(' · ');
+      if (under) who.append(Object.assign(document.createElement('small'), { textContent: under, className: up ? 'up' : '' }));
       li.append(face, who, state);
+      const acts = document.createElement('div');
+      acts.className = 'acts';
+      if (up && !p.isLocal && board.isHost(me())) acts.append(act('lowerHand', () => run('hand', () => lower(p.identity))));
+      if (host && !p.isLocal && !board.open) { const can = board.writers.has(p.identity); acts.append(act(can ? 'stopWrite' : 'letWrite', () => board.allow(p.identity, !can))); }
+      if (acts.children.length) li.append(acts);
       return li;
     }));
+    if (back) { const b = $('roster').querySelector(`[data-id="${CSS.escape(back[0])}"] [data-act]`); if (b) b.focus(); }
   }
 
   /** Điện thoại hẹp: nhãn một từ, tên đầy đủ vẫn nằm ở nhãn trợ năng. */
@@ -305,7 +365,8 @@
     if (inRoom && setup.shown) { setup.hide(); preparing = false; } // nhả mic, camera thử TRƯỚC khi phòng mở thiết bị của nó
     if (drawnState !== session.state) {
       drawnState = session.state;
-      if (session.state === 'idle') { gone(); panel = null; if (errorCode && !setup.shown) preparing = false; }
+      if (session.state === 'connected' && !board.room && current) board.start(current);
+      if (session.state === 'idle') { board.stop(); hands.clear(); gone(); panel = null; if (errorCode && !setup.shown) preparing = false; }
       setup.render(); keepAwake();
     }
     const view = inRoom ? 'call' : preparing ? 'prejoin' : 'home';
@@ -336,6 +397,11 @@
       toolButton('cam', 'cam', Boolean(p.isCameraEnabled), pending.has('cam'));
       toolButton('screen', 'screen', Boolean(p.isScreenShareEnabled), pending.has('screen'));
       $('screen').hidden = !session.canShareScreen;
+      toolButton('board', 'board', board.shown, false);
+      toolButton('hand', 'hand', hands.has(p.identity), pending.has('hand'));
+      hands.forEach((at, id) => { if (id !== p.identity && !session.room.remoteParticipants.has(id)) hands.delete(id); });
+      session.setBoard(board.shown);
+      board.render();
       $('flip').disabled = pending.has('cam') || session.state !== 'connected';
       $('flip').hidden = !p.isCameraEnabled || !matchMedia('(pointer: coarse)').matches;
       $('audio').hidden = !session.needsAudioClick;
@@ -357,7 +423,7 @@
       document.querySelectorAll('.pane').forEach(el => { el.hidden = el.dataset.pane !== panel; });
     } else if ($('side').hidden === false) $('side').hidden = true;
 
-    const total = stage.render(inRoom ? session.room : null, { mirror: session.facing === 'user', audioOnly: session.mode === 'audio' });
+    const total = stage.render(inRoom ? session.room : null, { mirror: session.facing === 'user', audioOnly: session.mode === 'audio', board: inRoom && board.shown ? board.node : null, hands });
     $('count').textContent = total || '';
     if (inRoom) {
       session.setCrowd(stage.visible);

@@ -19,6 +19,7 @@ export const onRequest = endpoint(['room'], async ctx => {
   const token = await signToken(cfg, {
     sub: userId,
     name: String(seat.display_name || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 60) || 'Heliora',
+    metadata: seat.room_role === 'host' ? 'host' : 'member', // máy chủ ký; người trong phòng dựa vào đây để biết ai là chủ phòng
     video: {
       room: livekitRoom(body.room),
       roomJoin: true,

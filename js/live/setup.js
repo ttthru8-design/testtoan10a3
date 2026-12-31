@@ -103,9 +103,9 @@
       this.render();
     }
 
-    async guard(action) {
+    async guard(action, what) {
       this.error = null;
-      try { await action(); } catch (err) { this.error = err.code || window.HeliLiveSession.mediaCode(err); }
+      try { await action(); } catch (err) { this.error = err.code || window.HeliLiveSession.mediaCode(err, what); }
       this.render();
     }
 
@@ -126,7 +126,7 @@
       if (this.stream[what]) { if (what === 'audio') this.test.clear(); this.want[what] = false; this.stop(what); this.render(); return; }
       if (this.want[what]) return; // đang chờ mở
       this.want[what] = true;
-      this.work = this.work.then(() => this.guard(() => this.open(what)));
+      this.work = this.work.then(() => this.guard(() => this.open(what), what === 'audio' ? 'mic' : 'cam'));
     }
 
     async open(what) {
