@@ -20,6 +20,9 @@
   const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
   const CAMERA = { width: 1280, height: 720, frameRate: PHONE ? 24 : 30 };
 
+  /* fast: viết bảng hiện ngay, kể cả khi máy đang bận (nén Full HD tốn gấp đôi nên hình bị dồn lại). sharp: chữ nhỏ, slide. */
+  const SCREEN = { fast: { width: 1280, height: 720, frameRate: 24 }, sharp: { width: 1920, height: 1080, frameRate: 15 } };
+
   class LiveError extends Error {
     constructor(code, detail) { super(code); this.code = code; this.detail = detail || ''; }
   }
@@ -51,6 +54,7 @@
       this.micWork = Promise.resolve(); // các lần đổi mic xếp hàng, không bao giờ mở hai mic
       this.devices = { audioinput: '', videoinput: '', audiooutput: '' }; // rỗng = trình duyệt tự chọn
       this.facing = 'user';
+      this.share = 'fast';
       this.mode = 'auto'; // auto | save (hình nhỏ) | audio (chỉ nghe, vẫn thấy màn hình chia sẻ)
       this.weak = false;
       this.crowd = 0;     // số ô đang hiện, đông thì xin hình cỡ vừa
@@ -100,7 +104,8 @@
             dtx: false, // gửi tiếng liên tục, không nuốt chữ đầu câu sau khoảng lặng
             videoEncoding: { maxBitrate: 1700000, maxFramerate: CAMERA.frameRate, priority: 'low' },
             videoSimulcastLayers: [new LK.VideoPreset(320, 180, 150000, 15), new LK.VideoPreset(640, 360, 500000, 24)],
-            screenShareEncoding: { maxBitrate: 1500000, maxFramerate: 10 },
+            // Màn hình được ưu tiên đường truyền hơn camera; chỉ nén một bản cho nhẹ máy
+            screenShareEncoding: { maxBitrate: 2500000, maxFramerate: SCREEN.fast.frameRate, priority: 'high' },
             screenShareSimulcastLayers: []
           },
           audioCaptureDefaults: this.micOptions(),
@@ -134,7 +139,10 @@
         E.TrackPublished, E.TrackUnpublished, E.LocalTrackPublished, E.LocalTrackUnpublished, E.AudioPlaybackStatusChanged,
         E.ActiveSpeakersChanged, E.ConnectionQualityChanged].forEach(ev => room.on(ev, changed));
       room.on(E.TrackSubscribed, mine((track, pub, p) => this.applyVolume(p)));
-      [E.TrackPublished, E.TrackSubscribed].forEach(ev => room.on(ev, mine(() => this.applyReceive())));
+      [E.TrackPublished, E.TrackSubscribed, E.TrackUnpublished, E.TrackUnsubscribed, E.LocalTrackPublished, E.LocalTrackUnpublished, E.ParticipantDisconnected]
+        .forEach(ev => room.on(ev, mine(() => this.applyReceive())));
+      // Màn hình không cần khớp môi nên phát ngay khi tới, không giữ lại trong bộ đệm
+      room.on(E.TrackSubscribed, mine((track, pub) => { if (pub.source === LK.Track.Source.ScreenShare && track.setPlayoutDelay) track.setPlayoutDelay(0); }));
       room.on(E.ParticipantConnected, mine(p => this.onNote('joined', p.name || p.identity)));
       room.on(E.ParticipantDisconnected, mine(p => this.onNote('left', p.name || p.identity)));
       room.on(E.DataReceived, mine((bytes, p, kind, topic) => {
@@ -238,11 +246,15 @@
       this.crowd = count;
       this.applyReceive();
     }
-    /** Chỉ hạ camera. Màn hình chia sẻ luôn giữ nét để còn đọc được chữ. */
+    get sharing() {
+      const room = this.room;
+      return Boolean(room) && [room.localParticipant, ...room.remoteParticipants.values()].some(p => p.getTrackPublication(LK.Track.Source.ScreenShare));
+    }
+    /** Chỉ hạ camera. Khi có người chia sẻ, camera chỉ còn là ô nhỏ: xin bản nhỏ để máy và mạng dồn cho màn hình (dynacast ngừng gửi các bản không ai xin). */
     applyReceive() {
       if (!this.room) return;
       const Q = LK.VideoQuality;
-      const quality = this.mode === 'save' || this.weak ? Q.LOW : this.crowd > 4 ? Q.MEDIUM : Q.HIGH;
+      const quality = this.mode === 'save' || this.weak || this.sharing ? Q.LOW : this.crowd > 4 ? Q.MEDIUM : Q.HIGH;
       this.room.remoteParticipants.forEach(p => p.trackPublications.forEach(pub => {
         if (pub.source !== LK.Track.Source.Camera) return;
         const want = this.mode !== 'audio';
@@ -263,7 +275,8 @@
       this.applyReceive();
       this.onNote(weak ? 'weak' : 'strong');
     }
-    setScreen(on) { return this.setDevice('setScreenShareEnabled', on, { audio: false, contentHint: 'detail', resolution: { width: 1920, height: 1080, frameRate: 10 } }); }
+    setScreen(on) { return this.setDevice('setScreenShareEnabled', on, { audio: false, contentHint: 'detail', resolution: SCREEN[this.share] }); }
+    setShare(value) { this.share = SCREEN[value] ? value : 'fast'; } // có tác dụng từ lần chia sẻ sau
 
     /** Âm lượng người khác: 1 = nguyên gốc, tối đa 3. */
     setVolume(value) {
@@ -311,9 +324,29 @@
       return out;
     }
 
-    /** Camera đang GỬI đi: { size, fps, kbps, limit } của lớp to nhất đang chạy, hoặc null khi camera tắt. */
-    async measureCamera() {
-      const pub = this.room && this.room.localParticipant.getTrackPublication(LK.Track.Source.Camera);
+    /** Màn hình đang NHẬN: { size, fps, buffer (ms), freezes, rtt } hoặc null. */
+    async measureScreen() {
+      const pub = this.room && [...this.room.remoteParticipants.values()].map(p => p.getTrackPublication(LK.Track.Source.ScreenShare)).find(x => x && x.track);
+      if (!pub) return null;
+      let report;
+      try { report = await pub.track.getRTCStatsReport(); } catch (e) { return null; }
+      let r, pair;
+      if (report) report.forEach(x => { if (x.type === 'inbound-rtp' && x.kind === 'video') r = x; if (x.type === 'candidate-pair' && x.nominated && x.state === 'succeeded') pair = x; });
+      if (!r) return null;
+      const old = this.screenGot && this.screenGot.id === r.id ? this.screenGot : {};
+      const frames = (r.jitterBufferEmittedCount || 0) - (old.frames || 0);
+      const out = {
+        size: r.frameWidth ? r.frameWidth + '×' + r.frameHeight : '', fps: Math.round(r.framesPerSecond || 0),
+        buffer: frames > 0 ? Math.round(((r.jitterBufferDelay || 0) - (old.delay || 0)) / frames * 1000) : null,
+        freezes: r.freezeCount || 0, rtt: pair && pair.currentRoundTripTime != null ? Math.round(pair.currentRoundTripTime * 1000) : null
+      };
+      this.screenGot = { id: r.id, frames: r.jitterBufferEmittedCount || 0, delay: r.jitterBufferDelay || 0 };
+      return out;
+    }
+
+    /** Camera hoặc màn hình đang GỬI đi: { size, fps, kbps, limit } của lớp to nhất đang chạy, hoặc null khi đang tắt. */
+    async measureVideo(source) {
+      const pub = this.room && this.room.localParticipant.getTrackPublication(source);
       if (!pub || !pub.track || pub.isMuted) return null;
       let report;
       try { report = await pub.track.getRTCStatsReport(); } catch (e) { return null; }
@@ -324,8 +357,9 @@
         bytes += r.bytesSent || 0; at = r.timestamp;
         if (r.framesPerSecond && (!top || r.frameWidth > top.frameWidth)) top = r;
       });
-      const old = this.camSent;
-      this.camSent = { at, bytes };
+      this.videoSent = this.videoSent || {};
+      const old = this.videoSent[source];
+      this.videoSent[source] = { at, bytes };
       if (!top) return null;
       return {
         size: top.frameWidth + '×' + top.frameHeight, fps: Math.round(top.framesPerSecond), limit: top.qualityLimitationReason,

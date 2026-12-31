@@ -38,7 +38,7 @@
       setInterval(() => { if (!document.hidden && this.signedIn && this.needsPolling()) this.refresh().catch(() => {}); }, POLL_MS);
     }
 
-    needsPolling() { return this.rooms.some(r => r.status === 'open' && (r.room_role === 'host' || r.state === 'pending')); }
+    needsPolling() { return this.rooms.some(r => r.status === 'open'); }
 
     async rpc(name, args) {
       const { data, error } = await this.client.rpc(name, args);
@@ -90,13 +90,20 @@
       this.onChange();
     }
 
+    /** Báo "tôi đang trong phòng" (hoặc vừa rời đi) để phòng trống tự đóng. Trả về false khi phòng đã đóng. */
+    async presence(id, here) {
+      if (this.noPresence) return true;
+      try { return await this.rpc('live_presence', { p_room: id, p_here: here }) === 'open'; }
+      catch (err) { if (err.code === 'not_ready') this.noPresence = true; return true; } // mất mạng một nhịp thì thử lại nhịp sau
+    }
+
     /** Chủ phòng vừa vào: mở sẵn danh sách để thấy ngay người chờ duyệt. */
     showPeople(id) {
       if (this.rooms.some(r => r.id === id && r.room_role === 'host') && !this.people.has(id)) { this.people.set(id, []); this.refresh().catch(() => {}); }
     }
 
     async act(action, onFail) {
-      if (this.busy) return;
+      while (this.busy) await new Promise(done => setTimeout(done, 100)); // mạng chậm, đang tải dở: chờ chứ không bỏ qua cú bấm
       this.busy = true; this.note = ''; this.onError(null); this.draw();
       let failure = null;
       try { await action(); } catch (err) { failure = err; }
@@ -142,6 +149,7 @@
       this.joining = true;
       this.act(async () => {
         const state = await this.rpc('live_request_join', { p_code: code });
+        if (state === 'closed') throw Object.assign(new Error(state), { code: 'room_closed' });
         if (state === 'removed') throw Object.assign(new Error(state), { code: 'removed' });
         this.codeInput.value = '';
         this.note = state === 'pending' ? 'asked' : 'admitted';
@@ -262,7 +270,8 @@
       const open = room.status === 'open';
       const shown = host && this.people.has(room.id);
       const facts = [room.topic, !host && room.owner_name && t(room.kind === 'class' ? 'teacher' : 'host') + ' ' + room.owner_name,
-        room.members && room.members + ' ' + t('members'), room.kind === 'study' && open && t(room.auto_admit ? 'openDoor' : 'locked')].filter(Boolean);
+        // Máy chủ đếm người đang ở trong phòng; bản cũ chưa có thì hiện số thành viên
+        room.present == null ? room.members && room.members + ' ' + t('members') : open && (room.present ? room.present + ' ' + t('presentN') : t(room.closing ? 'emptySoon' : 'nobodyYet')), room.kind === 'study' && open && t(room.auto_admit ? 'openDoor' : 'locked')].filter(Boolean);
       const status = !open ? ['closed', 'off'] : room.state === 'active' ? ['opened', 'on'] : ['st.' + room.state, 'wait'];
       const acts = el('div', { className: 'acts' });
       if (host && room.waiting) acts.append(el('span', { className: 'badge', textContent: room.waiting, title: room.waiting + ' ' + t('waitingN') }));
@@ -287,6 +296,7 @@
     tools(room) {
       const open = room.status === 'open';
       const box = el('div', { className: 'tools' }, el('p', { className: 'code' }, el('small', { textContent: t('code') }), el('span', { className: 'roomCode', textContent: room.join_code })));
+      if (!room.join_code) box.firstChild.replaceWith(el('p', { className: 'hint', textContent: t('newCode') }));
       const acts = el('div', { className: 'acts' });
       if (open) acts.append(this.button('copy' + room.id, 'copy', e => this.copy(room, e.currentTarget)));
       acts.append(this.button('status' + room.id, open ? 'closeRoom' : 'open', () => {

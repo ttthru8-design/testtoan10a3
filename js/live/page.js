@@ -107,8 +107,22 @@
         fail(err); // đã vào phòng, chỉ thiết bị lỗi
       } finally { carried.forEach(k => pending.delete(k)); }
       lobby.showPeople(room.id);
+      beat();
     }
   });
+  /* Còn ở trong phòng thì 30 giây báo một lần. Máy ngủ quá lâu và phòng đã đóng thì rời hẳn. */
+  let inside = null;
+  async function beat() {
+    if (session.state !== 'connected' || !current) return;
+    const id = inside = current.id;
+    if (!await lobby.presence(id, true) && inside === id && session.state === 'connected') { errorCode = 'room_closed'; await session.leave(); render(); }
+  }
+  setInterval(beat, 30000);
+  function gone() {
+    const id = inside;
+    inside = null;
+    if (id) lobby.presence(id, false).then(() => lobby.refresh()).catch(() => {});
+  }
   const stage = new window.HeliLiveStage({ room: $('room'), stage: $('stage'), tiles: $('tiles'), speakers: $('speakers'), pager: $('pager'), onChange: () => render() });
   setup.onRender = () => { if (ready && !drawing) render(); };
 
@@ -201,8 +215,12 @@
     ];
     const sent = await session.measureSending();
     if (sent) rows.push(['f.send', [['sRtt', sent.rtt, ' ms'], ['sLost', sent.lost, '%'], ['', sent.jitter, ' ms jitter'], ['', sent.kbps, ' kbps']].filter(x => x[1] != null).map(x => (x[0] ? t(x[0]) + ' ' : '') + x[1] + x[2]).join(' · ') || t('f.unknown')]);
-    const cam = await session.measureCamera();
-    if (cam) rows.push(['f.cam', [cam.size, cam.fps + ' fps', cam.kbps != null && cam.kbps + ' kbps', cam.limit === 'bandwidth' && t('limNet'), cam.limit === 'cpu' && t('limCpu')].filter(Boolean).join(' · ')]);
+    for (const [key, source] of [['f.cam', 'camera'], ['f.screen', 'screen_share']]) {
+      const cam = await session.measureVideo(source);
+      if (cam) rows.push([key, [cam.size, cam.fps + ' fps', cam.kbps != null && cam.kbps + ' kbps', cam.limit === 'bandwidth' && t('limNet'), cam.limit === 'cpu' && t('limCpu')].filter(Boolean).join(' · ')]);
+    }
+    const seen = await session.measureScreen();
+    if (seen) rows.push(['f.seen', [seen.size, seen.fps + ' fps', seen.rtt != null && t('sRtt') + ' ' + seen.rtt + ' ms', seen.buffer != null && t('sBuffer') + ' ' + seen.buffer + ' ms', t('freezes') + ' ' + seen.freezes].filter(Boolean).join(' · ')]);
     const names = new Map(session.room ? [...session.room.remoteParticipants.values()].map(p => [p.identity, p.name || p.identity]) : []);
     const heard = [...await session.measure()].map(([id, m]) => {
       const verdict = m.lost > 3 || m.patched > 5 ? 'vNet' : m.rtt > 250 || m.buffer > 300 ? 'vSlow' : 'vOk';
@@ -287,7 +305,7 @@
     if (inRoom && setup.shown) { setup.hide(); preparing = false; } // nhả mic, camera thử TRƯỚC khi phòng mở thiết bị của nó
     if (drawnState !== session.state) {
       drawnState = session.state;
-      if (session.state === 'idle') { panel = null; if (errorCode && !setup.shown) preparing = false; }
+      if (session.state === 'idle') { gone(); panel = null; if (errorCode && !setup.shown) preparing = false; }
       setup.render(); keepAwake();
     }
     const view = inRoom ? 'call' : preparing ? 'prejoin' : 'home';

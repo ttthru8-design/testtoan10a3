@@ -35,6 +35,7 @@
       if (Audio.PROFILES.includes(saved.voice)) session.profile = saved.voice;
       session.setVolume(saved.volume == null ? 1.5 : saved.volume);
       session.setMode(saved.mode);
+      session.setShare(saved.share);
 
       $('preMic').onclick = () => this.toggle('audio');
       $('preCam').onclick = () => this.toggle('video');
@@ -45,6 +46,7 @@
       document.querySelectorAll('[name=voice]').forEach(r => { r.onchange = () => this.change('voice', r.value, () => session.setProfile(r.value)); });
       $('volume').oninput = e => { session.setVolume(e.target.value); this.save('volume', session.volume); this.render(); };
       $('mode').onchange = e => { session.setMode(e.target.value); this.save('mode', session.mode); this.render(); };
+      $('share').onchange = e => { session.setShare(e.target.value); this.save('share', session.share); this.render(); };
       $('trySpeaker').onclick = () => this.guard(() => this.beep());
       $('testRun').onclick = () => {
         if (this.test.state === 'recording') return this.test.stop();
@@ -223,6 +225,9 @@
       $('volume').value = s.volume;
       $('volumeText').textContent = Math.round(s.volume * 100) + '%';
       $('mode').value = s.mode;
+      $('share').value = s.share;
+      $('shareRow').hidden = !s.canShareScreen;
+      [...$('share').options].forEach(o => { o.textContent = t('share.' + o.value); });
       [...$('mode').options].forEach(o => { o.textContent = t('mode.' + o.value); });
 
       const state = this.test.state;

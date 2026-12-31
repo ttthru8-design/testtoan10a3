@@ -111,6 +111,7 @@
       <div class="acts"><button type="button" class="pill small" id="testRun"></button><button type="button" class="pill small" id="testPlay" hidden></button><button type="button" class="pill small" id="testClear" data-t="testClear" hidden></button></div></div>
     <label class="field"><span><span data-t="volume"></span> <output id="volumeText"></output></span><input type="range" id="volume" min="0" max="3" step="0.25"></label>
     <label class="field"><span data-t="modeLabel"></span><select id="mode"><option value="auto"></option><option value="save"></option><option value="audio"></option></select></label>
+    <label class="field" id="shareRow"><span data-t="shareLabel"></span><select id="share"><option value="fast"></option><option value="sharp"></option></select></label>
     <p class="hint" data-t="muteNote"></p>
     <details id="diag"><summary data-t="details"></summary><dl id="facts"></dl><ol id="log"></ol></details>
   </div>
@@ -136,12 +137,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="js/cloud-config.js"></script>
   <script src="js/live/vendor/livekit-client-2.26.3.umd.js"></script>
-  <script src="js/live/text.js?v=4"></script>
+  <script src="js/live/text.js?v=5"></script>
   <script src="js/live/audio.js?v=4"></script>
-  <script src="js/live/session.js?v=4"></script>
-  <script src="js/live/lobby.js?v=4"></script>
-  <script src="js/live/setup.js?v=4"></script>
+  <script src="js/live/session.js?v=5"></script>
+  <script src="js/live/lobby.js?v=5"></script>
+  <script src="js/live/setup.js?v=5"></script>
   <script src="js/live/stage.js?v=4"></script>
-  <script src="js/live/page.js?v=4"></script>
+  <script src="js/live/page.js?v=5"></script>
 </body>
 </html>
