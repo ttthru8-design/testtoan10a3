@@ -34,6 +34,7 @@
       this.abort = null;
       this.endReason = null;
       this.volume = 1.5;
+      this.headphones = false;
       this.previous = new Map(); // số đo lần trước của từng người, để tính trung bình theo khoảng
     }
 
@@ -75,12 +76,15 @@
             stopMicTrackOnMute: true, // tắt mic là nhả hẳn thiết bị
             audioPreset: { maxBitrate: 64000 },
             dtx: false, // gửi tiếng liên tục, không nuốt chữ đầu câu sau khoảng lặng
-            videoEncoding: LK.VideoPresets.h720.encoding,
-            videoSimulcastLayers: [LK.VideoPresets.h180, LK.VideoPresets.h360] // mạng yếu tự hạ xuống
+            // Giữ hình ở mức vừa phải để mạng nhà không nghẽn làm tiếng bị trễ và đứt
+            videoEncoding: { maxBitrate: 700000, maxFramerate: 20 },
+            videoSimulcastLayers: [LK.VideoPresets.h180],
+            screenShareEncoding: { maxBitrate: 1500000, maxFramerate: 10 },
+            screenShareSimulcastLayers: []
           },
-          audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: false }, // lọc giọng mạnh làm tiếng nhỏ; vẫn giữ khử vọng, khử ồn, tự cân âm
+          audioCaptureDefaults: this.micOptions(),
           webAudioMix: true, // cho phép tăng âm lượng quá 100%
-          videoCaptureDefaults: { resolution: LK.VideoPresets.h720.resolution }
+          videoCaptureDefaults: { resolution: LK.VideoPresets.h540.resolution }
         });
         this.listen(room);
         await room.connect(ticket.serverUrl, ticket.token);
@@ -126,9 +130,26 @@
       catch (err) { throw new LiveError(mediaCode(err)); }
       finally { if (this.room === room) this.onChange(); else this.stopLocal(room); } // rời phòng lúc hộp thoại quyền còn mở
     }
-    setMic(on) { return this.setDevice('setMicrophoneEnabled', on); }
+    /** Đeo tai nghe thì không có tiếng vọng, nên tắt khử vọng và khử ồn: hai bộ này hay cắt mất chữ. */
+    micOptions() {
+      return { echoCancellation: !this.headphones, noiseSuppression: !this.headphones, autoGainControl: true, voiceIsolation: false };
+    }
+    async setMic(on) {
+      await this.setDevice('setMicrophoneEnabled', on, this.micOptions());
+    }
+    /** Đổi chế độ: thiết lập micro chỉ có tác dụng khi mở lại, nên gỡ track cũ rồi bật lại nếu đang nói. */
+    async setHeadphones(on) {
+      this.headphones = Boolean(on);
+      if (this.state !== 'connected') return;
+      const me = this.room.localParticipant;
+      const pub = me.getTrackPublication(LK.Track.Source.Microphone);
+      if (!pub || !pub.track) return;
+      const talking = me.isMicrophoneEnabled;
+      await me.unpublishTrack(pub.track, true);
+      if (talking && this.state === 'connected') await this.setMic(true);
+    }
     setCamera(on) { return this.setDevice('setCameraEnabled', on); }
-    setScreen(on) { return this.setDevice('setScreenShareEnabled', on, { audio: false }); }
+    setScreen(on) { return this.setDevice('setScreenShareEnabled', on, { audio: false, contentHint: 'detail', resolution: { width: 1920, height: 1080, frameRate: 10 } }); }
 
     /** Âm lượng người khác: 1 = nguyên gốc, tối đa 3. */
     setVolume(value) {
@@ -139,7 +160,7 @@
       p.audioTrackPublications.forEach(pub => { if (pub.audioTrack) pub.audioTrack.setVolume(this.volume); });
     }
 
-    /** Đo tiếng đang NHẬN: { identity → { rtt, buffer, lost, level, route } } (ms, %, 0..1). */
+    /** Đo tiếng đang NHẬN: { identity → { rtt, buffer, lost, patched, level, route } } (ms, %, 0..1). */
     async measure() {
       const out = new Map();
       const room = this.room;
@@ -159,16 +180,19 @@
         const old = this.previous.get(p.identity) || {};
         const since = key => Math.max(0, (inbound[key] || 0) - (old.id === inbound.id ? old[key] || 0 : 0));
         const emitted = since('jitterBufferEmittedCount');
+        const samples = since('totalSamplesReceived');
         const packets = since('packetsLost') + since('packetsReceived');
         const local = pair && report.get(pair.localCandidateId);
         out.set(p.identity, {
           rtt: pair && pair.currentRoundTripTime != null ? Math.round(pair.currentRoundTripTime * 1000) : null,
           buffer: emitted ? Math.round(since('jitterBufferDelay') / emitted * 1000) : null,
           lost: packets ? Math.round(since('packetsLost') / packets * 1000) / 10 : null,
+          // Phần tiếng trình duyệt phải tự bù vì gói đến trễ hoặc mất (không tính lúc im lặng)
+          patched: samples ? Math.round(Math.max(0, since('concealedSamples') - since('silentConcealedSamples')) / samples * 1000) / 10 : null,
           level: inbound.audioLevel == null ? null : inbound.audioLevel,
           route: local ? (local.candidateType === 'relay' ? 'relay/' : '') + (local.relayProtocol || local.protocol) : null
         });
-        this.previous.set(p.identity, { id: inbound.id, jitterBufferDelay: inbound.jitterBufferDelay, jitterBufferEmittedCount: inbound.jitterBufferEmittedCount, packetsLost: inbound.packetsLost, packetsReceived: inbound.packetsReceived });
+        this.previous.set(p.identity, { id: inbound.id, totalSamplesReceived: inbound.totalSamplesReceived, concealedSamples: inbound.concealedSamples, silentConcealedSamples: inbound.silentConcealedSamples, jitterBufferDelay: inbound.jitterBufferDelay, jitterBufferEmittedCount: inbound.jitterBufferEmittedCount, packetsLost: inbound.packetsLost, packetsReceived: inbound.packetsReceived });
       }
       return out;
     }

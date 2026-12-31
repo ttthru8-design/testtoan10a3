@@ -27,9 +27,11 @@
       <button type="button" id="audio" data-t="audio" hidden></button>
     </div>
     <section id="room" hidden>
+      <label class="check"><input type="checkbox" id="headphones"> <span data-t="headphones"></span></label>
       <label class="volume"><span data-t="volume"></span> <output id="volumeText"></output>
         <input type="range" id="volume" min="0" max="3" step="0.25" value="1.5"></label>
       <h2><span data-t="people"></span> (<span id="count">0</span>)</h2>
+      <div id="stage"></div>
       <div id="tiles"></div>
     </section>
     <section>

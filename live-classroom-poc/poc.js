@@ -15,6 +15,10 @@
     camOn: ['Tắt camera', 'Turn camera off'], camOff: ['Bật camera', 'Turn camera on'],
     screenOn: ['Dừng chia sẻ', 'Stop sharing'], screenOff: ['Chia sẻ màn hình', 'Share screen'],
     audio: ['Bấm để nghe âm thanh', 'Click to hear audio'],
+    headphones: ['Tôi đang đeo tai nghe (giọng rõ hơn, đỡ mất chữ)', 'I am wearing headphones (clearer voice, fewer lost words)'],
+    sharedBy: ['Màn hình của', 'Screen of'], full: ['Toàn màn hình', 'Full screen'], small: ['Thu nhỏ', 'Exit full screen'],
+    sPatched: ['tiếng phải bù', 'audio patched'],
+    vNet: ['Mạng đang làm đứt tiếng', 'The network is breaking up the audio'], vSlow: ['Đường truyền chậm', 'Slow connection'], vOk: ['Đường truyền tiếng ổn', 'Audio connection is fine'],
     volume: ['Âm lượng người khác:', 'Volume of others:'],
     sRtt: ['mạng tới máy chủ', 'network to server'], sBuffer: ['bộ đệm tiếng', 'audio buffer'], sLost: ['mất gói', 'packet loss'], sLevel: ['mức tiếng nhận', 'received level'], sRoute: ['đường', 'route'],
     people: ['Người trong phòng', 'People in the room'], log: ['Nhật ký', 'Log'], you: ['bạn', 'you'],
@@ -96,6 +100,7 @@
   $('cam').onclick = () => run('cam', () => session.setCamera(!me().isCameraEnabled));
   $('screen').onclick = () => run('screen', () => session.setScreen(!me().isScreenShareEnabled));
   $('audio').onclick = () => run('audio', () => session.startAudio());
+  $('headphones').onchange = e => { const on = e.target.checked; run('mic', () => session.setHeadphones(on)); };
   $('volume').oninput = e => { session.setVolume(e.target.value); render(); };
   $('lang').onclick = () => {
     lang = lang === 'en' ? 'vi' : 'en';
@@ -124,6 +129,37 @@
     });
   }
 
+  /* ---------- Màn hình được chia sẻ ---------- */
+  const shared = new Map(); // identity → { node, title, full }
+  function fullscreen(node) {
+    if (document.fullscreenElement) return document.exitFullscreen();
+    const fill = () => { node.classList.toggle('fill'); render(); }; // trình duyệt không cho: phóng kín cửa sổ
+    if (node.classList.contains('fill') || !node.requestFullscreen) return fill();
+    return node.requestFullscreen().catch(fill);
+  }
+  function sharedBox(p) {
+    let box = shared.get(p.identity);
+    if (!box) {
+      box = { node: document.createElement('figure'), title: document.createElement('span'), full: document.createElement('button') };
+      const caption = document.createElement('figcaption');
+      box.node.className = 'shared';
+      box.full.type = 'button';
+      box.full.onclick = () => fullscreen(box.node);
+      box.node.ondblclick = () => fullscreen(box.node);
+      caption.append(box.title, box.full);
+      box.node.append(caption);
+      $('stage').append(box.node);
+      shared.set(p.identity, box);
+    }
+    box.title.textContent = t('sharedBy') + ' ' + (p.name || p.identity);
+    box.full.textContent = t(box.node.classList.contains('fill') ? 'small' : 'full');
+    return box.node;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') shared.forEach(box => { if (box.node.classList.contains('fill')) fullscreen(box.node); });
+  });
+
   let stats = new Map();
   setInterval(async () => {
     if (session.state !== 'connected') { stats = new Map(); return; }
@@ -136,6 +172,7 @@
     const room = session.room;
     const people = room && session.state !== 'connecting' ? [room.localParticipant, ...room.remoteParticipants.values()] : [];
     const wanted = new Map();
+    const sharing = new Set();
     const ids = new Set(people.map(p => p.identity));
     tiles.forEach((tile, id) => { if (!ids.has(id)) { tile.node.remove(); tiles.delete(id); } });
     people.forEach(p => {
@@ -157,16 +194,26 @@
       if (size && size.videoHeight) bits.push(size.videoWidth + '×' + size.videoHeight);
       tile.label.textContent = (p.name || p.identity) + (p.isLocal ? ' (' + t('you') + ')' : '') + ': ' + bits.join(', ');
       const m = stats.get(p.identity);
-      tile.stats.textContent = !m || !p.isMicrophoneEnabled ? '' : [['sRtt', m.rtt, ' ms'], ['sBuffer', m.buffer, ' ms'], ['sLost', m.lost, '%'], ['sLevel', m.level == null ? null : Math.round(m.level * 100), '%'], ['sRoute', m.route, '']]
+      const verdict = m && (m.lost > 3 || m.patched > 5 ? 'vNet' : m.rtt > 250 || m.buffer > 300 ? 'vSlow' : 'vOk');
+      tile.stats.textContent = !m || !p.isMicrophoneEnabled ? '' : t(verdict) + ': ' + [['sRtt', m.rtt, ' ms'], ['sBuffer', m.buffer, ' ms'], ['sLost', m.lost, '%'], ['sPatched', m.patched, '%'], ['sLevel', m.level == null ? null : Math.round(m.level * 100), '%'], ['sRoute', m.route, '']]
         .filter(x => x[1] != null).map(x => t(x[0]) + ' ' + x[1] + x[2]).join(' · ');
       p.trackPublications.forEach(pub => {
         const track = pub.track;
         if (!track || (pub.isMuted && track.kind === 'video')) return;
-        if (track.kind === 'video') wanted.set(track, { node: tile.node, mirror: p.isLocal && pub.source === Source.Camera });
+        // Màn hình của người khác lên khung lớn; của chính mình chỉ cần ô nhỏ
+        if (track.kind === 'video' && !p.isLocal && pub.source === Source.ScreenShare) {
+          sharing.add(p.identity);
+          wanted.set(track, { node: sharedBox(p), mirror: false });
+        } else if (track.kind === 'video') wanted.set(track, { node: tile.node, mirror: p.isLocal && pub.source === Source.Camera });
         else if (!p.isLocal) wanted.set(track, { node: $('speakers'), mirror: false });
       });
     });
     syncMedia(wanted);
+    shared.forEach((box, id) => {
+      if (sharing.has(id)) return;
+      if (document.fullscreenElement === box.node) document.exitFullscreen().catch(() => {});
+      box.node.remove(); shared.delete(id);
+    });
     $('volumeText').textContent = Math.round(session.volume * 100) + '%';
     $('count').textContent = people.length;
   }
