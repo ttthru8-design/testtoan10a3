@@ -546,7 +546,8 @@
   function showFbTip() { const fb = $('#mnqFb', el); fb.innerHTML = `<div class="mnq-fb tipfb"><h4>${ic('hint')}${L('Gợi ý', 'Hint')}</h4><div>${b_tip()}</div></div>`; $('.mnq-q', el).classList.add('has-fb'); }
   function b_tip() { const q = battle.q; return q.html ? esc(q.tip || 'Đọc kĩ đề, loại trừ đáp án vô lí.') : tex(q.tip || ''); }
   function useHeal() {
-    const b = battle; if (!S.items.heal || b.hp >= b.max) { if (S.items.heal) toast(L('Máu đang đầy.', 'Health is already full.'), 'heal'); return; }
+    const b = battle; if (!b || b.over || b.hp <= 0) return; // hết máu là thua, không hồi được nữa
+    if (!S.items.heal || b.hp >= b.max) { if (S.items.heal) toast(L('Máu đang đầy.', 'Health is already full.'), 'heal'); return; }
     S.items.heal--; b.hp = Math.min(b.max, b.hp + 40); save(); top(); updateBars(); beep(880, .2, 'triangle'); toast('+40 HP', 'heal');
     const c = mid($('#mnqHero', el)); spark(c[0], c[1], '#ff8fa3', 14, 'up');
     $('#mnqHeal', el).disabled = !S.items.heal; $('#mnqHeal em', el).textContent = S.items.heal;
@@ -587,7 +588,7 @@
     } else {
       b.combo = 0; b.wrong++; S.stats.wrong++;
       const dmg = b.boss ? 26 : 18;
-      hit = attack('mon', dmg, false);
+      hit = attack('mon', dmg, false); if (b.hp <= 0) $('#mnqHeal', el).disabled = true;
       const why = idx != null && q.choices[idx].why ? q.choices[idx].why : (q.numMode ? `Đáp số đúng là $${String(q.num).replace('.', '{,}')}$.` : '');
       fb.innerHTML = `<div class="mnq-fb bad"><h4>${ic('close')}${L('Chưa đúng', 'Not quite')}<span>−${dmg} HP</span></h4>
         ${why ? `<p class="why"><b>${L('Vì sao sai?', 'Why?')}</b> ${q.html ? esc(why) : tex(why)}</p>` : ''}
