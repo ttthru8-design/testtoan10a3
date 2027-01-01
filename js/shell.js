@@ -66,7 +66,7 @@
   var LK = function (h) { return LOCK.test(h) && guest() ? '<span class="hl-lk">' + L({ vi: 'Cần đăng nhập', en: 'Sign-in needed' }) + '</span>' : ''; };
   var role = ''; try { role = localStorage.getItem('hl_role') || ''; } catch (e) { }
   var svg = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>'; };
-  var MARK = '<img src="images/brand/heliora-mark.svg" width="40" height="40" alt="">';
+  var MARK = '<svg class="hm" viewBox="0 0 64 64" aria-hidden="true"><path class="hm-h" fill="currentColor" d="M19 6.08A29 29 0 0 0 19 57.92V45H45V57.92A29 29 0 0 0 45 6.08V36H19Z"/><path class="hm-s" d="M22.5 32.5A9.5 9.5 0 0 1 41.5 32.5Z"/></svg>'; // vẽ thẳng vào trang: có ngay, không nháy, đổi màu theo nền
 
   root.classList.add('hl-shell');
   var rail = doc.createElement('nav'), pane = doc.createElement('div'), scrim = doc.createElement('div'), top = null;
@@ -83,7 +83,7 @@
     rail.setAttribute('aria-label', L({ vi: 'Điều hướng chính', en: 'Main navigation' }));
     rail.innerHTML = '<a class="hl-logo" href="index.html" aria-label="Heliora"' + (page === 'index' ? ' aria-current="page"' : '') + '>' + MARK + '</a><div class="hl-groups">' + NAV.map(function (g) {
       return '<button type="button" class="hl-g" data-g="' + g.id + '" aria-expanded="' + (open === g.id) + '" aria-controls="hlPane"' + (BELONG[page] === g.id ? ' data-here' : '') + '>' + svg(g.id) + '<span>' + L(g.t) + '</span></button>'; }).join('') + '</div>' + langBtns();
-    if (top) top.innerHTML = '<a class="hl-logo" href="index.html">' + MARK + '<b>Heliora</b></a>' + langBtns();
+    if (top) top.innerHTML = '<a class="hl-logo" href="index.html">' + MARK + '<b class="hw">Heliora</b></a>' + langBtns();
   }
   function paintPane(id) {
     var g = NAV.filter(function (x) { return x.id === id; })[0]; if (!g) return;
@@ -179,6 +179,8 @@
     window.addEventListener('load', function () { var ar = doc.getElementById('headerAuthArea'); if (ar) new MutationObserver(noteRole).observe(ar, { childList: true }); setTimeout(noteRole, 1500); });
   }
   window.HelioraShell = { open: setOpen, repaint: function () { paintRail(); if (open) paintPane(open); }, NAV: NAV, lock: LK, guest: guest, get role() { return role; } };
+  // Chân trang chính thức: một thành phần cho mọi trang nội dung (js/brand.js tự bỏ qua trang không được phép)
+  var bs = doc.createElement('script'); bs.src = 'js/brand.js?v=1'; bs.async = true; doc.head.appendChild(bs);
   // Giao diện theo mùa: một tệp riêng tự quyết định theo ngày. Trang Quest nạp trực tiếp vì cần biết ngày trước khi dựng.
   if (page !== 'giang-sinh') { var ss = doc.createElement('script'); ss.src = 'js/season.js?v=2'; ss.async = true; doc.head.appendChild(ss); }
 })();

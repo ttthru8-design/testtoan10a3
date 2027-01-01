@@ -143,7 +143,7 @@
     system(item) {
       if (!this.push || !document.hidden || item.rank < 1 || item.kind === 'strong' || item.sound === 'group' || item.sound === 'muted' || item.sound === 'mode') return;
       try {
-        const n = new Notification('Heliora Live', { body: this.line(item), tag: 'heli-' + item.kind, silent: true, icon: 'images/brand/heliora-mark.svg' });
+        const n = new Notification('Heliora Live', { body: this.line(item), tag: 'heli-' + item.kind, silent: true, icon: 'images/brand/heliora-192.png' });
         n.onclick = () => { window.focus(); n.close(); };
       } catch (e) { this.push = false; this.draw(); } // Chrome trên Android không cho trang tự tạo
     }

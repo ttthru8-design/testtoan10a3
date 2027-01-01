@@ -1272,7 +1272,7 @@
       <div class="au-box">
         <aside class="au-sky" aria-hidden="true">
           <i class="au-stars"></i><i class="au-sun"></i><i class="au-limb"></i>
-          <div class="au-logo"><img src="images/brand/heliora-mark.svg" width="44" height="44" alt=""><b>Heliora</b></div>
+          <div class="au-logo"><img src="images/brand/heliora-mark.svg" width="44" height="44" alt=""><b class="hw">Heliora</b></div>
           <div class="au-say"><p>Đổi máy, bài vẫn còn đó.</p><ul><li>Điểm và lịch sử làm bài</li><li>Sổ câu sai</li><li>Lớp học và bài thầy cô giao</li></ul></div>
         </aside>
         <div class="au-main">

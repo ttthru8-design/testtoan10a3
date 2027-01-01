@@ -379,7 +379,7 @@
       }
       if (bannerIcon) {
         bannerIcon.className = "w-14 h-14 mx-auto mb-2.5 rounded-2xl bg-gradient-to-tr from-blue-500 to-cyan-400 p-0.5 flex items-center justify-center text-white shadow-lg shadow-blue-500/30 ring-4 ring-white/20 overflow-hidden";
-        bannerIcon.innerHTML = `<span style="background:#ffffff;" class="w-full h-full rounded-[14px] p-1 flex items-center justify-center overflow-hidden"><img src="images/brand/heliora-mark.svg" alt="Heliora Logo" class="w-full h-full object-contain"></span>`;
+        bannerIcon.innerHTML = `<span style="background:#ffffff;" class="w-full h-full rounded-[14px] p-1 flex items-center justify-center overflow-hidden"><img src="images/brand/heliora-mark-light.svg" alt="Heliora" class="w-full h-full object-contain"></span>`;
       }
       if (termBadge) termBadge.innerText = "TOÁN HỌC 10 • ÔN TẬP CUỐI HỌC KÌ I";
       if (bannerTitle) bannerTitle.innerText = "Ôn cuối học kì\u00a0I môn Toán 10";

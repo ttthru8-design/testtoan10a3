@@ -17,6 +17,7 @@
       heroOverrideDesc: '',
       footerText: ''
     },
+    officialFooter: null, // null = mặc định trong js/brand.js (HelioraBrand.DEFAULTS)
     announcement: {
       enabled: false,
       text: '',
@@ -191,6 +192,8 @@
         heroOverrideDesc: String(b.heroOverrideDesc || '').trim(),
         footerText: String(b.footerText || '').trim()
       },
+      // Chưa nạp được js/brand.js thì giữ nguyên dữ liệu đã lưu, không tự điền
+      officialFooter: src.officialFooter ? (window.HelioraBrand ? window.HelioraBrand.clean(src.officialFooter) : src.officialFooter) : null,
       announcement: {
         enabled: Boolean(a.enabled),
         text: String(a.text || '').trim(),
@@ -413,7 +416,8 @@
   function applyBranding(cfg) {
     const b = cfg.branding;
     const titleEl = document.getElementById('siteHeaderTitle');
-    if (titleEl) titleEl.textContent = b.siteTitle || DEFAULT_CONFIG.branding.siteTitle;
+    if (titleEl) { titleEl.textContent = b.siteTitle || DEFAULT_CONFIG.branding.siteTitle; titleEl.classList.toggle('hw', titleEl.textContent === 'Heliora'); }
+    if (window.HelioraOfficialFooter) window.HelioraOfficialFooter.apply(cfg.officialFooter, false);
 
     const badgeEl = document.getElementById('siteHeaderBadge');
     if (badgeEl) {
@@ -909,6 +913,12 @@
     }
 
     collectCurrentTabInputsIntoDraft();
+    const ftBad = footerProblem((nextCfg || state.draft || {}).officialFooter);
+    if (ftBad) {
+      state.feedback = { type: 'error', text: ftBad };
+      renderAdminModalBody();
+      return false;
+    }
     let cleaned;
     try {
       cleaned = deepMergeConfig(await withFullConfig(nextCfg || state.draft || state.config));
@@ -939,6 +949,7 @@
       state.draft = clone(cleaned);
       state.lastServerSync = nowIso;
       writeCachedConfig(cleaned);
+      try { localStorage.removeItem('hl_footer_at'); } catch (e) {} // trang khác hỏi lại chân trang mới ngay
       applySiteSettings();
       // Reset hero/banner titles nicely if overrides were cleared
       if (!cleaned.branding.heroOverrideTitle && !cleaned.branding.heroOverrideDesc && window.OMR_APP && typeof window.OMR_APP.refreshLobbySiteConfig === 'function') {
@@ -1016,6 +1027,7 @@
       if (state.draft) state.draft.classDirectory = clone(cleaned.classDirectory);
       state.lastServerSync = nowIso;
       writeCachedConfig(cleaned);
+      try { localStorage.removeItem('hl_footer_at'); } catch (e) {} // trang khác hỏi lại chân trang mới ngay
       applySiteSettings();
       return true;
     } catch (err) {
@@ -1228,9 +1240,9 @@
       <div class="ed-card bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-gradient-to-r from-violet-950 via-indigo-900 to-slate-900 text-white shrink-0">
           <div class="flex items-center gap-3">
-            <span class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center text-xl shadow-md"></span>
+            <img src="images/brand/heliora-mark.svg" width="40" height="40" alt="">
             <div>
-              <h3 class="text-base font-black tracking-tight">Bảng quản trị</h3>
+              <h3 class="text-base font-black tracking-tight">Heliora · Bảng quản trị</h3>
               <p class="text-[11px] text-indigo-200">Tùy chỉnh giao diện, tính năng, đề thi &amp; phân quyền thành viên toàn trang</p>
             </div>
           </div>
@@ -1348,6 +1360,7 @@
       d.appearance.accentColor = val('admAccentColor');
       d.maintenance.enabled = chk('admMaintEnabled');
       d.maintenance.message = val('admMaintMsg');
+      if (document.getElementById('admFooterBox')) d.officialFooter = readFooterForm();
     } else if (state.activeTab === 'features' && document.getElementById('admSubjMath')) {
       const d = state.draft;
       d.features.subjects.math = chk('admSubjMath');
@@ -1522,8 +1535,49 @@
             <textarea id="admMaintMsg" rows="2" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs">${esc(d.maintenance.message)}</textarea>
           </div>
         </div>
+        ${footerFormHtml(d)}
       </div>
     `;
+  }
+
+  // ---------- Chân trang & liên hệ (mục officialFooter; kiểm dữ liệu bằng HelioraBrand.clean) ----------
+  const FOOTER_FIELDS = [
+    ['description', 'Mô tả ngắn', 'An integrated learning universe.'], ['developer', 'Người phát triển', 'Tùng Lâm'],
+    ['zalo', 'Số Zalo hiển thị', '0354293028'], ['zaloUrl', 'Liên kết Zalo', 'https://zalo.me/…'],
+    ['phone', 'Số điện thoại hiển thị', '0354293028'], ['phoneUri', 'Liên kết gọi', 'tel:+84…'],
+    ['facebookUrl', 'Liên kết Facebook (để trống = ẩn)', 'https://www.facebook.com/…'], ['facebookName', 'Tên hiện cạnh Facebook', 'Trần Tùng Lâm'], ['email', 'Email hỗ trợ (để trống = ẩn)', ''],
+    ['copyright', 'Dòng bản quyền (năm tự cập nhật)', 'Heliora. All rights reserved.'], ['version', 'Phiên bản (để trống = ẩn)', ''],
+    ['historyUrl', 'Trang lịch sử cập nhật (để trống = ẩn)', 'https://…']
+  ];
+  function footerFormHtml(d) {
+    const B = window.HelioraBrand;
+    if (!B) return '';
+    const c = Object.assign({}, B.DEFAULTS, d.officialFooter || {}), show = Object.assign({}, B.DEFAULTS.show, c.show || {});
+    const box = (id, on, label) => `<label class="inline-flex items-center gap-2 py-2 font-semibold text-slate-700 cursor-pointer"><input id="${id}" type="checkbox" ${on ? 'checked' : ''} class="w-4 h-4 rounded accent-indigo-600" /><span>${label}</span></label>`;
+    return `
+        <div id="admFooterBox" class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-slate-800 uppercase text-[11px]">5. Chân trang và liên hệ</div>
+            ${box('admFt_enabled', c.enabled !== false, 'Hiện chân trang')}
+          </div>
+          <p class="text-slate-600">Mọi thông tin ở mục này đều công khai với người xem web.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${FOOTER_FIELDS.map(([k, label, ph]) => `<div><label for="admFt_${k}" class="block font-semibold text-slate-600 mb-1">${label}</label><input id="admFt_${k}" type="text" value="${esc(c[k] || '')}" placeholder="${esc(ph)}" autocomplete="off" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>`).join('')}
+          </div>
+          <div class="flex flex-wrap" style="column-gap:22px">${[['zalo', 'Hiện Zalo'], ['phone', 'Hiện điện thoại'], ['facebook', 'Hiện Facebook'], ['email', 'Hiện email']].map(([k, l]) => box('admFt_show_' + k, show[k] !== false, l)).join('')}</div>
+        </div>`;
+  }
+  function readFooterForm() {
+    const on = (id) => document.getElementById(id).checked, o = { enabled: on('admFt_enabled'), show: {} };
+    FOOTER_FIELDS.forEach(([k]) => { o[k] = document.getElementById('admFt_' + k).value.trim(); });
+    ['zalo', 'phone', 'facebook', 'email'].forEach((k) => { o.show[k] = on('admFt_show_' + k); });
+    return o;
+  }
+  // Ô có chữ nhưng không hợp lệ thì báo rõ, không lặng lẽ xoá
+  function footerProblem(o) {
+    if (!o || !window.HelioraBrand) return '';
+    const c = window.HelioraBrand.clean(o), bad = FOOTER_FIELDS.filter(([k]) => o[k] && !c[k]).map((x) => x[1].replace(/ \(.*/, ''));
+    return bad.length ? 'Chưa lưu: ' + bad.join(', ') + ' chưa đúng định dạng.' : '';
   }
 
   function renderFeaturesTab(d) {

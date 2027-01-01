@@ -112,3 +112,28 @@ body.u-page .u-hero h1 { max-width: 18ch; }
 html.hl-shell #learnContent .from-indigo-900, html.hl-shell .bg-gradient-to-r.from-indigo-900.to-slate-950 { background: var(--h-bg3) !important; box-shadow: none !important; border: 1px solid var(--h-line); }
 @media (max-width: 640px) { body.u-page .u-hero canvas { opacity: .35; } }
 .hl-lk { display: inline-block; margin-left: 8px; font: 400 12px/1.3 var(--h-sans); color: var(--h-faint); white-space: nowrap; } .rows .hl-lk { flex: none; margin: 0; }
+/* ---------- 7. Nhận diện: biểu tượng, chữ Heliora, chân trang chung (js/brand.js) ---------- */
+.hm { display: block; flex: none; overflow: visible; } .hm-s { fill: var(--hm-sun, var(--h-amber)); transition: transform var(--t3) var(--ease); }
+.hl-logo:hover .hm-s, .hof-logo:hover .hm-s { transform: translateY(-2.5px); }
+.hw { display: inline-block; flex: none; width: auto; height: 20px; aspect-ratio: 296.25 / 72; background: currentColor !important; -webkit-text-fill-color: transparent; -webkit-mask: url(../images/brand/heliora-wordmark.svg) left center / contain no-repeat; mask: url(../images/brand/heliora-wordmark.svg) left center / contain no-repeat; overflow: hidden; white-space: nowrap; text-indent: 110%; }
+.hl-rail .hm { width: 42px; height: 42px; color: var(--h-ink); } .hl-top .hm { width: 32px; height: 32px; } .hl-top .hl-logo .hw { height: 19px; }
+.hof { box-sizing: border-box; position: relative; border-top: 1px solid var(--hof-line, var(--h-line)); background: var(--hof-bg, var(--h-bg)); color: var(--hof-ink, var(--h-ink)); font: 400 14.5px/1.55 var(--h-sans); text-align: left; -webkit-font-smoothing: antialiased; } .hof[hidden] { display: none; }
+.hof *, .hof *::before { box-sizing: border-box; } .hof.hof p, .hof.hof ul, .hof.hof h2 { margin: 0; padding: 0; list-style: none; } .hof a { color: inherit; text-decoration: none; }
+.hof-in { width: min(1180px, 100% - 64px); margin-inline: auto; padding: 44px 0 26px; }
+.hof-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px 56px; } .hof-id { min-width: 0; max-width: 46ch; overflow-wrap: anywhere; }
+.hof-logo { display: inline-flex; align-items: center; gap: 13px; border-radius: 10px; } .hof-logo .hm { width: 44px; height: 44px; } .hof-logo .hw { height: 25px; }
+.hof.hof .hof-id p { margin-top: 16px; font-size: 16px; } .hof.hof .hof-id .hof-dev { margin-top: 3px; font-size: 14.5px; color: var(--hof-mute, var(--h-mute)); }
+.hof-ct { min-width: 0; } .hof.hof h2 { font: 400 14.5px/1.4 var(--h-sans); letter-spacing: 0; color: var(--hof-mute, var(--h-mute)); } .hof.hof .hof-ct ul { margin-top: 6px; }
+.hof-ct a { display: inline-block; padding: 9px 0; font-size: 16px; overflow-wrap: anywhere; border-radius: 6px; } .hof-ct b { font-weight: 600; font-variant-numeric: tabular-nums; background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat; padding-bottom: 2px; transition: color var(--t1); }
+.hof-ct a:hover b, .hof-ct a:active b, .hof-end a:hover { color: var(--hm-sun, var(--h-amber)); } .hof a:focus-visible { outline: 2px solid var(--hof-focus, var(--h-cyan)); outline-offset: 4px; }
+.hof-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 28px; margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--hof-line, var(--h-line)); font-size: 13.5px; color: var(--hof-mute, var(--h-mute)); } .hof-ver { display: flex; gap: 20px; } .hof-end a { text-decoration: underline; text-underline-offset: 3px; }
+.hof-light { --hof-bg: #f4f1ea; --hof-ink: #0b1124; --hof-mute: #4c5570; --hof-line: rgba(11, 17, 36, .16); --hm-sun: #b56a12; --hof-focus: #2b50c8; }
+/* Đang làm bài tính giờ: không có chân trang */
+.hl-off .hof, html:has(.sat-runbar) .hof, html:has(.sp-mock-stage) .hof { display: none; }
+@media (prefers-reduced-motion: no-preference) { .hof-logo .hm { clip-path: inset(-10% 0 0 0); } .hof:not(.hof-on) .hof-logo .hm-s { transform: translateY(13px); opacity: 0; } .hof-logo .hm-s { transition: transform 700ms var(--ease), opacity 400ms linear; } }
+@media (prefers-reduced-motion: reduce) { .hm-s { transition: none; transform: none !important; } }
+html:has(#eduMusic) .hof-in { padding-bottom: 78px; } /* chừa chỗ cho nút nhạc nổi */
+@media (max-width: 1023px) { .hof-in { width: calc(100% - 40px); padding: 34px 0 22px; } }
+@media (max-width: 560px) { .hof-end { flex-direction: column; } .hof-ct a { padding: 11px 0; } }
+@media (forced-colors: active) { .hw { forced-color-adjust: none; background: CanvasText !important; } .hm { color: CanvasText; } }
+@media print { .hof { display: none !important; } }
