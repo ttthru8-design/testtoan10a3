@@ -1,0 +1,9 @@
+/* Hình vẽ trong bài học và câu hỏi (js/content/figure.js) */
+.hfig { --f0: #e6eaf8; --f1: #9aa8ff; --f2: #f3c26b; --f3: #6fd6ac; --f4: #8a95b8; display: block; width: 100%; height: auto; margin: 14px 0 18px; overflow: visible; font: 500 14px/1 "Be Vietnam Pro", system-ui, sans-serif; }
+.hfig :is(line, path, circle, ellipse, rect):not(marker *) { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hfig .f0 { stroke: var(--f0); } .hfig .f1 { stroke: var(--f1); } .hfig .f2 { stroke: var(--f2); } .hfig .f3 { stroke: var(--f3); } .hfig .f4 { stroke: var(--f4); stroke-width: 1.3; } .hfig .fd { stroke-dasharray: 5 6; }
+.hfig .f0.ff { fill: rgba(230, 234, 248, .1); } .hfig .f1.ff { fill: rgba(154, 168, 255, .16); } .hfig .f2.ff { fill: rgba(243, 194, 107, .2); } .hfig .f3.ff { fill: rgba(111, 214, 172, .15); } .hfig .f4.ff { fill: rgba(138, 149, 184, .1); }
+.hfig .fg { stroke: rgba(138, 149, 184, .2); stroke-width: 1; } .hfig .fa { stroke: #7d88ab; stroke-width: 1.3; } .hfig .fm { fill: #7d88ab; }
+.hfig text { paint-order: stroke; stroke: #0b1122; stroke-width: 4px; stroke-linejoin: round; fill: var(--f0); } .hfig .t1 { fill: var(--f1); } .hfig .t2 { fill: var(--f2); } .hfig .t3 { fill: var(--f3); } .hfig .t4 { fill: #a9b3d1; } .hfig .t5 { fill: #a9b3d1; font-size: 11.5px; }
+.hfig .dot { stroke: #0b1122; stroke-width: 1.5; fill: var(--f0); } .hfig .d1 { fill: var(--f1); } .hfig .d2 { fill: var(--f2); } .hfig .d3 { fill: var(--f3); }
+.hfig .dh { fill: #0b1122; stroke-width: 2; } .hfig .d0.dh { stroke: var(--f0); } .hfig .d1.dh { stroke: var(--f1); } .hfig .d2.dh { stroke: var(--f2); } .hfig .d3.dh { stroke: var(--f3); }

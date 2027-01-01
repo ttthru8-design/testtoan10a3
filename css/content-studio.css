@@ -1,3 +1,4 @@
+@import url('figure.css?v=1');
 /* Kho nội dung trong Bảng quản trị. Dùng màu và nút sẵn có của bảng (adm-*). */
 .cs {
   /* Bảng quản trị luôn nền tối dù trang ở chế độ sáng: tự mang bộ màu tối để chữ luôn đọc được. */

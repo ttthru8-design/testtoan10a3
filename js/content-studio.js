@@ -103,6 +103,8 @@
     if (b.title) h += '<h5>' + esc(use('title')) + '</h5>';
     (d.assets || []).forEach(function (a) { var c = client(), u = c && c.storage ? c.storage.from('content-media').getPublicUrl(a.name).data.publicUrl : ''; if (u) h += /\.(mp3|ogg)$/.test(a.name) ? '<audio controls preload="none" src="' + esc(u) + '"></audio>' : '<img loading="lazy" src="' + esc(u) + '" alt="' + esc(a.alt) + '">'; });
     if (b.content) h += rich(use('content')); if (b.question) h += rich(use('question'));
+    if (b.figure) h += window.HelioraFigure && HelioraFigure.svg(use('figure')) || '';
+    if (b.exam) { var m = use('exam'); h += '<p>' + (typeof m === 'string' ? L('Câu này thuộc đề ', 'Belongs to paper ') + esc(m) : L('Đề thi thử: ', 'Mock paper: ') + m.parts.map(function (p) { return p.length; }).join(' + ') + L(' câu, ', ' questions, ') + esc(m.minutes) + L(' phút. Phải công bố đủ các câu thì đề mới mở được.', ' minutes. Every question must be published before it opens.')) + '</p>'; }
     if (d.type === 'mcq' && b.options) { use('options'); use('answer'); h += '<ol class="cs-opts">' + ['A', 'B', 'C', 'D'].map(function (k) { var on = k === b.answer; return '<li class="' + (on ? 'is-right' : '') + '"><b>' + k + '.</b> ' + rich(b.options[k]) + (on ? ' <em>' + L('Đáp án', 'Answer') + '</em>' : '') + '</li>'; }).join('') + '</ol>'; }
     if (Array.isArray(b.statements)) { use('statements'); h += '<ol class="cs-opts">' + b.statements.map(function (s, i) { return '<li><b>' + 'abcd'[i] + ')</b> ' + rich(s.text) + ' <em>' + (s.answer ? L('Đúng', 'True') : L('Sai', 'False')) + '</em></li>'; }).join('') + '</ol>'; }
     if (Array.isArray(b.steps)) h += '<ol class="cs-steps">' + use('steps').map(function (s) { return '<li>' + rich(s) + '</li>'; }).join('') + '</ol>';

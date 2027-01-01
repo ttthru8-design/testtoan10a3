@@ -2176,8 +2176,8 @@
   function loadContentStudio() {
     const add = src => new Promise((ok, no) => { const n = document.createElement('script'); n.src = src; n.onload = ok; n.onerror = () => { n.remove(); no(new Error(src)); }; document.head.appendChild(n); });
     if (!contentLoad) {
-      if (!document.getElementById('admContentCss')) { const l = document.createElement('link'); l.id = 'admContentCss'; l.rel = 'stylesheet'; l.href = 'css/content-studio.css?v=1'; document.head.appendChild(l); }
-      contentLoad = add('js/content/curriculum.js?v=1').then(() => add('js/content/validate.js?v=1')).then(() => add('js/content-studio.js?v=1')).catch(e => { contentLoad = null; throw e; });
+      if (!document.getElementById('admContentCss')) { const l = document.createElement('link'); l.id = 'admContentCss'; l.rel = 'stylesheet'; l.href = 'css/content-studio.css?v=2'; document.head.appendChild(l); }
+      contentLoad = add('js/content/curriculum.js?v=1').then(() => add('js/content/figure.js?v=1')).then(() => add('js/content/validate.js?v=2')).then(() => add('js/content-studio.js?v=2')).catch(e => { contentLoad = null; throw e; });
     }
     return contentLoad;
   }

@@ -2,8 +2,8 @@
    Máy chỉ kiểm được hình thức và phép tính khai trong `check`; kiến thức vẫn phải do người duyệt.
    Kết quả: { ok, errors:[{id,code,msg}], warnings:[...], items } — errors là mức chặn. */
 (function (root, make) {
-  if (typeof module === 'object' && module.exports) module.exports = make(require('./curriculum.js')); else root.HelioraContentCheck = make(root.HelioraCurriculum);
-})(typeof self !== 'undefined' ? self : this, function (Cur) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./curriculum.js'), require('./figure.js')); else root.HelioraContentCheck = make(root.HelioraCurriculum, root.HelioraFigure);
+})(typeof self !== 'undefined' ? self : this, function (Cur, Fig) {
   'use strict';
   var SCHEMA = 1, MAX_ITEMS = 200;
   var TYPES = ['lesson', 'concept', 'formula', 'worked_example', 'mcq', 'true_false', 'short_answer', 'essay', 'rubric', 'reading', 'listening', 'speaking', 'vocabulary', 'timeline', 'map', 'simulation_config', 'flashcard_set', 'exam'];
@@ -17,7 +17,8 @@
   var UNSAFE = /<\/?[a-z!]|javascript:|data:text/i;
 
   // ---------- Máy tính an toàn: chỉ số, biến, phép tính, vài hàm; không dùng eval ----------
-  var FN = { sqrt: Math.sqrt, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: Math.log10, exp: Math.exp, min: Math.min, max: Math.max, round: Math.round };
+  var FN = { sqrt: Math.sqrt, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: Math.log10, exp: Math.exp, min: Math.min, max: Math.max, round: Math.round, fact: fact, A: function (n, k) { return fact(n) / fact(n - k); }, C: function (n, k) { return fact(n) / fact(k) / fact(n - k); } };
+  function fact(n) { if (!(n >= 0 && n <= 60 && Math.floor(n) === n)) throw new Error('giai thừa cần số tự nhiên'); return n < 2 ? 1 : n * fact(n - 1); }
   function calc(src, vars) {
     var toks = String(src).match(/\d+(?:\.\d+)?(?:e-?\d+)?|[a-zA-Z_]\w*|<=|>=|==|!=|&&|\|\||[-+*/^(),<>!]|\S/g) || [], i = 0;
     var eq = function (a, b) { return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)); };
@@ -73,6 +74,8 @@
     if ((t === 'lesson' || t === 'concept' || t === 'formula') && !str(b.content)) E('thieu-noi-dung', 'Chưa có nội dung.');
     if (t === 'worked_example' && (!str(b.question) || !Array.isArray(b.steps) || b.steps.length < 2 || !b.steps.every(str))) E('thieu-buoc', 'Ví dụ cần đề bài và ít nhất 2 bước giải.');
     if (t === 'listening' && !str(b.transcript)) E('thieu-loi-thoai', 'Bài nghe cần lời thoại.');
+    if (b.figure) { var fp = Fig ? Fig.problem(b.figure) : ''; if (fp) E('hinh', fp); }
+    if (b.exam && typeof b.exam === 'object' && (!Array.isArray(b.exam.parts) || b.exam.parts.length !== 4 || !b.exam.parts.every(Array.isArray) || !(b.exam.minutes > 0))) E('de-thi-thu', 'Đề thi thử cần 4 phần và số phút.');
     if (t === 'exam') {
       if (!Array.isArray(b.items) || !b.items.length || !b.items.every(function (x) { return ID.test(x); })) E('de-trong', 'Đề phải liệt kê mã câu.');
       if (it.usage !== 'assessment') E('de-lo', 'Đề thi phải đặt usage = "assessment" để không hiện công khai.');
