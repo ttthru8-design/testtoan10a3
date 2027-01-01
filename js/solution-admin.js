@@ -322,7 +322,8 @@
     modal.hidden = false;
 
     document.getElementById('solAdminCloseBtn').onclick = () => { modal.hidden = true; };
-    document.getElementById('admSolSaveDraftBtn').onclick = async () => {
+    const saveBtn = document.getElementById('admSolSaveDraftBtn');
+    saveBtn.onclick = async () => {
       const content = {
         answer: document.getElementById('admSolAnswer').value,
         analysis: document.getElementById('admSolAnalysis').value,
@@ -334,8 +335,10 @@
       // Sync to Supabase RPC if question UUID exists
       const client = getClient();
       if (client && qMeta.id) {
+        let failed = '';
+        saveBtn.disabled = true;
         try {
-          await client.rpc('save_solution_content', {
+          const { error } = await client.rpc('save_solution_content', {
             p_question_id: qMeta.id,
             p_answer: content.answer,
             p_analysis: content.analysis,
@@ -348,7 +351,17 @@
             p_takeaway: content.takeaway,
             p_change_note: note
           });
-        } catch (e) {}
+          if (error) failed = error.message || error.code || 'không rõ';
+        } catch (e) { failed = (e && e.message) || 'mất kết nối'; }
+        saveBtn.disabled = false;
+        // Trước đây lỗi bị nuốt và cửa sổ vẫn đóng như đã lưu. Giờ giữ nguyên cửa sổ và nói rõ.
+        let box = document.getElementById('admSolSaveError');
+        if (failed) {
+          if (!box) { box = document.createElement('p'); box.id = 'admSolSaveError'; box.setAttribute('role', 'alert'); box.style.cssText = 'margin:8px 0;padding:9px 12px;border-radius:8px;background:#fdecea;color:#9b1c13;font-size:13px;flex-basis:100%'; saveBtn.parentNode.insertBefore(box, saveBtn); }
+          box.textContent = 'Chưa lưu lên máy chủ: ' + failed + '. Bản nháp chỉ nằm trên máy này, học sinh chưa thấy. Hãy bấm lưu lại.';
+          return;
+        }
+        if (box) box.remove();
       }
       modal.hidden = true;
       if (typeof opts.onSaved === 'function') opts.onSaved();

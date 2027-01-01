@@ -1206,7 +1206,7 @@
     return modal;
   }
 
-  const ADMIN_TABS = ['apps', 'design', 'features', 'powers', 'users', 'system'];
+  const ADMIN_TABS = ['apps', 'content', 'design', 'features', 'powers', 'users', 'system'];
   function pendingAppsCount() {
     return (state.apps || []).filter(a => a.status === 'pending').length;
   }
@@ -2078,6 +2078,26 @@
     `;
   }
 
+  // Kho nội dung: chỉ tải khi quản trị viên mở thẻ, học sinh không phải tải.
+  let contentLoad = null;
+  function loadContentStudio() {
+    const add = src => new Promise((ok, no) => { const n = document.createElement('script'); n.src = src; n.onload = ok; n.onerror = () => { n.remove(); no(new Error(src)); }; document.head.appendChild(n); });
+    if (!contentLoad) {
+      if (!document.getElementById('admContentCss')) { const l = document.createElement('link'); l.id = 'admContentCss'; l.rel = 'stylesheet'; l.href = 'css/content-studio.css?v=1'; document.head.appendChild(l); }
+      contentLoad = add('js/content/curriculum.js?v=1').then(() => add('js/content/validate.js?v=1')).then(() => add('js/content-studio.js?v=1')).catch(e => { contentLoad = null; throw e; });
+    }
+    return contentLoad;
+  }
+  function mountContentStudio() {
+    loadContentStudio().then(() => {
+      const slot = document.getElementById('admContentSlot');
+      if (slot && isAdmin()) window.ContentStudio.mount(slot);
+    }, () => {
+      const slot = document.getElementById('admContentSlot');
+      if (slot) slot.innerHTML = '<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold" role="alert">Không tải được kho nội dung. Kiểm tra mạng rồi bấm lại thẻ Nội dung.</div>';
+    });
+  }
+
   function renderAdminModalBody() {
     const body = document.getElementById('adminStudioModalBody');
     if (!body) return;
@@ -2089,6 +2109,7 @@
     const nPend = pendingAppsCount();
     const tabs = [
       ['apps', 'Đơn GV' + (state.appsLoaded && nPend ? ` <span class="adm-tabbadge">${nPend}</span>` : '')],
+      ['content', 'Nội dung'],
       ['design', 'Giao diện'],
       ['features', 'Khóa & Tính năng'],
       ['powers', 'Quyền Lực'],
@@ -2112,6 +2133,7 @@
     else if (state.activeTab === 'powers') contentHtml = renderPowersTab(d);
     else if (state.activeTab === 'users') contentHtml = renderUsersTab();
     else if (state.activeTab === 'apps') contentHtml = renderAppsTab();
+    else if (state.activeTab === 'content') contentHtml = '<div id="admContentSlot"><div class="adm-skel" aria-busy="true"><span></span><span></span><span></span></div></div>';
     else contentHtml = renderSystemTab(d);
 
     const footerBar = (state.activeTab === 'design' || state.activeTab === 'features' || state.activeTab === 'powers') ? `
@@ -2130,6 +2152,7 @@
     ` : '';
 
     body.innerHTML = `${navHtml}${renderAdminFeedback()}${contentHtml}${footerBar}`;
+    if (state.activeTab === 'content') mountContentStudio();
   }
 
   function exportConfigJson() {
@@ -2249,7 +2272,7 @@
       applyExamRules(state.config);
       syncSettingsModalAdminShortcut();
       if (isAdmin()) { setTimeout(() => { loadTeacherApplications(false).then(updateAdminPendingBadge); }, 300); }
-      else { state.apps = []; state.appsLoaded = false; state.appsProfiles = {}; }
+      else { state.apps = []; state.appsLoaded = false; state.appsProfiles = {}; if (window.ContentStudio) window.ContentStudio.reset(); }
       if (window.CloudAuth && typeof window.CloudAuth.refreshMemberGateBadges === 'function') {
         window.CloudAuth.refreshMemberGateBadges();
       }

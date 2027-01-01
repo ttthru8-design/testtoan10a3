@@ -7,3 +7,5 @@
 # Thư mục tạm của wrangler
 .wrangler/
 node_modules/
+# Gói nội dung nháp: có đáp án chưa duyệt, không đưa lên web
+/content/
