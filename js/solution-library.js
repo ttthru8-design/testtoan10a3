@@ -317,11 +317,16 @@
       rawItem = await findRawItemByMeta(qMeta);
     } catch (e) {}
     if (state.renderToken !== reqToken) return;
+    // Máy chủ đang có bản nháp và trang cũng không có sẵn lời giải nào cho câu này.
+    if (srv && srv.content_pending && !rawItem) {
+      renderErrorState(main, '📝', 'Lời giải chưa xuất bản', 'Lời giải cho câu này đang được biên soạn.');
+      return;
+    }
 
     const mergedContent = Object.assign(
       {},
       (srv && srv.content) || {},
-      (ov && ov.content) ? Object.assign({}, ov.content, { review_status: ov.reviewStatus, version: ov.version }) : {}
+      (ov && ov.content) ? Object.assign({}, ov.content, { review_status: (srv && srv.content && srv.content.review_status) || ov.reviewStatus, version: (srv && srv.content && srv.content.version) || ov.version }) : {}
     );
 
     root.SolutionSearch.pushHistory(qMeta);
@@ -341,10 +346,10 @@
       }
     });
 
-    wireDetailActions(qMeta, rawItem, mergedContent);
+    wireDetailActions(qMeta, rawItem, mergedContent, (srv && srv.content) || null);
   }
 
-  function wireDetailActions(qMeta, rawItem, mergedContent) {
+  function wireDetailActions(qMeta, rawItem, mergedContent, serverContent) {
     const backBtn = document.getElementById('solBackToSearchBtn');
     if (backBtn) backBtn.onclick = () => navigateToCatalog();
 
@@ -385,8 +390,9 @@
         root.SolutionAdmin.openEditorModal({
           questionMeta: qMeta,
           model,
-          onSaved: () => {
-            showToast('Đã lưu cập nhật & kiểm duyệt cho #' + qMeta.public_id);
+          serverContent,
+          onSaved: (msg) => {
+            showToast(msg || ('Đã lưu cập nhật & kiểm duyệt cho #' + qMeta.public_id));
             openQuestionById(qMeta.public_id, false);
           }
         });
@@ -455,7 +461,7 @@
       if (!r.ok) { showToast(r.message || 'Vui lòng nhập nội dung phản hồi'); return; }
       form.reset();
       modal.hidden = true;
-      showToast('Đã ghi nhận phản hồi lỗi cho câu #' + qMeta.public_id + '. Cảm ơn bạn!');
+      showToast(r.source === 'local' ? 'Chưa gửi được lên máy chủ. Phản hồi mới chỉ lưu trên máy này.' : 'Đã ghi nhận phản hồi lỗi cho câu #' + qMeta.public_id + '. Cảm ơn bạn!');
     };
   }
 

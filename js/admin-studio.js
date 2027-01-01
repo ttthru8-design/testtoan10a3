@@ -96,6 +96,7 @@
     busyAction: '', // khóa chống bấm đúp: 'approve:<id>' | 'reject:<id>' | 'revoke:<uid>'
     lastServerSync: '',
     defaultAppliedThisLoad: false,
+    partial: true, // cấu hình đang giữ thiếu phần riêng của quản trị; khi còn true thì KHÔNG được lưu
     pollTimer: null
   };
 
@@ -830,15 +831,43 @@
   // =========================================================================
   let lastCloudJson = null;
 
+  // Khách và học sinh chỉ nhận cấu hình công khai và phần của chính mình (hàm site_config trên máy chủ).
+  // Quản trị viên, hoặc máy chủ chưa có hàm đó, thì đọc thẳng bảng như trước.
+  async function readServerConfig(client) {
+    const readTable = async () => {
+      const r = await client.from('site_settings').select('config,updated_at').eq('id', 'global').maybeSingle();
+      return { data: r.data, error: r.error, partial: false };
+    };
+    if (isAdmin()) return readTable();
+    let codes = [];
+    try { codes = (JSON.parse(localStorage.getItem('edustudio_joined_classes') || '[]') || []).map(c => c && c.code).filter(Boolean); } catch (e) {}
+    const r = await client.rpc('site_config', { p_codes: pendingClassCodes.concat(codes).slice(0, 40).map(String) });
+    if (r.error) return r.error.code === 'PGRST202' || r.error.code === '42883' ? readTable() : { data: null, error: r.error };
+    return { data: r.data ? { config: r.data, updated_at: '' } : null, error: null, partial: Boolean(r.data && r.data._partial) };
+  }
+  let pendingClassCodes = [];
+
+  // Mọi lần lưu đều ghi đè CẢ cấu hình, nên phải chắc đang giữ bản đầy đủ. Thiếu thì tải lại và ghép phần riêng vào.
+  async function withFullConfig(cfg) {
+    if (!state.partial) return cfg;
+    await loadFromCloud();
+    if (state.partial) throw new Error('Chưa tải được cấu hình đầy đủ từ máy chủ nên chưa lưu, để tránh mất dữ liệu. Hãy tải lại trang rồi thử lại.');
+    return fillPrivate(cfg);
+  }
+  function fillPrivate(cfg) {
+    const out = clone(cfg), full = state.config;
+    out.adminControl = Object.assign({}, out.adminControl, { userOverrides: Object.assign({}, full.adminControl.userOverrides, (out.adminControl || {}).userOverrides), auditLogs: clone(((out.adminControl || {}).auditLogs || []).concat(full.adminControl.auditLogs || []).slice(0, 30)) });
+    out.classDirectory = Object.assign({}, full.classDirectory, out.classDirectory);
+    return clone(out);
+  }
+
   async function loadFromCloud() {
     const client = getClient();
     if (!client) return false;
     try {
-      const { data, error } = await client
-        .from('site_settings')
-        .select('config,updated_at')
-        .eq('id', 'global')
-        .maybeSingle();
+      const admin = isAdmin();
+      const { data, error, partial } = await readServerConfig(client);
+      if (admin !== isAdmin()) return loadFromCloud(); // vừa đăng nhập hoặc đăng xuất giữa chừng
 
       if (error) {
         console.warn('[SiteAdmin] loadFromCloud warning:', error.message || error);
@@ -848,7 +877,10 @@
         const merged = deepMergeConfig(data.config);
         const nextJson = JSON.stringify(merged);
         const changed = nextJson !== lastCloudJson;
+        const wasPartial = state.partial;
         state.config = merged;
+        state.partial = partial;
+        if (wasPartial && !partial && state.draft) state.draft = fillPrivate(state.draft);
         lastCloudJson = nextJson;
         writeCachedConfig(merged);
         state.lastServerSync = data.updated_at || new Date().toISOString();
@@ -877,7 +909,14 @@
     }
 
     collectCurrentTabInputsIntoDraft();
-    const cleaned = deepMergeConfig(nextCfg || state.draft || state.config);
+    let cleaned;
+    try {
+      cleaned = deepMergeConfig(await withFullConfig(nextCfg || state.draft || state.config));
+    } catch (e) {
+      state.feedback = { type: 'error', text: e.message };
+      renderAdminModalBody();
+      return false;
+    }
     state.saving = true;
     state.feedback = { type: 'info', text: 'Đang lưu cấu hình lên máy chủ và áp dụng toàn trang...' };
     renderAdminModalBody();
@@ -956,7 +995,7 @@
     const client = getClient();
     if (!client) return false;
     try {
-      const nextCfg = clone(state.config);
+      const nextCfg = clone(await withFullConfig(state.config));
       if (!nextCfg.classDirectory || typeof nextCfg.classDirectory !== 'object') {
         nextCfg.classDirectory = {};
       }
@@ -2227,7 +2266,7 @@
     getClassDirectory: () => clone(state.config.classDirectory || {}),
     saveClassDirectoryQuiet,
     fetchRegisteredAccounts,
-    refreshConfig: loadFromCloud,
+    refreshConfig: codes => { if (Array.isArray(codes)) pendingClassCodes = codes; return loadFromCloud(); },
     openModal,
     closeModal,
     switchTab,

@@ -134,6 +134,8 @@
           message: item.message
         });
         if (!error) return { ok: true, source: 'supabase' };
+        if (/too_many_feedback/.test(error.message || '')) return { ok: false, message: 'Bạn đã gửi nhiều phản hồi trong một giờ. Hãy thử lại sau.' };
+        if (/bad_feedback/.test(error.message || '')) return { ok: false, message: 'Phản hồi cần từ 5 đến 2000 ký tự.' };
       } catch (e) {}
     }
 
@@ -234,7 +236,7 @@
     const qMeta = opts.questionMeta;
     const model = opts.model || {};
     const ov = getOverrideForId(qMeta.public_id);
-    const curStatus = (ov && ov.reviewStatus) || model.reviewStatus || 'published';
+    const curStatus = (opts.serverContent && opts.serverContent.review_status) || (ov && ov.reviewStatus) || model.reviewStatus || 'published';
     const curVer = (ov && ov.version) || model.version || 1;
     const versions = (ov && Array.isArray(ov.versions)) ? ov.versions : [];
     const feedbacks = getFeedbackList().filter(f => f.public_id === qMeta.public_id || opts.showAllFeedback);
@@ -323,6 +325,41 @@
 
     document.getElementById('solAdminCloseBtn').onclick = () => { modal.hidden = true; };
     const saveBtn = document.getElementById('admSolSaveDraftBtn');
+    const buttons = [saveBtn].concat([...body.querySelectorAll('[data-sol-wf], [data-restore-ver]')]);
+    const server = opts.serverContent || null; // bản đang có trên máy chủ, null nếu chưa từng lưu
+    const showError = (text) => {
+      let box = document.getElementById('admSolSaveError');
+      if (!box) { box = document.createElement('p'); box.id = 'admSolSaveError'; box.setAttribute('role', 'alert'); box.style.cssText = 'margin:8px 0;padding:9px 12px;border-radius:8px;background:#fdecea;color:#9b1c13;font-size:13px;flex-basis:100%'; saveBtn.parentNode.insertBefore(box, saveBtn); }
+      box.textContent = text;
+    };
+    const finish = (msg) => { modal.hidden = true; if (typeof opts.onSaved === 'function') opts.onSaved(msg); };
+    // Gọi máy chủ; lỗi thì giữ nguyên cửa sổ và nói rõ. Không có máy chủ (câu chỉ có trên máy này) thì trả null.
+    const call = async (name, args) => {
+      const client = getClient();
+      if (!client || !qMeta.id) return { offline: true };
+      buttons.forEach(b => { b.disabled = true; });
+      try {
+        const { data, error } = await client.rpc(name, args);
+        return error ? { error: error.message || error.code || 'không rõ' } : { data: data || {} };
+      } catch (e) { return { error: (e && e.message) || 'mất kết nối' }; }
+      finally { buttons.forEach(b => { b.disabled = false; }); }
+    };
+    // Các phần cửa sổ này không sửa được thì gửi lại đúng bản đang có, nếu gửi rỗng sẽ bị xoá trắng.
+    const saveToServer = (content, note) => call('save_solution_content', {
+      p_question_id: qMeta.id,
+      p_answer: content.answer || '',
+      p_analysis: content.analysis || '',
+      p_knowledge: (server && server.knowledge) || {},
+      p_reasoning_steps: (server && server.reasoning_steps) || [],
+      p_detailed_solution: content.detailed_solution || '',
+      p_alternative_methods: (server && server.alternative_methods) || [],
+      p_wrong_options: (server && server.wrong_options) || [],
+      p_common_mistakes: (server && server.common_mistakes) || [],
+      p_takeaway: content.takeaway || '',
+      p_change_note: note || ''
+    });
+    const savedText = (status) => status === 'published' ? 'Đã lưu. Học sinh thấy bản mới ngay.' : 'Đã lưu bản nháp. Bấm Published để học sinh thấy.';
+
     saveBtn.onclick = async () => {
       const content = {
         answer: document.getElementById('admSolAnswer').value,
@@ -331,56 +368,36 @@
         takeaway: document.getElementById('admSolTakeaway').value
       };
       const note = document.getElementById('admSolNote').value;
-      saveContentLocalVersion(qMeta.public_id, content, note, curStatus);
-      // Sync to Supabase RPC if question UUID exists
-      const client = getClient();
-      if (client && qMeta.id) {
-        let failed = '';
-        saveBtn.disabled = true;
-        try {
-          const { error } = await client.rpc('save_solution_content', {
-            p_question_id: qMeta.id,
-            p_answer: content.answer,
-            p_analysis: content.analysis,
-            p_knowledge: {},
-            p_reasoning_steps: [],
-            p_detailed_solution: content.detailed_solution,
-            p_alternative_methods: [],
-            p_wrong_options: [],
-            p_common_mistakes: [],
-            p_takeaway: content.takeaway,
-            p_change_note: note
-          });
-          if (error) failed = error.message || error.code || 'không rõ';
-        } catch (e) { failed = (e && e.message) || 'mất kết nối'; }
-        saveBtn.disabled = false;
-        // Trước đây lỗi bị nuốt và cửa sổ vẫn đóng như đã lưu. Giờ giữ nguyên cửa sổ và nói rõ.
-        let box = document.getElementById('admSolSaveError');
-        if (failed) {
-          if (!box) { box = document.createElement('p'); box.id = 'admSolSaveError'; box.setAttribute('role', 'alert'); box.style.cssText = 'margin:8px 0;padding:9px 12px;border-radius:8px;background:#fdecea;color:#9b1c13;font-size:13px;flex-basis:100%'; saveBtn.parentNode.insertBefore(box, saveBtn); }
-          box.textContent = 'Chưa lưu lên máy chủ: ' + failed + '. Bản nháp chỉ nằm trên máy này, học sinh chưa thấy. Hãy bấm lưu lại.';
-          return;
-        }
-        if (box) box.remove();
-      }
-      modal.hidden = true;
-      if (typeof opts.onSaved === 'function') opts.onSaved();
+      const r = await saveToServer(content, note);
+      const status = r.offline ? curStatus : ((server && server.review_status) || 'draft');
+      saveContentLocalVersion(qMeta.public_id, content, note, status);
+      if (r.error) return showError('Chưa lưu lên máy chủ: ' + r.error + '. Bản nháp chỉ nằm trên máy này, học sinh chưa thấy. Hãy bấm lưu lại.');
+      finish(r.offline ? 'Chỉ lưu trên máy này, chưa lên máy chủ.' : savedText(status));
     };
 
     body.querySelectorAll('[data-sol-wf]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const next = btn.getAttribute('data-sol-wf');
+        const online = Boolean(getClient() && qMeta.id);
+        if (online) {
+          if (!server) return showError('Câu này chưa có lời giải trên máy chủ. Hãy bấm Lưu phiên bản mới trước, rồi mới đổi trạng thái.');
+          const r = await call('transition_solution_status', { p_content_id: server.id, p_next_status: next });
+          if (r.error) return showError('Chưa đổi được trạng thái: ' + r.error + '.');
+        }
         transitionLocalStatus(qMeta.public_id, next);
-        modal.hidden = true;
-        if (typeof opts.onSaved === 'function') opts.onSaved();
+        finish(!online ? 'Chỉ đổi trên máy này, chưa lên máy chủ nên học sinh chưa thấy.' : next === 'published' ? 'Đã công bố lời giải.' : 'Đã chuyển sang: ' + WORKFLOW_LABELS[next]);
       };
     });
 
     body.querySelectorAll('[data-restore-ver]').forEach(btn => {
-      btn.onclick = () => {
-        restoreLocalVersion(qMeta.public_id, Number(btn.getAttribute('data-restore-ver')));
-        modal.hidden = true;
-        if (typeof opts.onSaved === 'function') opts.onSaved();
+      btn.onclick = async () => {
+        const ver = Number(btn.getAttribute('data-restore-ver'));
+        const hit = versions.find(v => Number(v.version) === ver);
+        if (!hit) return;
+        const r = await saveToServer(hit.content || {}, 'Khôi phục từ v' + ver);
+        if (r.error) return showError('Chưa khôi phục được trên máy chủ: ' + r.error + '.');
+        restoreLocalVersion(qMeta.public_id, ver);
+        finish(r.offline ? 'Chỉ khôi phục trên máy này, chưa lên máy chủ.' : 'Đã khôi phục bản v' + ver + '.');
       };
     });
 

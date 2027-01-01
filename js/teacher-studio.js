@@ -777,7 +777,7 @@
     const candidateCodes = clean.startsWith('CL-') ? [clean] : [clean, `CL-${clean}`];
 
     if (window.SiteAdmin && typeof window.SiteAdmin.refreshConfig === 'function') {
-      try { await window.SiteAdmin.refreshConfig(); } catch (e) {}
+      try { await window.SiteAdmin.refreshConfig(candidateCodes); } catch (e) {}
     }
     loadLocalClasses();
     const knownMap = collectAllKnownClassesMap();
