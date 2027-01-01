@@ -8,11 +8,6 @@ body.hp { margin: 0; background: var(--h-bg); color: var(--h-ink); font: 400 16p
 .hp .bi-vi { display: block; font-size: .62em; line-height: 1.4; color: var(--h-mute); font-family: var(--h-sans); letter-spacing: 0; font-weight: 400; margin-top: .35em; }
 .hp p .bi-vi, .hp small .bi-vi { font-size: .9em; }
 .wrap { width: min(1240px, 100% - 48px); margin-inline: auto; }
-.b1, .b2 { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px; font: 600 15.5px/1.25 var(--h-sans); text-decoration: none; cursor: pointer; transition: transform var(--t1) var(--ease), background-color var(--t1), border-color var(--t1); }
-.b1 { padding: 12px 24px; border: 0; background: var(--h-amber); color: #1c1204 !important; } .b1:hover { background: #ffcb80; }
-.b2 { padding: 12px 20px; border: 1px solid var(--h-line2); background: transparent; color: var(--h-ink) !important; } .b2:hover { border-color: var(--h-mute); background: rgba(170, 186, 235, .07); }
-.b1:active, .b2:active { transform: scale(.975); }
-.b1 .bi-vi, .b2 .bi-vi { display: none; }
 /* ---------- Hero: hành trình qua vòng kinh tuyến (js/voyage.js) ---------- */
 .hero { position: relative; height: 460svh; background: #060a18; }
 .vy-short .hero { height: 320svh; }

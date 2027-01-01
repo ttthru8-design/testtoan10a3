@@ -34,7 +34,7 @@
     [/^Phần (I|II|III|IV|V)$/, 'Part $1'], [/^Phần ([IV]+)$/, 'Part $1'], [/^PHẦN (I|II|III|IV|V)$/, 'PART $1'], [/^Tuần (\d+)$/, 'Week $1'],
     [/^Đang phát · (.+)$/, 'Playing · $1'], [/^Đang tắt · (.+)$/, 'Off · $1'], [/^Chạm bất kì để tiếp tục · (.+)$/, 'Tap anywhere to resume · $1'],
     [/^(.+) · kéo để xoay$/, '$1 · drag to rotate'],
-    [/^(\d+) \/ (\d+) câu \((\d+)%\)$/, '$1 / $2 questions ($3%)'], [/^(\d+)% \((\d+) đúng\)$/, '$1% ($2 correct)'], [/^(\d+) câu hôm nay$/, '$1 questions today'],
+    [/^(\d+) \/ (\d+) câu$/, '$1 / $2 questions'], [/^(\d+) \/ (\d+) câu, đúng (\d+)%$/, '$1 / $2 questions, $3% correct'], [/^(\d+) \/ (\d+) câu \((\d+)%\)$/, '$1 / $2 questions ($3%)'], [/^(\d+)% \((\d+) đúng\)$/, '$1% ($2 correct)'], [/^(\d+) câu hôm nay$/, '$1 questions today'],
     [/^(\d+) câu hỏi trong đề$/, '$1 questions in papers'], [/^Đúng: (\d+)%$/, 'Correct: $1%'], [/^(\d+) câu hỏi$/, '$1 questions'], [/^(\d+) câu đúng$/, '$1 correct'],
     [/^câu hỏi \(Trang (\d+)\/(\d+)\)$/, 'questions (Page $1/$2)'], [/^Mã đề (\d+) • (Phần [IV]+) • (.+) • Câu (\d+)$/, 'Paper $1 • $2 • $3 • Q$4'],
     [/^Đã lưu câu hỏi #(\d+)$/, 'Saved question #$1'], [/^Đã sao chép ID #(\d+)$/, 'Copied ID #$1'], [/^Đã sao chép liên kết câu #(\d+)$/, 'Copied link to question #$1'], [/^Không tìm thấy mã #(\d+)$/, 'ID #$1 not found'],

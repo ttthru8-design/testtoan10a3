@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="css/i18n-site.css?v=2">
   <script src="js/i18n.js?v=2"></script><script src="js/lite.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="icon" type="image/svg+xml" href="images/brand/heliora-favicon.svg">
   <link rel="apple-touch-icon" href="images/brand/heliora-192.png">
   <title>Thư viện lời giải · Heliora</title>
@@ -16,7 +17,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,400&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;0,600;1,400&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
@@ -29,50 +30,35 @@
 <link rel="stylesheet" href="css/lite.css?v=2">
   <link rel="stylesheet" href="css/heliora.css?v=4">
   <link rel="stylesheet" href="css/windows.css?v=3">
+  <link rel="stylesheet" href="css/ui.css?v=1">
 </head>
 <body>
-<script src="js/shell.js?v=11"></script>
-  <header class="sol-topbar">
-    <div class="sol-topbar-inner">
-      <a href="solution-library.html" class="sol-brand">
-        <div class="sol-brand-mark"><img src="images/brand/heliora-mark.svg" alt="Heliora Logo"></div>
-        <div>
-          <div class="sol-brand-title">Heliora Solution Library</div>
-          <div class="sol-brand-sub">Thư viện Câu hỏi &amp; Lời giải Chuyên sâu • Định danh 6 chữ số</div>
-        </div>
-      </a>
-      <div class="sol-top-actions">
-        <a href="luyen-tap.html" class="sol-btn hl-old-nav">← Phòng thi</a>
-        <a href="hoc-tap.html" class="sol-btn hl-old-nav">⚛️ Cổng Vật lí 10</a>
-        <div id="solAdminHeaderControls" hidden style="display:inline-flex;gap:6px">
-          <button type="button" id="solOpenCreateBtn" class="sol-btn sol-btn--emerald">＋ Tạo câu hỏi &amp; Cấp ID</button>
-        </div>
-        <button type="button" id="solThemeBtn" class="sol-btn" title="Sáng / Tối">🌓 Giao diện</button>
-        <div id="headerAuthArea"></div>
-      </div>
-    </div>
-  </header>
-
+<script src="js/shell.js?v=12"></script>
   <main class="sol-shell">
     <section class="sol-hero">
-      <span class="sol-tag" style="background:rgba(255,255,255,.15);color:#e0e7ff">TOÁN • VẬT LÍ • TIẾNG ANH • NGỮ VĂN 10</span>
-      <h1>Tra cứu Mã Câu hỏi &amp; Lời giải Chi tiết</h1>
-      <p>Mỗi câu hỏi trong hệ thống được cấp một mã định danh bất biến gồm đúng 6 chữ số (100000–999999). Nhập mã hoặc tìm theo nội dung, chuyên đề.</p>
-
+      <div class="ui-h">
+        <div><h1>Thư viện lời giải</h1><p>Mỗi câu hỏi có một mã sáu chữ số. Nhập mã, hoặc tìm theo nội dung và chuyên đề.</p></div>
+        <div class="sol-top-actions">
+          <div id="solAdminHeaderControls" hidden style="display:inline-flex;gap:6px">
+            <button type="button" id="solOpenCreateBtn" class="sol-btn">Tạo câu hỏi và cấp mã</button>
+          </div>
+          <div id="headerAuthArea"></div>
+        </div>
+      </div>
       <form id="solIdLookupForm" class="sol-search-bar" novalidate>
-        <input id="solIdLookupInput" type="text" inputmode="numeric" maxlength="6" placeholder="Mã 6 số (VD: 381625)" class="sol-input sol-input--id" aria-label="Tìm theo mã câu hỏi 6 chữ số">
-        <input id="solSearchQueryInput" type="search" placeholder="Tìm theo từ khóa đề bài, định luật, từ vựng, tác phẩm..." class="sol-input" aria-label="Tìm kiếm nội dung câu hỏi">
-        <button type="submit" class="sol-btn sol-btn--primary" style="padding:10px 18px">🔎 Tra mã ID</button>
+        <input id="solIdLookupInput" type="text" inputmode="numeric" maxlength="6" placeholder="Mã sáu số, ví dụ 381625" class="sol-input sol-input--id" aria-label="Tìm theo mã câu hỏi 6 chữ số">
+        <input id="solSearchQueryInput" type="search" placeholder="Từ khóa đề bài, định luật, từ vựng, tác phẩm" class="sol-input" aria-label="Tìm kiếm nội dung câu hỏi">
+        <button type="submit" class="sol-btn sol-btn--primary">Tìm lời giải</button>
       </form>
     </section>
 
     <section id="solFiltersBar" class="sol-filters" aria-label="Bộ lọc môn học">
       <div class="sol-subj-pills">
         <button type="button" class="sol-pill is-active" data-subj="all">Tất cả môn</button>
-        <button type="button" class="sol-pill" data-subj="math">📐 Toán 10</button>
-        <button type="button" class="sol-pill" data-subj="physics">⚡ Vật lí 10</button>
-        <button type="button" class="sol-pill" data-subj="english">🇬🇧 Tiếng Anh 10</button>
-        <button type="button" class="sol-pill" data-subj="literature">✒️ Ngữ văn 10</button>
+        <button type="button" class="sol-pill" data-subj="math">Toán</button>
+        <button type="button" class="sol-pill" data-subj="physics">Vật Lí</button>
+        <button type="button" class="sol-pill" data-subj="english">Tiếng Anh</button>
+        <button type="button" class="sol-pill" data-subj="literature">Ngữ văn</button>
       </div>
       <div class="sol-select-group" style="display:flex;gap:8px;flex:1;min-width:240px;justify-content:flex-end;flex-wrap:wrap">
         <select id="solTopicSelect" class="sol-select" style="max-width:230px" aria-label="Lọc theo chuyên đề">
@@ -93,18 +79,16 @@
 
       <aside>
         <div class="sol-aside-card">
-          <div style="font-weight:800;font-size:13px;margin-bottom:8px">★ Câu hỏi đã lưu</div>
+          <h2>Câu hỏi đã lưu</h2>
           <div id="solBookmarksList"></div>
         </div>
         <div class="sol-aside-card">
-          <div style="font-weight:800;font-size:13px;margin-bottom:8px">🕘 Tra cứu gần đây</div>
+          <h2>Tra cứu gần đây</h2>
           <div id="solHistoryList"></div>
         </div>
         <div class="sol-aside-card" style="font-size:12px;color:var(--sol-muted);line-height:1.55">
-          <b style="color:var(--sol-ink)">🔐 Quy chế truy cập lời giải</b><br>
-          • Câu hỏi tự luyện đã xuất bản xem được ngay.<br>
-          • Đề thi kín yêu cầu đăng nhập và nộp bài xác thực trên máy chủ.<br>
-          • Bản nháp / chờ duyệt bị khóa hoàn toàn với học sinh.
+          <h2>Khi nào xem được lời giải</h2>
+          <ul><li>Câu tự luyện đã xuất bản: xem ngay.</li><li>Đề thi kín: đăng nhập và nộp bài trước.</li><li>Bản nháp: học sinh chưa xem được.</li></ul>
         </div>
       </aside>
     </div>
@@ -194,13 +178,13 @@
   <script src="js/solution-search.js?v=2"></script>
   <script src="js/solution-diagrams.js?v=4"></script>
   <script src="js/solution-pedagogy.js?v=6"></script>
-  <script src="js/solution-renderer.js?v=6"></script>
+  <script src="js/solution-renderer.js?v=7"></script>
   <script src="js/solution-admin.js?v=4"></script>
-  <script src="js/solution-library.js?v=9"></script>
+  <script src="js/solution-library.js?v=10"></script>
   <script src="js/edu-icons.js?v=14"></script>
   <script src="js/studio-night.js?v=8"></script>
   <script src="js/chill-music.js?v=2"></script>
-  <script src="js/i18n-site-dict.js?v=16"></script>
-  <script src="js/i18n-site.js?v=10"></script>
+  <script src="js/i18n-site-dict.js?v=17"></script>
+  <script src="js/i18n-site.js?v=11"></script>
 </body>
 </html>

@@ -1547,7 +1547,7 @@
     ['phone', 'Số điện thoại hiển thị', '0354293028'], ['phoneUri', 'Liên kết gọi', 'tel:+84…'],
     ['facebookUrl', 'Liên kết Facebook (để trống = ẩn)', 'https://www.facebook.com/…'], ['facebookName', 'Tên hiện cạnh Facebook', 'Trần Tùng Lâm'], ['email', 'Email hỗ trợ (để trống = ẩn)', ''],
     ['copyright', 'Dòng bản quyền (năm tự cập nhật)', 'Heliora. All rights reserved.'], ['version', 'Phiên bản (để trống = ẩn)', ''],
-    ['historyUrl', 'Trang lịch sử cập nhật (để trống = ẩn)', 'https://…']
+    ['historyUrl', 'Trang lịch sử cập nhật (để trống = ẩn)', 'cap-nhat.html']
   ];
   function footerFormHtml(d) {
     const B = window.HelioraBrand;

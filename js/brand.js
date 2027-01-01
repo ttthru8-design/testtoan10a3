@@ -12,7 +12,7 @@
   var doc = document, root = doc.documentElement;
   var DEFAULTS = {
     enabled: true, description: 'An integrated learning universe.', developer: 'Tùng Lâm',
-    copyright: 'Heliora. All rights reserved.', version: '', historyUrl: '',
+    copyright: 'Heliora. All rights reserved.', version: '2027.1', historyUrl: 'cap-nhat.html',
     zalo: '0354293028', zaloUrl: 'https://zalo.me/0354293028', phone: '0354293028', phoneUri: 'tel:+84354293028', facebookUrl: 'https://www.facebook.com/tran.tung.lam.70016', facebookName: 'Trần Tùng Lâm', email: '',
     show: { zalo: true, phone: true, facebook: true, email: true }
   };
@@ -28,7 +28,7 @@
     var num = function (k) { var v = text(k, 24); return /^\+?[\d .]{8,20}$/.test(v) ? v : ''; }, raw = function (k) { return c[k] == null ? D[k] : c[k]; };
     var tel = String(raw('phoneUri')).replace(/[\s.]/g, ''), mail = text('email', 120);
     return {
-      enabled: c.enabled !== false, description: text('description', 120), developer: text('developer', 60), copyright: text('copyright', 120), version: text('version', 30), historyUrl: history(c.historyUrl),
+      enabled: c.enabled !== false, description: text('description', 120), developer: text('developer', 60), copyright: text('copyright', 120), version: text('version', 30), historyUrl: history(raw('historyUrl')),
       zalo: num('zalo'), zaloUrl: https(raw('zaloUrl'), /^zalo\.me$/), phone: num('phone'), phoneUri: /^tel:\+?\d{8,15}$/.test(tel) ? tel : '',
       facebookUrl: facebook(raw('facebookUrl')), facebookName: text('facebookName', 60), email: /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(mail) ? mail : '',
       show: { zalo: s.zalo !== false, phone: s.phone !== false, facebook: s.facebook !== false, email: s.email !== false }

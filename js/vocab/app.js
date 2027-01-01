@@ -38,11 +38,13 @@
     return '<article class="vc-card" id="' + t.id + '" style="--c:' + COL[t.subject] + '"><h3>' + esc(t.en) + '</h3><div class="vi">' + esc(t.vi) + '</div><p>' + def(t) + '</p>' + (t.ex ? '<p class="ex">' + T('ex') + ': ' + esc(t.ex) + '</p>' : '') +
       '<div class="vc-act">' + (s.nb[t.id] ? '<button class="sat-mini" data-rm="' + t.id + '">' + T('saved') + '</button>' : '<button class="sat-mini" data-save="' + t.id + '">' + T('save') + '</button>') + ('speechSynthesis' in window ? '<button class="sat-mini" data-say="' + t.id + '">🔊 ' + T('say') + '</button>' : '') + (t.sim ? '<a class="sat-mini" href="mo-phong.html#sim=' + t.sim + '">▶ ' + T('sim') + '</a>' : '') + '</div></article>';
   }
+  var lim = 24; // mở trang chỉ dựng 24 thẻ đầu, tìm kiếm vẫn quét đủ
   function browse() {
     var s = load(), low = q.toLowerCase().trim();
     var list = V.list.filter(function (t) { return (subj === 'all' || t.subject === subj) && (!low || t.en.toLowerCase().indexOf(low) >= 0 || t.vi.toLowerCase().indexOf(low) >= 0); });
     var el = $('vcPanel'), keep = document.activeElement && document.activeElement.id === 'vcQ';
-    el.innerHTML = '<div class="vc-tools"><input type="search" id="vcQ" placeholder="' + esc(T('search')) + '" aria-label="' + esc(T('search')) + '" value="' + esc(q) + '"><div class="sk-modes" role="tablist">' + Object.keys(SUBJ).map(function (k) { return '<button role="tab" data-subj="' + k + '" aria-selected="' + (subj === k) + '">' + L(SUBJ[k]) + '</button>'; }).join('') + '</div><span class="sat-meta">' + list.length + ' ' + T('terms') + '</span></div><div class="vc-grid">' + list.map(function (t) { return cardHTML(t, s); }).join('') + '</div>';
+    el.innerHTML = '<div class="vc-tools"><input type="search" id="vcQ" placeholder="' + esc(T('search')) + '" aria-label="' + esc(T('search')) + '" value="' + esc(q) + '"><div class="sk-modes" role="tablist">' + Object.keys(SUBJ).map(function (k) { return '<button role="tab" data-subj="' + k + '" aria-selected="' + (subj === k) + '">' + L(SUBJ[k]) + '</button>'; }).join('') + '</div><span class="sat-meta">' + list.length + ' ' + T('terms') + '</span></div><div class="vc-grid">' + list.slice(0, lim).map(function (t) { return cardHTML(t, s); }).join('') + '</div>' + (list.length > lim ? '<p class="ui-more"><button type="button" class="b2" id="vcMore">' + L({ vi: 'Xem thêm ' + (list.length - lim) + ' từ', en: 'Show ' + (list.length - lim) + ' more terms' }) + '</button></p>' : '');
+    if ($('vcMore')) $('vcMore').onclick = function () { var at = lim; lim = 9999; browse(); var c = el.querySelectorAll('.vc-card')[at], b = c && c.querySelector('button'); if (b) b.focus(); };
     if (keep) { var i = $('vcQ'); i.focus(); i.setSelectionRange(q.length, q.length); }
   }
   function dueList(s) { var now = Date.now(); return Object.keys(s.nb).filter(function (id) { var b = s.box[id]; return V.get(id) && (!b || b.due <= now); }); }
@@ -82,6 +84,6 @@
   document.addEventListener('keydown', function (e) { if (e.target.id === 'vcFace' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); flipped = !flipped; cards(); } });
   EduLang.onChange(shell);
   shell();
-  function focusHash() { var id = decodeURIComponent(location.hash.slice(1)); if (!id || !V.get(id)) return; tab = 'browse'; q = ''; subj = 'all'; shell(); var el = document.getElementById(id); if (el) { el.classList.add('hl'); el.scrollIntoView({ block: 'center' }); } }
+  function focusHash() { var id = decodeURIComponent(location.hash.slice(1)); if (!id || !V.get(id)) return; tab = 'browse'; q = ''; subj = 'all'; lim = 9999; shell(); var el = document.getElementById(id); if (el) { el.classList.add('hl'); el.scrollIntoView({ block: 'center' }); } }
   window.addEventListener('hashchange', focusHash); focusHash();
 })();

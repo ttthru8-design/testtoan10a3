@@ -130,61 +130,15 @@
     if (!el) return;
 
     el.innerHTML = `
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-700 to-amber-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25">
-            <i data-lucide="zap" class="w-7 h-7"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 whitespace-nowrap">
-                Vật Lí 10 • GDPT 2018
-              </span>
-              <span class="text-xs text-slate-500">Chuyên đề Động học (Bài 8–12)</span>
-            </div>
-            <h1 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-              Hệ Thống Học Tập & Đột Phá Bản Chất
-            </h1>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
-          <!-- Progress Pill -->
-          <div class="px-3.5 py-2 bg-white rounded-xl border border-slate-200 shadow-xs flex items-center gap-2.5">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
-            <div>
-              <span class="text-slate-500 text-[11px] block">Tiến độ tổng</span>
-              <span class="font-bold text-slate-800">${stats.solvedCount} / ${stats.totalQuestions} câu (${stats.progressPercent}%)</span>
-            </div>
-          </div>
-
-          <!-- Accuracy Pill -->
-          <div class="px-3.5 py-2 bg-white rounded-xl border border-slate-200 shadow-xs flex items-center gap-2.5">
-            <i data-lucide="target" class="w-4 h-4 text-blue-500"></i>
-            <div>
-              <span class="text-slate-500 text-[11px] block">Độ chính xác</span>
-              <span class="font-bold text-slate-800">${stats.accuracy}% (${stats.correctCount} đúng)</span>
-            </div>
-          </div>
-
-          <!-- Leitner Due Pill -->
-          <a href="#tab-leitner" onclick="switchTab('leitner'); return false;" class="px-3.5 py-2 bg-amber-50 rounded-xl border border-amber-200 shadow-xs flex items-center gap-2.5 hover:bg-amber-100 transition">
-            <i data-lucide="book-marked" class="w-4 h-4 text-amber-600"></i>
-            <div>
-              <span class="text-amber-800 text-[11px] block">Sổ lỗi sai cần ôn</span>
-              <span class="font-bold text-amber-950">${stats.leitnerSummary.dueToday} câu hôm nay</span>
-            </div>
-          </a>
-
-          <!-- Back to Exam Room -->
-          <a href="index.html" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-md shadow-slate-900/20 transition">
-            <i data-lucide="door-open" class="w-4 h-4 text-amber-400"></i>
-            <span>🏛️ Phòng Thi OMR</span>
-          </a>
-        </div>
-      </div>
+      <div class="ph-h"><div class="ui-h">
+        <div><h1>Vật Lí 10</h1><p>Động học, Bài 8 đến Bài 12. Học bản chất trước, rồi luyện theo dạng và sửa câu sai.</p></div>
+        <dl class="ph-k">
+          <div><dt>Đã làm</dt><dd>${stats.solvedCount} / ${stats.totalQuestions} câu</dd></div>
+          <div><dt>Trả lời đúng</dt><dd>${stats.solvedCount ? stats.accuracy + '%' : '–'}</dd></div>
+          <div><dt>Cần ôn hôm nay</dt><dd><a href="#tab-leitner" onclick="switchTab('leitner'); return false;">${stats.leitnerSummary.dueToday} câu</a></dd></div>
+        </dl>
+      </div></div>
     `;
-
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -272,26 +226,7 @@
     const lessons = window.PHYSICS_LESSONS_CONTENT || {};
     const stats = window.VL10_STORAGE.getOverallStats();
 
-    let html = `
-      <div class="space-y-6">
-        <!-- Hero Intro Card -->
-        <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-indigo-900 via-indigo-950 to-slate-950 text-white shadow-xl relative overflow-hidden">
-          <div class="relative z-10 max-w-2xl">
-            <span class="px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30 inline-block mb-3 whitespace-nowrap">
-              Chương trình GDPT 2018 • Vật lí 10
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
-              Bản Đồ Năng Lực Động Học Chất Điểm
-            </h2>
-            <p class="text-xs sm:text-sm text-indigo-200 mt-2 leading-relaxed">
-              Học Vật lí bản chất: Không học vẹt công thức! Khám phá hiện tượng qua mô phỏng trực quan, nhận diện bẫy hiểu lầm kinh điển và rèn luyện 250 câu hỏi phân hóa chuẩn ma trận.
-            </p>
-          </div>
-        </div>
-
-        <!-- 5 Lesson Roadmap Cards -->
-        <div class="space-y-4">
-    `;
+    let html = `<ol class="ph-l">`;
 
     for (let b = 8; b <= 12; b++) {
       const lesson = lessons[b];
@@ -301,78 +236,27 @@
       const accuracy = bStat.solved > 0 ? Math.round((bStat.correct / bStat.solved) * 100) : 0;
 
       html += `
-        <div class="p-6 bg-white rounded-3xl border border-slate-200 shadow-sm interactive-card">
-          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-            <div class="flex items-start gap-3.5">
-              <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0 shadow-xs">
-                <i data-lucide="${lesson.icon}" class="w-6 h-6"></i>
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
-                    BÀI ${b}
-                  </span>
-                  <span class="text-xs text-slate-500 font-medium">${bStat.total} câu hỏi trong đề</span>
-                </div>
-                <h3 class="text-lg font-bold text-slate-900 mt-0.5">${lesson.title}</h3>
-                <p class="text-xs text-slate-500 mt-0.5">${lesson.subtitle}</p>
-              </div>
-            </div>
-
-            <!-- Progress & Actions -->
-            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-              <div class="text-right">
-                <div class="text-xs font-bold text-slate-800">${bStat.solved}/${bStat.total} câu (${pct}%)</div>
-                <div class="text-[11px] text-slate-500">Đúng: ${accuracy}%</div>
-                <div class="w-28 bg-slate-100 h-2 rounded-full overflow-hidden mt-1">
-                  <div class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-                </div>
-              </div>
-
-              <button onclick="openPracticeForLesson(${b})" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-indigo-600/20 transition cursor-pointer">
-                <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                <span>Luyện tập ngay</span>
-              </button>
-            </div>
+        <li class="ui-card">
+          <div class="ph-r">
+            <div><h2>${lesson.title}</h2><p>${lesson.subtitle}</p></div>
+            <div class="ph-p">${bStat.solved} / ${bStat.total} câu${bStat.solved ? ', đúng ' + accuracy + '%' : ''}<i><u style="width:${pct}%"></u></i></div>
+            <button type="button" onclick="openPracticeForLesson(${b})" class="b2">Luyện tập</button>
           </div>
-
-          <!-- Core Pedagogical Content Accordion -->
-          <div class="pt-4">
+          <div>
             <details class="group" ontoggle="if(this.open) renderMath(this);">
-              <summary class="text-xs font-bold text-indigo-700 hover:text-indigo-900 cursor-pointer flex items-center gap-1.5 list-none">
-                <i data-lucide="chevron-right" class="w-4 h-4 transition-transform group-open:rotate-90"></i>
-                <span>📖 Xem tóm tắt bản chất & cảnh báo bẫy thi của Bài ${b}</span>
-              </summary>
+              <summary>Tóm tắt bản chất và lỗi hay gặp</summary>
               <div class="mt-4 pt-3 border-t border-slate-100">
                 ${lesson.coreConcept}
 
-                <!-- Simulation Callout Box -->
-                <div class="mt-4 p-4 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-xs">
-                      <i data-lucide="sparkles" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                      <div class="text-xs font-bold text-amber-950">${lesson.simTitle}</div>
-                      <div class="text-[11px] text-amber-800">Mô phỏng tương tác vật lí trực tiếp Canvas 60fps</div>
-                    </div>
-                  </div>
-                  <button onclick="openSimulation('${lesson.simId}')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 shadow-xs flex items-center justify-center gap-2 transition cursor-pointer shrink-0">
-                    <span>Mở Mô Phỏng</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                  </button>
-                </div>
+                <div class="ph-sim"><span>${lesson.simTitle}</span><button type="button" onclick="openSimulation('${lesson.simId}')" class="b2">Mở mô phỏng</button></div>
               </div>
             </details>
           </div>
-        </div>
+        </li>
       `;
     }
 
-    html += `
-        </div>
-      </div>
-    `;
+    html += '</ol>';
 
     container.innerHTML = html;
   }

@@ -469,7 +469,8 @@
             '<div class="v-sub-title"><h3>' + L(grp.title) + '</h3><span class="v-sub-badge">' + grp.items.length + '</span></div>' +
             '<small style="color:var(--u-mute)">' + L(grp.note) + '</small>' +
           '</div>' +
-          '<div class="v-card-grid">' + grp.items.map(cardHTML).join('') + '</div>' +
+          '<div class="v-card-grid">' + grp.items.slice(0, 8).map(cardHTML).join('') + '</div>' +
+          (grp.items.length > 8 ? '<details class="sj-more"><summary>' + L({ vi: 'Xem thêm ' + (grp.items.length - 8) + ' kỹ thuật', en: 'Show ' + (grp.items.length - 8) + ' more techniques' }) + '</summary><div class="v-card-grid">' + grp.items.slice(8).map(cardHTML).join('') + '</div></details>' : '') +
         '</section>';
       });
     }

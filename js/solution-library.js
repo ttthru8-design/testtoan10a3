@@ -180,7 +180,7 @@
     if (!res.items.length) {
       main.innerHTML = `
         <div class="sol-empty">
-          <div style="font-size:28px;margin-bottom:6px">🔎</div>
+          <div style="font-size:28px;margin-bottom:6px"></div>
           <div style="font-weight:800;font-size:15px;color:var(--sol-ink)">Không tìm thấy câu hỏi phù hợp</div>
           <p style="font-size:13px;margin:6px 0 12px">Thử từ khóa khác, xóa bộ lọc chuyên đề, hoặc nhập chính xác mã câu hỏi gồm 6 chữ số (100000–999999).</p>
           <button type="button" id="solResetFiltersBtn" class="sol-btn sol-btn--primary">Đặt lại bộ lọc</button>
@@ -197,28 +197,15 @@
         ? `<span class="sol-tag sol-tag--rose">${esc(item.content_status)}</span>` : '';
       return `
         <article class="sol-card sol-card--interactive">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
-              <span class="sol-id-chip">#${esc(item.public_id)}</span>
-              <span class="${info.cls}">${esc(info.badge)}</span>
-              <span class="sol-tag">${esc(item.topic || 'Chuyên đề')}</span>
-              <span class="sol-tag sol-tag--gold">${esc(item.difficulty || 'Thông hiểu')}</span>
-              ${privBadge}
-              ${statusChip}
-            </div>
-            <a href="?id=${esc(item.public_id)}" data-open-id="${esc(item.public_id)}" class="sol-btn sol-btn--primary">Xem lời giải →</a>
-          </div>
-          <p class="sol-excerpt">${root.SolutionRenderer ? root.SolutionRenderer.formatExcerptHtml(item.excerpt || '') : esc(item.excerpt || '')}</p>
-          <div style="margin-top:6px;font-size:11.5px;color:var(--sol-muted)">
-            Mã đề ${esc(item.exam_code)} • ${esc(root.SolutionRenderer.partLabel(item.subject, item.part))} • Câu ${esc(item.question_number)}
-          </div>
+          <p class="sol-meta"><b>${esc(item.public_id)}</b> · ${esc(info.badge)} · ${esc(item.topic || 'Chuyên đề')} · ${esc(item.difficulty || 'Thông hiểu')} ${privBadge} ${statusChip}</p>
+          <div class="sol-excerpt">${root.SolutionRenderer ? root.SolutionRenderer.formatExcerptHtml(item.excerpt || '') : esc(item.excerpt || '')}</div>
+          <a href="?id=${esc(item.public_id)}" data-open-id="${esc(item.public_id)}" class="sol-btn sol-open">Xem lời giải</a>
         </article>`;
     }).join('');
 
     main.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:12.5px;color:var(--sol-muted)">
         <span>Tìm thấy <b style="color:var(--sol-ink)">${res.total}</b> câu hỏi (Trang ${res.page}/${totalPages})</span>
-        <span>Nguồn: <b>${res.source === 'supabase' ? 'Supabase Full-Text DB' : 'Chỉ mục cục bộ phân trang'}</b></span>
       </div>
       <div class="sol-list">${cardsHtml}</div>
       <div class="sol-pagination">
@@ -264,7 +251,7 @@
     }
     if (!v.valid) {
       if (filterBar) filterBar.hidden = true;
-      renderErrorState(main, '⚠️', 'Mã ID câu hỏi không hợp lệ', v.message);
+      renderErrorState(main, '', 'Mã ID câu hỏi không hợp lệ', v.message);
       return;
     }
 
@@ -279,7 +266,7 @@
     if (srv && srv.ok === false && srv.code) {
       renderErrorState(
         main,
-        srv.code === 'UNPUBLISHED' ? '📝' : (srv.code === 'SUBMISSION_REQUIRED' ? '🔒' : '🔍'),
+        srv.code === 'UNPUBLISHED' ? '' : (srv.code === 'SUBMISSION_REQUIRED' ? '' : ''),
         srv.code === 'NOT_FOUND' ? 'Không tìm thấy câu hỏi' : (srv.code === 'UNPUBLISHED' ? 'Lời giải chưa xuất bản' : 'Cần hoàn thành bài thi'),
         srv.message,
         srv.code === 'SUBMISSION_REQUIRED' ? `<a href="luyen-tap.html" class="sol-btn sol-btn--primary">Về phòng thi để nộp bài</a>` : ''
@@ -290,7 +277,7 @@
     // 2) Resolve question metadata from server OR lightweight manifest
     let qMeta = (srv && srv.ok && srv.question) ? srv.question : root.SolutionSearch.findManifestById(id);
     if (!qMeta) {
-      renderErrorState(main, '🔍', 'Không tìm thấy mã #' + id, 'Mã câu hỏi 6 chữ số này chưa tồn tại trong thư viện Heliora.');
+      renderErrorState(main, '', 'Không tìm thấy mã #' + id, 'Mã câu hỏi 6 chữ số này chưa tồn tại trong thư viện Heliora.');
       return;
     }
 
@@ -301,11 +288,11 @@
     if (!access.allowed) {
       renderErrorState(
         main,
-        access.code === 'UNPUBLISHED' ? '📝' : '🔒',
+        access.code === 'UNPUBLISHED' ? '' : '',
         access.code === 'UNPUBLISHED' ? 'Nội dung đang chờ duyệt' : 'Yêu cầu xác thực bài nộp',
         access.message,
         access.code === 'AUTH_REQUIRED'
-          ? `<button type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('login','Mở lời giải đề kín')" class="sol-btn sol-btn--primary">🔑 Đăng nhập tài khoản</button>`
+          ? `<button type="button" onclick="window.CloudAuth && window.CloudAuth.openModal('login','Mở lời giải đề kín')" class="sol-btn sol-btn--primary">Đăng nhập tài khoản</button>`
           : (access.code === 'SUBMISSION_REQUIRED' ? `<a href="luyen-tap.html" class="sol-btn sol-btn--primary">Làm bài &amp; Nộp bài trên Heliora</a>` : '')
       );
       return;
@@ -319,7 +306,7 @@
     if (state.renderToken !== reqToken) return;
     // Máy chủ đang có bản nháp và trang cũng không có sẵn lời giải nào cho câu này.
     if (srv && srv.content_pending && !rawItem) {
-      renderErrorState(main, '📝', 'Lời giải chưa xuất bản', 'Lời giải cho câu này đang được biên soạn.');
+      renderErrorState(main, '', 'Lời giải chưa xuất bản', 'Lời giải cho câu này đang được biên soạn.');
       return;
     }
 
@@ -613,21 +600,6 @@
       if (id) openQuestionById(id, false);
       else renderCatalog();
     });
-
-    // Theme toggle
-    const themeBtn = document.getElementById('solThemeBtn');
-    if (themeBtn) {
-      themeBtn.onclick = () => {
-        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-        if (dark) {
-          document.documentElement.removeAttribute('data-theme');
-          try { localStorage.setItem('omr_theme', 'light'); } catch (e) {}
-        } else {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          try { localStorage.setItem('omr_theme', 'dark'); } catch (e) {}
-        }
-      };
-    }
 
     if (urlId) {
       await openQuestionById(urlId, false);

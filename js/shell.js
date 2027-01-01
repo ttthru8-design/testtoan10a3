@@ -181,7 +181,7 @@
   }
   window.HelioraShell = { open: setOpen, repaint: function () { paintRail(); if (open) paintPane(open); }, NAV: NAV, lock: LK, guest: guest, get role() { return role; } };
   // Chân trang chính thức: một thành phần cho mọi trang nội dung (js/brand.js tự bỏ qua trang không được phép)
-  var bs = doc.createElement('script'); bs.src = 'js/brand.js?v=1'; bs.async = true; doc.head.appendChild(bs);
+  var bs = doc.createElement('script'); bs.src = 'js/brand.js?v=2'; bs.async = true; doc.head.appendChild(bs);
   // Giao diện theo mùa: một tệp riêng tự quyết định theo ngày. Trang Quest nạp trực tiếp vì cần biết ngày trước khi dựng.
   if (page !== 'giang-sinh') { var ss = doc.createElement('script'); ss.src = 'js/season.js?v=2'; ss.async = true; doc.head.appendChild(ss); }
 })();

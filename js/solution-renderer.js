@@ -228,7 +228,7 @@
     return `
       <figure class="sol-diagram-box">
         <div class="sol-diagram-head">
-          <span>📐 Hình vẽ &amp; Sơ đồ trực quan minh họa</span>
+          <span>Hình vẽ &amp; Sơ đồ trực quan minh họa</span>
           <span class="sol-tag">${esc(diagram.title || 'Minh họa trực quan')}</span>
         </div>
         <div class="sol-diagram-stage">${diagram.svg}</div>
@@ -254,7 +254,7 @@
       const content = typeof st === 'string' ? st : (st.detail || st.content || '');
       const whyText = (typeof st === 'object') ? (st.reason || st.why || '') : '';
       const why = whyText
-        ? `<div class="sol-step-why"><b>💡 Tại sao lại làm như vậy?</b> ${formatRichHtml(whyText)}</div>`
+        ? `<div class="sol-step-why"><b>Tại sao lại làm như vậy?</b> ${formatRichHtml(whyText)}</div>`
         : '';
       return `
         <details class="sol-step" open>
@@ -405,9 +405,9 @@
             <div class="sol-casio-body">${formatRichHtml(cg.fx880 || '')}</div>
           </div>
         </div>
-        ${cg.verify_tip ? `<div class="sol-casio-tip">💡 <b>Lưu ý kiểm tra kết quả:</b> ${formatRichHtml(cg.verify_tip)}</div>` : ''}
+        ${cg.verify_tip ? `<div class="sol-casio-tip"><b>Lưu ý kiểm tra kết quả:</b> ${formatRichHtml(cg.verify_tip)}</div>` : ''}
         <div style="margin-top:10px;display:flex;justify-content:flex-end">
-          <button type="button" id="solOpenCasioModalBtn" class="sol-btn sol-btn--primary">🧮 Mở Casio 580 / 880 bấm thử ngay</button>
+          <button type="button" id="solOpenCasioModalBtn" class="sol-btn sol-btn--primary">Mở Casio 580 / 880 bấm thử ngay</button>
         </div>
       `;
       blocks.push(renderSection('Hướng dẫn bấm Casio fx-580VN X & fx-880BTG kiểm chứng nhanh', casioHtml));
@@ -480,11 +480,11 @@
             ${statusBadge}
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px">
-            <button type="button" id="solCopyIdBtn" data-id="${esc(qMeta.public_id)}" class="sol-btn">📋 Sao chép ID</button>
-            <button type="button" id="solCopyLinkBtn" data-id="${esc(qMeta.public_id)}" class="sol-btn">🔗 Sao chép liên kết</button>
+            <button type="button" id="solCopyIdBtn" data-id="${esc(qMeta.public_id)}" class="sol-btn">Sao chép ID</button>
+            <button type="button" id="solCopyLinkBtn" data-id="${esc(qMeta.public_id)}" class="sol-btn">Sao chép liên kết</button>
             <button type="button" id="solBookmarkBtn" class="sol-btn ${bookmarked ? 'sol-btn--gold' : ''}">${bookmarked ? '★ Đã lưu' : '☆ Đánh dấu'}</button>
-            <button type="button" id="solFeedbackBtn" class="sol-btn">⚑ Báo lỗi lời giải</button>
-            ${isAdmin ? `<button type="button" id="solEditAdminBtn" data-id="${esc(qMeta.public_id)}" class="sol-btn sol-btn--primary">✏️ Biên tập / Duyệt</button>` : ''}
+            <button type="button" id="solFeedbackBtn" class="sol-btn">Báo lỗi lời giải</button>
+            ${isAdmin ? `<button type="button" id="solEditAdminBtn" data-id="${esc(qMeta.public_id)}" class="sol-btn sol-btn--primary">Biên tập / Duyệt</button>` : ''}
           </div>
         </div>
 
@@ -500,11 +500,11 @@
           </div>
         </section>
 
-        ${model.answer ? `<div class="sol-answer-banner">✅ Đáp án chuẩn: ${formatRichHtml(model.answer)}</div>` : ''}
+        ${model.answer ? `<div class="sol-answer-banner">Đáp án chuẩn: ${formatRichHtml(model.answer)}</div>` : ''}
 
         <div class="sol-depth-banner">
           <div>
-            <b>🎓 Chế độ Lời giải Chuyên sâu Thư viện</b>
+            <b>Chế độ Lời giải Chuyên sâu Thư viện</b>
             <span>Bao gồm tóm tắt dữ kiện, phân tích từng bước có giải thích "Tại sao?", loại trừ chi tiết bẫy từng đáp án${model.casioGuide ? ', hướng dẫn bấm Casio 580/880' : ''}${model.diagram ? ' & hình vẽ minh họa' : ''}.</span>
           </div>
           ${model.reasoningSteps.length > 1 ? `<button type="button" id="solToggleStepsBtn" class="sol-btn" style="white-space:nowrap">⊞ Mở toàn bộ từng bước</button>` : ''}
