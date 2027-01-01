@@ -29,6 +29,7 @@
       { h: 'kho-cong-thuc.html', t: { vi: 'Dark Arts', en: 'Dark Arts' }, d: { vi: 'Kỹ thuật giải ít người biết, có chứng minh', en: 'Lesser-known techniques, with proofs' } },
       { h: 'tu-vung.html', t: { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }, d: { vi: 'Thuật ngữ Anh – Việt và thẻ ghi nhớ', en: 'English–Vietnamese terms and flashcards' } }] },
     { id: 'learn', t: { vi: 'Học', en: 'Learn' }, d: { vi: 'Đi theo bài, có thứ tự.', en: 'Follow lessons in order.' }, items: [
+      { h: 'bai-hoc.html', t: { vi: 'Bài học theo chương', en: 'Lessons by chapter' }, d: { vi: 'Lí thuyết, ví dụ từng bước, câu luyện có lời giải', en: 'Theory, step-by-step examples, practice with solutions' } },
       { h: 'hoc-tap.html', t: { vi: 'Vật Lí 10', en: 'Physics 10' }, d: { vi: 'Bài học động học, dạng bài và bảy lab', en: 'Kinematics lessons, problem types, seven labs' } },
       { h: 'phong-hoc.html', t: { vi: 'Phòng học trực tuyến', en: 'Live classroom' }, d: { vi: 'Gọi video, chia sẻ màn hình, học nhóm', en: 'Video calls, screen sharing, group study' } },
       { h: 'luyen-noi.html', t: { vi: 'Luyện Speaking', en: 'Speaking Practice' }, d: { vi: 'Living Green: nghe, nhại, nhớ dần, nói và thi thử', en: 'Living Green: listen, shadow, recall, speak and mock test' } },
@@ -59,7 +60,7 @@
       { h: go('admin'), t: { vi: 'Quản trị', en: 'Administration' }, d: { vi: 'Người dùng, duyệt giáo viên', en: 'Users and teacher approval' }, role: 'admin', sec: { vi: 'Quản trị', en: 'Admin' } },
       { h: 'do-phu-song-ngu.html', t: { vi: 'Độ phủ song ngữ', en: 'Language coverage' }, d: { vi: 'Nội dung nào đã có tiếng Anh', en: 'What has been translated so far' }, role: 'admin' }] }
   ];
-  var BELONG = { 'mon-hoc': 'explore', 'mo-phong': 'explore', 'kho-cong-thuc': 'explore', 'tu-vung': 'explore', 'giang-sinh': 'explore', 'hoc-tap': 'learn', 'luyen-noi': 'learn', 'toan-song-ngu': 'learn', sat: 'learn', 'cosmic-academy': 'learn', 'luyen-tap': 'practice', 'lich-su': 'practice', 'solution-library': 'practice', 'khong-gian': 'me', 'do-phu-song-ngu': 'me' };
+  var BELONG = { 'mon-hoc': 'explore', 'mo-phong': 'explore', 'kho-cong-thuc': 'explore', 'tu-vung': 'explore', 'giang-sinh': 'explore', 'hoc-tap': 'learn', 'bai-hoc': 'learn', 'luyen-noi': 'learn', 'toan-song-ngu': 'learn', sat: 'learn', 'cosmic-academy': 'learn', 'luyen-tap': 'practice', 'lich-su': 'practice', 'solution-library': 'practice', 'khong-gian': 'me', 'do-phu-song-ngu': 'me' };
   // Khách: báo trước mục nào sẽ hỏi đăng nhập (chỉ là nhãn; cổng quyền vẫn ở cloud-auth.js và máy chủ)
   var LOCK = /#go=(geo|note|sprint|handbook|notebook|class|join|teacher|proctor)$|hoc-tap\.html#sim=|^phong-hoc\.html$/;
   var guest = function () { return !hasSession(); };
@@ -112,8 +113,8 @@
   if (EL) EL.onChange(function () { paintRail(); if (open) paintPane(open); });
 
   // trang học gần nhất → nút "Tiếp tục" ở trang chủ (chỉ tên trang và #, không có dữ liệu cá nhân)
-  if (/^(hoc-tap|luyen-noi|mo-phong|kho-cong-thuc|sat|toan-song-ngu|tu-vung|solution-library|luyen-tap)$/.test(page)) window.addEventListener('pagehide', function () {
-    try { localStorage.setItem('hl_last', JSON.stringify({ p: page, h: /^#[\w=&-]{1,80}$/.test(location.hash) && !/token|type=|error/.test(location.hash) ? location.hash : '' })); } catch (e) { }
+  if (/^(hoc-tap|bai-hoc|luyen-noi|mo-phong|kho-cong-thuc|sat|toan-song-ngu|tu-vung|solution-library|luyen-tap)$/.test(page)) window.addEventListener('pagehide', function () {
+    try { localStorage.setItem('hl_last', JSON.stringify({ p: page, h: page === 'bai-hoc' ? (/^\?chuong=[\w.]{1,40}$/.exec(location.search) || [''])[0] : /^#[\w=&-]{1,80}$/.test(location.hash) && !/token|type=|error/.test(location.hash) ? location.hash : '' })); } catch (e) { }
   });
 
   // Trên web địa chỉ là /luyen-tap, còn liên kết ghi luyen-tap.html: trình duyệt coi là trang khác và tải lại từ đầu.

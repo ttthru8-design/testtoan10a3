@@ -69,6 +69,7 @@
     if (sims.length) cols += '<section><h2>' + L({ vi: sims.length + ' mô phỏng', en: sims.length + ' simulations' }) + '</h2><ul class="rows">' + sims.map(function (x) { return row(x.existing ? x.href : sim(x.id), L(x.title), L(LV[x.level - 1])); }).join('') + '</ul></section>';
     if (arts.length) cols += '<section><h2>' + L({ vi: arts.length + ' kỹ thuật Dark Arts', en: arts.length + ' Dark Arts techniques' }) + '</h2><ul class="rows">' + arts.slice(0, 10).map(function (x) { return row('kho-cong-thuc.html#v=' + x.id, L(x.t), DF[x.d] ? L(DF[x.d]) : ''); }).join('') + '</ul>' + (arts.length > 10 ? '<a class="b2" href="kho-cong-thuc.html">' + L({ vi: 'Xem tất cả trong Dark Arts', en: 'See all of them in Dark Arts' }) + '</a>' : '') + '</section>';
     var rest = []; if (s.exams) rest.push(row(s.href || go(cur), L({ vi: s.exams + ' đề luyện tập', en: s.exams + (s.exams === 1 ? ' practice paper' : ' practice papers') }))); (d.more || []).forEach(function (x) { rest.push(row(x[0], L(x[1]))); });
+    rest.unshift(row('bai-hoc.html?mon=' + cur, L({ vi: 'Bài học theo chương', en: 'Lessons by chapter' })));
     if (rest.length) cols += '<section><h2>' + L({ vi: 'Luyện và học thêm', en: 'Practise and go further' }) + '</h2><ul class="rows">' + rest.join('') + '</ul></section>';
     H += '<div class="sj-cols">' + cols + '</div>';
     $('sjBody').innerHTML = H; $('sjFall').innerHTML = s.art;

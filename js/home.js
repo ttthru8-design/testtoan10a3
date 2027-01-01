@@ -58,14 +58,14 @@
   if (root.classList.contains('hp-intro')) { if (performance.now() < 4000) intro(); else root.classList.remove('hp-intro'); }
 
   // ---------- Tiếp tục ----------
-  var LAST = { 'lich-su': { vi: 'Lịch sử 10', en: 'History 10' }, 'hoc-tap': { vi: 'Vật Lí 10', en: 'Physics 10' }, 'mo-phong': { vi: 'Vũ trụ mô phỏng', en: 'Simulation Universe' }, 'kho-cong-thuc': { vi: 'Dark Arts', en: 'Dark Arts' }, sat: { vi: 'SAT Math', en: 'SAT Math' }, 'toan-song-ngu': { vi: 'Toán song ngữ', en: 'Bilingual maths' }, 'tu-vung': { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }, 'solution-library': { vi: 'Thư viện lời giải', en: 'Solution library' }, 'luyen-tap': { vi: 'Phòng luyện đề', en: 'Practice exams' } };
+  var LAST = { 'bai-hoc': { vi: 'Bài học theo chương', en: 'Lessons by chapter' }, 'lich-su': { vi: 'Lịch sử 10', en: 'History 10' }, 'hoc-tap': { vi: 'Vật Lí 10', en: 'Physics 10' }, 'mo-phong': { vi: 'Vũ trụ mô phỏng', en: 'Simulation Universe' }, 'kho-cong-thuc': { vi: 'Dark Arts', en: 'Dark Arts' }, sat: { vi: 'SAT Math', en: 'SAT Math' }, 'toan-song-ngu': { vi: 'Toán song ngữ', en: 'Bilingual maths' }, 'tu-vung': { vi: 'Từ vựng STEM', en: 'STEM vocabulary' }, 'solution-library': { vi: 'Thư viện lời giải', en: 'Solution library' }, 'luyen-tap': { vi: 'Phòng luyện đề', en: 'Practice exams' } };
   function cont() {
-    var b = $('cont'), l = P.last && LAST[P.last.p]; $('heroC').hidden = !l; if (l) $('heroC').innerHTML = '<a href="' + P.last.p + '.html' + (/^#[\w=&-]*$/.test(P.last.h || '') ? P.last.h : '') + '">' + L({ vi: 'Tiếp tục ', en: 'Continue ' }) + L(l) + '</a>'; b.hidden = !(P.any || l); if (b.hidden) return;
+    var b = $('cont'), l = P.last && LAST[P.last.p]; $('heroC').hidden = !l; if (l) $('heroC').innerHTML = '<a href="' + P.last.p + '.html' + (/^(#[\w=&-]*|\?chuong=[\w.]+)$/.test(P.last.h || '') ? P.last.h : '') + '">' + L({ vi: 'Tiếp tục ', en: 'Continue ' }) + L(l) + '</a>'; b.hidden = !(P.any || l); if (b.hidden) return;
     var s = [], e = P.exams[0];
     if (e) s.push(L({ vi: 'Bài gần nhất: đề ' + esc(e.code) + ', ' + esc(e.score) + ' điểm.', en: 'Last paper: ' + esc(e.code) + ', scored ' + esc(e.score) + '.' }));
     if (P.mistakes) s.push(L({ vi: P.mistakes + ' câu đang chờ trong sổ câu sai.', en: P.mistakes + ' questions waiting in your mistake notebook.' }));
     else if (P.simOpened.length) s.push(L({ vi: 'Đã mở ' + P.simOpened.length + ' mô phỏng.', en: P.simOpened.length + ' simulations opened.' }));
-    var hash = P.last && /^#[\w=&-]*$/.test(P.last.h || '') ? P.last.h : '';
+    var hash = P.last && /^(#[\w=&-]*|\?chuong=[\w.]+)$/.test(P.last.h || '') ? P.last.h : '';
     b.innerHTML = '<div><h2>' + L({ vi: 'Chào bạn trở lại', en: 'Welcome back' }) + '</h2><p>' + (s.join(' ') || L({ vi: 'Tiếp tục từ nơi bạn dừng lại.', en: 'Pick up where you left off.' })) + '</p></div><div class="go">' +
       (l ? '<a class="b1" href="' + P.last.p + '.html' + hash + '">' + L({ vi: 'Tiếp tục ', en: 'Continue ' }) + L(l) + '</a>' : '') + (P.mistakes ? '<a class="b2" href="' + go('notebook') + '">' + L({ vi: 'Sửa câu sai', en: 'Fix mistakes' }) + '</a>' : '') + '<a class="b2" href="khong-gian.html">' + L({ vi: 'Xem tiến độ', en: 'See progress' }) + '</a></div>';
   }
